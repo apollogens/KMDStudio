@@ -1,6 +1,8 @@
 # KMDStudio 0.7.0rc1
 
-KMDStudio is a standalone Agent Skill for designed, editable A4 documents. Use structured planning for predictable flow, creative planning for editorial expression, or hybrid planning for editorial and technical regions in the same document. The KMDStudio Design Language (KDL) includes six starting profiles and bounded controls. The dependency-free generator converts a JSON brief into verified DOCX. A separate, optional importer prepares authorized illustrations. An optional LibreOffice path exports a structurally checked PDF on a host with verified isolation.
+KMDStudio is a standalone Agent Skill for designed, editable Word documents and PowerPoint presentations. Use structured, creative or hybrid planning with six KMDStudio Design Language profiles. The dependency-free generator verifies output from format-specific JSON briefs. An optional importer prepares authorized illustrations, and a separate LibreOffice path offers Word-to-PDF export on a qualified host.
+
+The presentation candidate includes four editable benchmark decks and contact sheets. [PPTX workflow](skills/kmdstudio/references/presentation-workflow.md) · [Benchmark artifacts](artifacts/presentation) · [Verification](docs/VERIFICATION-PRESENTATION.md)
 
 ## Use locally
 

@@ -31,6 +31,7 @@ REFERENCE_BASELINE_HASH = "56415c7c743ae3b572365a1c802a88da60cc867f7b6989a80cc8d
 STRUCTURED_BASELINES = {
     "0.5.0rc1": "53ca34e50ca90ee401a8a856220abb5a0c317a21f31582d9348c68691f4455b9",
     "0.6.0rc1": "0f273897e96de60528dbe31e0ee46137b267cc75df77bbfb79f1bc1e708be98c",
+    "0.7.0rc1": "e0dec2dba3c4cfd0db41fea8395bded6289a0aa6866ea86241073c2fcb1f8092",
 }
 NETWORK = BENCHMARKS / "networking"
 NETWORK_MANIFEST = NETWORK / "assets/manifest.json"
@@ -45,8 +46,12 @@ KNOWLEDGE_ARTIFACTS = Path("artifacts/v0.7.0rc1")
 KNOWLEDGE_MANIFEST = KNOWLEDGE / "assets/manifest.json"
 KNOWLEDGE_MANIFEST_HASH = "2a765a55978a9940ec41e1085a61ceadd187b3269ab5ba896d7fe862c07995fc"
 KNOWLEDGE_SOURCE_HASH = "944c5c47256b298e4f83960195117cc206dfb327e8617cd3d1d19f102db7f425"
+PRESENTATIONS = BENCHMARKS / "presentations"
+PRESENTATION_NAMES = ("web-request", "edge-gallery", "edge-study", "refill-pilot")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
 
 def require(condition, message):
@@ -223,7 +228,7 @@ def verify_cli(directory):
         compare_structured(directory, fixture, output,
                            *(manifest_args if fixture.stem == "reading-the-surface" else []))
         print(f"{output.name} {output.stat().st_size} bytes {elapsed * 1000:.0f} ms, "
-              "0.5.0rc1 and 0.6.0rc1 exact PASS")
+              "0.5.0rc1 through 0.7.0rc1 exact PASS")
 
 
 def compatible_brief(source):
@@ -508,6 +513,84 @@ def verify_design_knowledge(directory):
     print("design source, report editions, computations and correction records PASS")
 
 
+def slide_objects(package, count):
+    slides = []
+    for number in range(1, count + 1):
+        root = ET.fromstring(package[f"ppt/slides/slide{number}.xml"])
+        tree = root.find(P + "cSld")
+        objects = {
+            next(shape.iter(P + "cNvPr")).get("name"): shape
+            for shape in tree.find(P + "spTree")[2:]
+        }
+        slides.append((tree.get("name"), objects))
+    return slides
+
+
+def presentation_source(package, slides, spec):
+    signature = []
+    for slide, (_, objects) in zip(spec["slides"], slides, strict=True):
+        signature.append([
+            (item["id"], item["kind"],
+             [node.text or "" for node in objects[item["id"]].iter(A + "t")],
+             [node.get("descr") for node in objects[item["id"]].iter(P + "cNvPr")])
+            for item in slide["items"] if item["kind"] not in {"rect", "line"}
+        ])
+    images = {path: content for path, content in package.items() if path.startswith("ppt/media/")}
+    return signature, images
+
+
+def verify_presentation_measurements(slides):
+    objects = dict(slides)["refill-evidence"]
+    full, pilot = [objects[f"measure-refill-evidence-{kind}"] for kind in ("full", "pilot")]
+    axis = objects["measure-refill-evidence-baseline"]
+    origins = [int(shape.find(f"{P}spPr/{A}xfrm/{A}off").get("x")) for shape in (full, pilot, axis)]
+    widths = [int(shape.find(f"{P}spPr/{A}xfrm/{A}ext").get("cx")) for shape in (full, pilot, axis)]
+    values = [next(objects[f"refill-evidence-{kind}-value"].iter(A + "t")).text
+              for kind in ("baseline", "pilot")]
+    unit = next(objects["refill-evidence-unit"].iter(A + "t")).text
+    require(origins[0] == origins[1] == origins[2] + widths[2], "bars do not share the zero axis")
+    require(values == ["4.0 kg", "1.6 kg"] and widths[0] * 2 == widths[1] * 5
+            and unit == "kg of single-use packaging per 100 completed uses",
+            "editable packaging values, bar proportions or units differ")
+    table = dict(slides)["refill-review"]["refill-review-data"]
+    cells = [element.text for element in table.iter(A + "t")]
+    require(all(value in cells for value in ("42 s", "At most 45 s", "1.6 kg", "Below 4.0 kg")),
+            "editable decision table differs from the frozen measurements")
+
+
+def verify_presentations(directory, retained):
+    scripts = directory / "kmdstudio/scripts"
+    python = [sys.executable, "-E", "-s", "-S", "-B"]
+    editions = []
+    for name in PRESENTATION_NAMES:
+        path = PRESENTATIONS / f"{name}.json"
+        spec = json.loads((directory / path).read_bytes())
+        output = name + ".pptx"
+        args = ["--root", str(directory), "--spec", path.as_posix()]
+        if any(item["kind"] == "image" for slide in spec["slides"] for item in slide["items"]):
+            args.extend(["--asset-manifest", KNOWLEDGE_MANIFEST.as_posix(),
+                         "--asset-manifest-sha256", KNOWLEDGE_MANIFEST_HASH])
+        start = time.perf_counter()
+        for script, arguments in (("generate.py", ["--format", "pptx", "--output", output]),
+                                  ("review_pptx.py", ["--input", output])):
+            subprocess.run([*python, str(scripts / script), *args, *arguments],
+                           cwd=directory.parent, check=True, capture_output=True, timeout=30)
+        elapsed = time.perf_counter() - start
+        artifact = directory / output
+        if retained:
+            require(artifact.read_bytes() == (retained / output).read_bytes(),
+                    f"retained presentation differs: {output}")
+        package = parts(artifact)
+        slides = slide_objects(package, len(spec["slides"]))
+        if name.startswith("edge-"):
+            editions.append(presentation_source(package, slides, spec))
+        if name == "refill-pilot":
+            verify_presentation_measurements(slides)
+        print(f"{output} {len(spec['slides'])} slides, {artifact.stat().st_size} bytes, "
+              f"{elapsed * 1000:.0f} ms, clean-package generation and review PASS")
+    require(editions[0] == editions[1], "exhibition editions differ in native source content or images")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -519,6 +602,8 @@ def main():
                         help="also save the five creative benchmark DOCX files in an existing directory")
     parser.add_argument("--quality-output", type=Path,
                         help="also save the seven quality benchmark stages in an existing directory")
+    parser.add_argument("--presentation-artifacts", type=Path,
+                        help="compare the four generated PPTX benchmarks with retained files")
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     files = skill_files()
@@ -533,6 +618,7 @@ def main():
         verify_creative(directory, args.creative_output)
         verify_quality(directory, args.quality_output)
         verify_design_knowledge(directory)
+        verify_presentations(directory, args.presentation_artifacts)
         print(f"{len(files)} canonical skill files, {archive.stat().st_size} archive bytes")
 
 

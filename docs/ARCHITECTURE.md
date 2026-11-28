@@ -40,3 +40,9 @@ The explicit `word_compatibility: "modern"` option adds one fixed internal setti
 Creative and hybrid refinements add a continuing cover and unshaded highlight variant to the existing components. Optional data bars reuse the existing data grid, fixed cell widths and native paragraph border vocabulary. Exact values remain in editable paragraphs. The parser checks each decorative stroke and validates its geometry from the table and source cells. Any update to the series is authored in the brief and regenerated. The Windows host font probe and Word diagnostics run outside the portable core.
 
 A manifest supplied through CLI options establishes which illustration bytes the operator approved. Briefs name assets by ID. The optional native decoder runs before generation and outside the dependency-free core. Its output is bounded and rechecked before use. Asset IDs keep the same brief usable when reviewed inputs move together with their workspace.
+
+## Presentation branch
+
+`generate.py` routes `.pptx` output to `presentation.schema.json`, `presentation_spec.py`, `pptx.py` and `review_pptx.py`. The canvas and z-order belong to the presentation brief. KDL palettes, design strategy, typography policy, the verified raster manifest, bounded parsing and exclusive local publication are shared.
+
+The presentation writer uses a fixed master, layout and theme with ordered native DrawingML objects. Slides carry a title placeholder and editable text, code, diagrams, figures or tables. Speaker notes use native notes parts. The verifier follows the actual package graph and compares editable content and geometry to the validated brief. It can run separately against a generated file through a read-only CLI. Native proportions and labels support shape-based data graphics. [Backend decision](PRESENTATION-BACKEND.md) · [Presentation workflow](../skills/kmdstudio/references/presentation-workflow.md)

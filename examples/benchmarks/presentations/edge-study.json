@@ -1,0 +1,375 @@
+{
+  "format": "pptx",
+  "title": "The edge of the water",
+  "language": "en",
+  "mode": "creative",
+  "audience": "reading",
+  "design": {
+    "profile": "swiss-minimal"
+  },
+  "slides": [
+    {
+      "id": "edge-opening",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-opening-title",
+          "kind": "title",
+          "box": [54, 58, 850, 108],
+          "text": "The edge of the water",
+          "pt": 80,
+          "bold": false
+        },
+        {
+          "id": "edge-opening-subtitle",
+          "kind": "text",
+          "box": [55, 225, 302, 88],
+          "text": "Three studies from a fictional tidal observatory",
+          "pt": 26
+        },
+        {
+          "id": "edge-opening-low-bank",
+          "kind": "image",
+          "box": [446, 184, 462, 277],
+          "asset": "local-low-bank",
+          "alt": "A pale horizontal band above dark teal water ends in three descending steps."
+        },
+        {
+          "id": "edge-opening-caption",
+          "kind": "text",
+          "box": [446, 475, 462, 42],
+          "text": "Low Bank. A continuous upper band breaks into steps.",
+          "pt": 16,
+          "color": "muted"
+        },
+        {
+          "id": "study-opening-rule",
+          "kind": "line",
+          "box": [55, 342, 263, 1],
+          "color": "accent"
+        }
+      ]
+    },
+    {
+      "id": "edge-route",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-route-title",
+          "kind": "title",
+          "box": [54, 53, 850, 68],
+          "text": "Begin with the edge",
+          "pt": 49,
+          "bold": true
+        },
+        {
+          "id": "study-route-rule",
+          "kind": "line",
+          "box": [55, 140, 852, 1],
+          "color": "accent"
+        },
+        {
+          "id": "edge-route-instruction",
+          "kind": "text",
+          "box": [55, 178, 691, 128],
+          "text": "Stand back, then move close enough to see where a contour loses its sharpness.",
+          "pt": 36
+        },
+        {
+          "id": "edge-route-context",
+          "kind": "text",
+          "box": [55, 352, 551, 94],
+          "text": "The prints follow an imagined low bank. They record no actual tide or location.",
+          "pt": 24,
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "edge-bank",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-bank-title",
+          "kind": "title",
+          "box": [54, 48, 850, 65],
+          "text": "A line breaks into steps",
+          "pt": 46,
+          "bold": true
+        },
+        {
+          "id": "study-bank-rule",
+          "kind": "line",
+          "box": [55, 131, 852, 1],
+          "color": "accent"
+        },
+        {
+          "id": "edge-bank-low-bank",
+          "kind": "image",
+          "box": [386, 166, 522, 313],
+          "asset": "local-low-bank",
+          "alt": "A pale horizontal band above dark teal water ends in three descending steps."
+        },
+        {
+          "id": "edge-bank-form",
+          "kind": "text",
+          "box": [54, 181, 285, 125],
+          "text": "A pale band has a clean edge at left and breaks into small steps at right.",
+          "pt": 25
+        },
+        {
+          "id": "edge-bank-action",
+          "kind": "text",
+          "box": [54, 333, 282, 126],
+          "text": "Follow the band to its end. The next mark turns downward.",
+          "pt": 24,
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "edge-opening-gap",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-opening-gap-title",
+          "kind": "title",
+          "box": [54, 48, 850, 65],
+          "text": "A gap opens to the right",
+          "pt": 46,
+          "bold": true
+        },
+        {
+          "id": "study-gap-rule",
+          "kind": "line",
+          "box": [55, 131, 852, 1],
+          "color": "accent"
+        },
+        {
+          "id": "edge-opening-gap-slack-water",
+          "kind": "image",
+          "box": [386, 166, 522, 313],
+          "asset": "local-slack-water",
+          "alt": "Two offset bands face each other across an opening that widens to the right."
+        },
+        {
+          "id": "edge-opening-gap-form",
+          "kind": "text",
+          "box": [54, 181, 282, 172],
+          "text": "Two edges come close without joining. A central gap widens to the right.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "edge-return",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-return-title",
+          "kind": "title",
+          "box": [54, 48, 850, 65],
+          "text": "The pale strip turns back",
+          "pt": 46,
+          "bold": true
+        },
+        {
+          "id": "study-return-rule",
+          "kind": "line",
+          "box": [55, 131, 852, 1],
+          "color": "accent"
+        },
+        {
+          "id": "edge-return-return-mark",
+          "kind": "image",
+          "box": [386, 166, 522, 313],
+          "asset": "local-return-mark",
+          "alt": "A pale strip doubles back along the lower edge of a dark opening."
+        },
+        {
+          "id": "edge-return-form",
+          "kind": "text",
+          "box": [54, 181, 282, 183],
+          "text": "The opening moves to the lower edge. The pale strip turns back below it.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "edge-compare",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-compare-title",
+          "kind": "title",
+          "box": [54, 48, 850, 61],
+          "text": "Compare where the pale strip ends",
+          "pt": 44,
+          "bold": true
+        },
+        {
+          "id": "study-compare-rule",
+          "kind": "line",
+          "box": [55, 131, 852, 1],
+          "color": "accent"
+        },
+        {
+          "id": "edge-compare-slack-water",
+          "kind": "image",
+          "box": [389, 152, 280, 168],
+          "asset": "local-slack-water",
+          "alt": "Two offset bands face each other across an opening that widens to the right."
+        },
+        {
+          "id": "edge-compare-slack-caption",
+          "kind": "text",
+          "box": [686, 219, 217, 37],
+          "text": "Slack Water",
+          "pt": 22
+        },
+        {
+          "id": "edge-compare-return-mark",
+          "kind": "image",
+          "box": [389, 335, 280, 168],
+          "asset": "local-return-mark",
+          "alt": "A pale strip doubles back along the lower edge of a dark opening."
+        },
+        {
+          "id": "edge-compare-return-caption",
+          "kind": "text",
+          "box": [686, 402, 217, 37],
+          "text": "Return Mark",
+          "pt": 22
+        },
+        {
+          "id": "edge-compare-instruction",
+          "kind": "text",
+          "box": [54, 181, 278, 160],
+          "text": "Find where the opening widens and where it turns back.",
+          "pt": 30
+        }
+      ]
+    },
+    {
+      "id": "edge-index",
+      "background": "surface",
+      "items": [
+        {
+          "id": "edge-index-title",
+          "kind": "title",
+          "box": [54, 70, 226, 157],
+          "text": "Index of the studies",
+          "pt": 48,
+          "bold": true
+        },
+        {
+          "id": "edge-index-data",
+          "kind": "table",
+          "box": [292, 100, 615, 283],
+          "headers": [
+            "Print",
+            "Room position",
+            "Year",
+            "Study size (cm)"
+          ],
+          "rows": [
+            [
+              "Low Bank",
+              "Entrance",
+              "2024",
+              "60 × 36"
+            ],
+            [
+              "Slack Water",
+              "Long wall",
+              "2025",
+              "42 × 42"
+            ],
+            [
+              "Return Mark",
+              "Exit wall",
+              "2026",
+              "60 × 36"
+            ]
+          ],
+          "pt": 19
+        },
+        {
+          "id": "edge-index-scope",
+          "kind": "text",
+          "box": [292, 405, 611, 47],
+          "text": "Dimensions describe the fictional studies.",
+          "pt": 21,
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "edge-close",
+      "background": "background",
+      "items": [
+        {
+          "id": "edge-close-title",
+          "kind": "title",
+          "box": [55, 103, 425, 233],
+          "text": "Take the question outside",
+          "pt": 68,
+          "bold": false
+        },
+        {
+          "id": "edge-close-exercise",
+          "kind": "text",
+          "box": [514, 127, 386, 178],
+          "text": "Choose one edge and follow it until it disappears. Notice whether its return changes the direction of your gaze.",
+          "pt": 31
+        },
+        {
+          "id": "study-close-rule",
+          "kind": "line",
+          "box": [55, 371, 852, 1],
+          "color": "accent"
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "required_ids": [
+      "edge-opening",
+      "edge-opening-title",
+      "edge-opening-subtitle",
+      "edge-opening-low-bank",
+      "edge-opening-caption",
+      "edge-route",
+      "edge-route-title",
+      "edge-route-instruction",
+      "edge-route-context",
+      "edge-bank",
+      "edge-bank-title",
+      "edge-bank-low-bank",
+      "edge-bank-form",
+      "edge-bank-action",
+      "edge-opening-gap",
+      "edge-opening-gap-title",
+      "edge-opening-gap-slack-water",
+      "edge-opening-gap-form",
+      "edge-return",
+      "edge-return-title",
+      "edge-return-return-mark",
+      "edge-return-form",
+      "edge-compare",
+      "edge-compare-title",
+      "edge-compare-slack-water",
+      "edge-compare-slack-caption",
+      "edge-compare-return-mark",
+      "edge-compare-return-caption",
+      "edge-compare-instruction",
+      "edge-index",
+      "edge-index-title",
+      "edge-index-data",
+      "edge-index-scope",
+      "edge-close",
+      "edge-close-title",
+      "edge-close-exercise"
+    ]
+  }
+}

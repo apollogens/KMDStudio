@@ -1,0 +1,21 @@
+# Presentation milestone
+
+Baseline `05a8217b73712f90533356b67d767825d51d5a4c` on `dev/visual-intelligence`. Native macOS ARM64 CPython 3.11.18 passed 56 tests. Preserve the Word CLI, seven structured fixtures, KDL profiles, design modes, raster approval, quality records and evaluation runner. Keep the outstanding macOS migration edits separate.
+
+The PPTX path is absent at baseline. Quick Look dropped the Word cover shading in the migration preview, and the available record contains two failed LibreOffice diagnostics. Investigate through independent application evidence if available. Keep production PDF qualification open.
+
+## Contract and ownership
+
+The lead owns the brief, shared interfaces, writer, CLI, integration, packaging and delivery. Design owns the slide reference and research atlas. Security owns the independent validator. Benchmark authoring and independent review follow after this interface is available.
+
+Evaluate python-pptx, PptxGenJS and a standard-library subset. The preferred spike is native PresentationML with one controlled blank layout, sequential fixed parts and no new runtime dependencies. Gate its use on editable proof and application behavior. Implementation depends on the brief, schema and package contract below. Validation depends on the schema, never the writer.
+
+## Frozen profile and acceptance
+
+- Separate `presentation.schema.json` for `format: pptx`, title, BCP-style language, resolved mode, audience `speaker` or `reading`, named KDL profile, optional `size: [width,height]` in integer points (default 960×540), ordered slides and `acceptance.required_ids`.
+- Each slide has `id`, optional `background` (resolved KDL color role), ordered `items`, optional plain `notes`. The first semantic object is a native `title` placeholder. Geometric backdrops may precede it. Each item has a global unique `id`, `kind`, and `box: [x,y,w,h]` in points. Optional `layer: true` is permitted for rect/image backgrounds or intentional picture foregrounds. Keep substantive content visible. Native objects' order follows the brief.
+- Kinds: `title`, `text`, `code` (required `text`, optional `pt`, `font` role `heading/body/mono`, `color` KDL role, `bold`, and `align` `left/center/right`); `rect` (required `fill` color role); `line` (required `color`, optional `arrow`, `flip` for vertical reflection); `image` (required `asset` and `alt`, optional `crop` integer list `[left,top,right,bottom]` in thousandths of a percent, defaults to zero); `table` (required `headers` and `rows`, optional `pt`). Shape-based data graphics combine proportional native rectangles and exact editable text. Track values and units independently in the analytical benchmark. Native chart objects and workbooks are outside the profile.
+- Save fixed OPC parts with one blank master, layout and theme, one notes master when used, ordered numbered slides, numbered notes by slide, and approved named PNGs. All package XML is UTF-8 without declarations. Stable slide IDs appear in `p:cSld/@name`, item IDs in `p:cNvPr/@name`; item numeric IDs are the one-based item positions plus one. Each text line is one native paragraph. Native table headers go in the first row. Verify exact notes, IDs, content, bounds, ordered relationships, types and asset bytes before exclusive publication. Cap the brief at 192 KiB, slides at 24, items per slide at 36, package and expanded bytes at 8 MiB, members at 128, XML per part at 2 MiB.
+- P0 evidence requires CLI artifacts, independent archive/profile/semantic validation with synthetic mutations, clean extracted skill execution without optional dependencies, seven byte-identical structured Word outputs against baseline where feasible, mandatory tests and lint.
+- P1 evidence requires distinct technical, editorial and analytical decks, a typographically and spatially distinct alternate from the same editorial source, Cyrillic, validated frozen briefs, rendering and every-slide review where supported. Keep human and autonomous acceptance separate.
+- P2 evidence requires a targeted macOS comparison, CI architecture evidence when available and an external local owner acceptance workspace. Record any unavailable checks against the specific gate.

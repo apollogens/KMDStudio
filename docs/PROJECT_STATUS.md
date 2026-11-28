@@ -4,6 +4,8 @@
 
 KMDStudio 0.7.0rc1 is a development candidate for structured, creative and hybrid editable A4 documents. Fifteen on-demand design decisions and five composition studies guide the host from a reader's task to native Word controls. Five authored documents demonstrate the workflow, including two editions of one source. The seven established structured briefs match both archived comparison versions byte for byte. [Candidate verification](VERIFICATION-v0.7.0rc1.md)
 
+The v0.8 development branch adds dependency-free editable PPTX generation, ordered slides, native notes and independent package review. Four authored decks exercise the format, including a Cyrillic technical lesson, two treatments of the same exhibition source and an analytical decision brief. PowerPoint for Mac opened and exported all 32 slides. [Presentation verification](VERIFICATION-PRESENTATION.md)
+
 ## Milestones
 
 | Version | Delivered | Evidence |
@@ -36,16 +38,16 @@ Statuses apply to the observed candidate scope. PASS records a verified path. PA
 | DIA-01 Technical diagrams and information graphics | PARTIAL | Editable ordered steps and quantitatively checked table bars work. More complex graph structures remain open. |
 | DOC-01 Editable DOCX | PASS | The clean-package CLI reproduces all nine new stages. Open XML SDK accepts each. Word repaginates the five final editable documents. |
 | PDF-01 Qualified PDF delivery | BLOCKED | Static validator tests pass. Production export requires a qualified host for the renderer and descendants. |
-| PPT-01 PPTX | NOT IMPLEMENTED | Deferred. |
+| PPT-01 PPTX | PASS | Editable fixed-canvas output uses native titles, blocks, diagrams, pictures, tables and notes. Standalone review verifies the package and editable brief content. PowerPoint for Mac opened the four benchmark decks without repair. |
 | TXT-01 Fidelity | PASS | Both report concepts preserve source reading order, descriptions and image bytes. The Russian lesson preserves the exact editable listing and verified results. |
 | SEC-01 Output checks | PASS | Existing path, ZIP, XML, field, relationship, image and section checks pass. The optional settings part accepts one fixed compatibility entry and is independently checked. Independent release security review remains open. |
-| VIS-01 Visual verification | PARTIAL | Five Writer sheets include two anonymous comparisons and previews of all 13 final pages. Independent human acceptance remains open. |
+| VIS-01 Visual verification | PARTIAL | Earlier Writer sheets cover all 13 final pages. PowerPoint for Mac exported 32 benchmark slides for full-size review and anonymous creative comparison. Owner acceptance and other viewing environments remain open. |
 | QA-01 Correction traceability | PASS | Three new bounded correction records retain the initial and final versions, locations and native fidelity. The four earlier records still pass. |
-| ACC-01 Accessibility | PARTIAL | Word Accessibility Assistant completed the mode 15 lesson check and reported no issues. Keyboard and screen-reader testing remain open. |
+| ACC-01 Accessibility | PARTIAL | Word Accessibility Assistant completed the mode 15 lesson check and reported no issues. PPTX validates title placeholders, asset descriptions, and table headers structurally. PowerPoint Checker and screen-reader testing remain open. |
 | EVA-01 Agent evaluation | NOT RUN | The matched runner is pinned to the 0.6.0rc1 baseline. The earlier local-tool gate failed and no changed standalone host was established. |
-| PLT-01 Platform compatibility | PARTIAL | Word and Writer examined on Windows. Hosted checks cover Python 3.11 and 3.15 on Ubuntu and Windows. |
-| PKG-01 Portable skill | PASS | 33 canonical files and fresh extraction under site-disabled Python. The main instructions are 2,071 UTF-8 bytes. |
-| CI-01 Hosted verification | TRACKED | Four preserved job names cover the committed archive. See [commit-specific checks](https://github.com/apollogens/KMDStudio/pull/1/checks). |
+| PLT-01 Platform compatibility | PARTIAL | Word and Writer examined on Windows. PowerPoint 16.115.2 and CPython 3.11.18 verified on Apple Silicon. The workflow includes a native macOS core job and preserves the Windows and Ubuntu matrix. |
+| PKG-01 Portable skill | PASS | Fresh extraction under site-disabled Python reproduces Word and PowerPoint benchmarks. |
+| CI-01 Hosted verification | TRACKED | Four preserved Windows and Ubuntu matrix jobs and a macOS ARM64 core job exercise clean packaging and benchmark reproduction. See [commit-specific checks](https://github.com/apollogens/KMDStudio/pull/1/checks). |
 | PUB-01 Distribution | PARTIAL | The [development draft](https://github.com/apollogens/KMDStudio/pull/1) is the review surface. Owner license approval and stable release remain open. |
 
 Existing lock files, raster bounds, source illustrations, benchmarks and evaluation gates were reused. Independent owner acceptance, assistive-technology testing, qualified production PDF and a stable release remain open. See the [architecture](ARCHITECTURE.md), [security policy](../SECURITY.md) and [roadmap](ROADMAP.md).

@@ -1,0 +1,648 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KMDStudio presentation brief",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "pptx"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\n\\t]+$"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 10,
+      "pattern": "^[a-z]{2,3}(?:-[A-Z]{2})?$"
+    },
+    "mode": {
+      "enum": [
+        "structured",
+        "creative",
+        "hybrid"
+      ]
+    },
+    "audience": {
+      "enum": [
+        "speaker",
+        "reading"
+      ]
+    },
+    "size": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 360,
+        "maximum": 1440
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "enum": [
+            "soft-education",
+            "technical-modern",
+            "bold-editorial",
+            "business-premium",
+            "creative-playful",
+            "swiss-minimal"
+          ]
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "colors": {
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {
+                "primary": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "secondary": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "accent": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "surface": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "background": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "text": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "muted": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "border": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "on_primary": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "code_background": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "code_text": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "syntax_keyword": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "syntax_string": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "syntax_number": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "syntax_comment": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "syntax_operator": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "info": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "success": {
+                  "$ref": "#/$defs/hexColor"
+                },
+                "warning": {
+                  "$ref": "#/$defs/hexColor"
+                }
+              }
+            },
+            "typography": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "heading_font": {
+                  "$ref": "#/$defs/textFont"
+                },
+                "body_font": {
+                  "$ref": "#/$defs/textFont"
+                },
+                "monospace_font": {
+                  "$ref": "#/$defs/monoFont"
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "additionalProperties": false
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slide"
+      },
+      "minItems": 1,
+      "maxItems": 24
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "required_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 600,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "required_ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "title",
+    "language",
+    "mode",
+    "audience",
+    "design",
+    "slides",
+    "acceptance"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+    },
+    "color": {
+      "enum": [
+        "primary",
+        "secondary",
+        "accent",
+        "surface",
+        "background",
+        "text",
+        "muted",
+        "border",
+        "on_primary",
+        "code_background",
+        "code_text",
+        "info",
+        "success",
+        "warning"
+      ]
+    },
+    "cell": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150,
+      "pattern": "^[^\\n\\t]+$"
+    },
+    "title": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "title"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "pt": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 108
+        },
+        "font": {
+          "enum": [
+            "heading",
+            "body",
+            "mono"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "text"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "pt": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 108
+        },
+        "font": {
+          "enum": [
+            "heading",
+            "body",
+            "mono"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "code": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "code"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        },
+        "pt": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 108
+        },
+        "font": {
+          "enum": [
+            "heading",
+            "body",
+            "mono"
+          ]
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "rect": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "rect"
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "layer": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "fill"
+      ],
+      "additionalProperties": false
+    },
+    "line": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "line"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "arrow": {
+          "type": "boolean"
+        },
+        "flip": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "image"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[^\\n\\t]+$"
+        },
+        "crop": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "layer": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "asset",
+        "alt"
+      ],
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "kind": {
+          "const": "table"
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cell"
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/cell"
+            },
+            "minItems": 2,
+            "maxItems": 8
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "pt": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 28
+        }
+      },
+      "required": [
+        "id",
+        "box",
+        "kind",
+        "headers",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "slide": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "background": {
+          "$ref": "#/$defs/color"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2600
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/title"
+              },
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "$ref": "#/$defs/code"
+              },
+              {
+                "$ref": "#/$defs/rect"
+              },
+              {
+                "$ref": "#/$defs/line"
+              },
+              {
+                "$ref": "#/$defs/image"
+              },
+              {
+                "$ref": "#/$defs/table"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 36
+        }
+      },
+      "required": [
+        "id",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "hexColor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6,
+      "pattern": "^[0-9A-Fa-f]{6}$"
+    },
+    "textFont": {
+      "enum": [
+        "Arial",
+        "Calibri",
+        "Georgia",
+        "Aptos",
+        "Cambria",
+        "Manrope",
+        "Inter",
+        "Golos Text",
+        "Onest",
+        "IBM Plex Sans",
+        "Literata"
+      ]
+    },
+    "monoFont": {
+      "enum": [
+        "Consolas",
+        "Courier New",
+        "JetBrains Mono"
+      ]
+    }
+  }
+}

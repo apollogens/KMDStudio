@@ -1,4 +1,4 @@
-"""Build and verify an editable DOCX from a bounded JSON brief."""
+"""Build and verify an editable DOCX or PPTX from a bounded JSON brief."""
 
 import argparse
 import sys
@@ -21,6 +21,21 @@ def build_document(brief, *, illustrations=None, available_fonts=()):
     design = validate_spec(spec, assets, available_fonts)
     result = WordLayout(spec, assets, design).build()
     check_docx(result, assets, spec=spec, available_fonts=available_fonts)
+    return spec, result
+
+
+def build_presentation(brief, *, illustrations=None, available_fonts=()):
+    from pptx import build_pptx
+    from presentation_spec import validate_presentation
+    from review_pptx import check_pptx
+
+    assets = verified_assets()
+    if illustrations:
+        assets.update(illustrations)
+    spec = read_json(brief)
+    design = validate_presentation(spec, assets, available_fonts)
+    result = build_pptx(spec, assets, design)
+    check_pptx(result, spec, assets, design)
     return spec, result
 
 
@@ -48,22 +63,27 @@ def cli_paths(args, suffix):
 
 
 def main():
-    args = parser(__doc__).parse_args()
+    cli = parser(__doc__)
+    cli.add_argument("--format", choices=("docx", "pptx"),
+                     help="output format (defaults to PPTX for a .pptx output, otherwise DOCX)")
+    args = cli.parse_args()
+    kind = args.format or ("pptx" if args.output.lower().endswith(".pptx") else "docx")
     try:
-        brief, output, illustrations = cli_paths(args, ".docx")
-        spec, document = build_document(brief, illustrations=illustrations,
-                                        available_fonts=args.available_font)
-        if "docx" not in spec["formats"]:
+        brief, output, illustrations = cli_paths(args, "." + kind)
+        build = build_presentation if kind == "pptx" else build_document
+        spec, document = build(brief, illustrations=illustrations,
+                               available_fonts=args.available_font)
+        if kind == "docx" and "docx" not in spec["formats"]:
             raise ValueError("the brief does not request DOCX")
         publish_new(output, document)
     except (ValueError, OSError, ET.ParseError, BadZipFile) as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
         return 2
-    print("PASS: DOCX structure and editable content verified. Visual review is separate.")
-    if spec.get("mode") in EDITORIAL_MODES:
+    print(f"PASS: {kind.upper()} structure and editable content verified. Visual review is separate.")
+    if kind == "pptx" or spec.get("mode") in EDITORIAL_MODES:
         for requested, fallback in font_substitutions(spec["design"], args.available_font).items():
             print(f"FONT: {requested} -> {fallback}")
-    if "pdf" in spec["formats"]:
+    if kind == "docx" and "pdf" in spec["formats"]:
         print("PDF export uses the separate render_pdf.py command.")
     return 0
 
