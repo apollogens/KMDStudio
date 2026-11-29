@@ -12,7 +12,25 @@ Use `host-generated` for host-generated artwork and record the generator and sou
 
 Save the printed receipt as UTF-8 JSON without a BOM. A trusted operator can combine up to three receipt entries, review the resulting manifest, and record its SHA-256 through a trusted channel. Supply both `--asset-manifest <relative-manifest.json>` and `--asset-manifest-sha256 <approved-hash>` to `generate.py`. Compute the digest after review. The brief selects figures by ID only. Hashes tie the generation run to reviewed bytes. Source credits and source hashes are operator records of provenance.
 
-Set `figure.width_mm` to suit the image and reading order. Figures can use up to 165 mm of width within the content column and 155 mm of height. Use `align: "left"` to line up with body text or `"center"` to center the figure and caption. The caption gives the reader the image's purpose or context. Alternative text describes its meaningful visual content. Both are editable in Word. Check the rendered page for legible detail and the caption next to the figure.
+Use `align: "left"` to line up a figure and its caption with nearby text, or `"center"` to center both. The caption explains the image's purpose. Alternative text describes its meaningful visual content. Both are editable in Word. Check the rendered page for legible detail and the caption next to the figure.
+
+In structured mode, set `width_mm` for figures and cover illustrations. Creative and hybrid briefs can omit the width to use the available space, up to 165 mm. Without `height_mm`, the image keeps its natural aspect ratio and automatic width also fits the height limit. Set `height_mm` to use a centered native Word crop. It must be 15–110 mm on a cover, 15–82 mm with side text, or 15–155 mm for a standalone figure. A crop retains at least 25% of the image on each axis. Check the actual frame in the target Word application, particularly when the subject is off-center or other renderers might handle the crop differently.
+
+For a short beside-image explanation in creative or hybrid mode, set `side_text` and optionally set `image_percent` (30–65, defaults to 40). Put the idea the reader needs first in the left cell. `image_side: "left"` reads the image, caption and then explanation. The default reads the explanation, image and then caption.
+
+```json
+{
+  "id": "joint-detail",
+  "kind": "figure",
+  "asset": "local-joint",
+  "alt": "A horizontal rail meets an upright at a square joint.",
+  "caption": "The shoulder of the joint rests on the upright.",
+  "height_mm": 58,
+  "image_side": "left",
+  "image_percent": 50,
+  "side_text": "Inspect the shoulder before checking the fastener."
+}
+```
 
 ## Design decisions
 

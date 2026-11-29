@@ -11,7 +11,7 @@ from design import EDITORIAL_MODES
 from guard import check_png
 from ooxml import MAIN_RELS, ROOT_RELS, R, content_types, element, q, relationships, val, w
 from raster import RASTER_EDGE
-from spec import COLUMN_GAP_MM, column_ranges
+from spec import COLUMN_GAP_MM, column_ranges, figure_width
 
 SYNTAX_ROLES = {
     tokenize.STRING: "syntax_string", tokenize.NUMBER: "syntax_number",
@@ -47,7 +47,7 @@ def run(paragraph, text, *, bold=False, color=None):
 
 
 def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
-              keep=False, keep_lines=False, align=None, before=None, rule=None):
+              keep=False, keep_lines=False, align=None, before=None, rule=None, right_indent=None):
     node = w("p", parent)
     props = w("pPr", node)
     val("pStyle", props, style)
@@ -65,6 +65,8 @@ def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
         w("bottom", w("pBdr", props), val="single", sz=12, space=5, color=rule)
     if before is not None:
         w("spacing", props, before=before * 20)
+    if right_indent is not None:
+        w("ind", props, right=right_indent)
     if align:
         val("jc", props, align)
     if text is not None:
@@ -288,12 +290,14 @@ class WordLayout:
                 val("startOverride", w("lvlOverride", number, ilvl=0), 1)
         return root
 
-    def picture(self, parent, asset, description, mm):
+    def picture(self, parent, asset, description, mm, height_mm=None):
         if asset not in self.media:
             self.media[asset] = len(self.media) + 1
         self.images += 1
         width, height = check_png(self.assets[asset], max_edge=RASTER_EDGE)
         cx, cy = mm * 36000, round(mm * 36000 * height / width)
+        if height_mm is not None:
+            cy = height_mm * 36000
         inline = element("wp:inline", w("drawing", w("r", parent)),
                          distT=0, distB=0, distL=0, distR=0)
         element("wp:extent", inline, cx=cx, cy=cy)
@@ -309,6 +313,10 @@ class WordLayout:
         element("pic:cNvPicPr", props)
         fill = element("pic:blipFill", picture)
         element("a:blip", fill, r_embed=f"rIdImage{self.media[asset]}")
+        if height_mm is not None:
+            horizontal = max(0, round(50000 * (width * cy - height * cx) / (width * cy)))
+            vertical = max(0, round(50000 * (height * cx - width * cy) / (height * cx)))
+            element("a:srcRect", fill, l=horizontal, t=vertical, r=horizontal, b=vertical)
         element("a:fillRect", element("a:stretch", fill))
         shape = element("pic:spPr", picture)
         transform = element("a:xfrm", shape)
@@ -412,18 +420,22 @@ class WordLayout:
         paragraph(right, "Normal", block["text"])
         return first
 
-    def add_figure(self, figure):
+    def add_figure(self, figure, *, cover=False):
         parent = self.body
-        text = None
-        if "side_text" in figure:
-            left, right = self.paired_cells(figure.get("image_percent", 40))
-            text = paragraph(left, "Normal", figure["side_text"])
-            parent = right
+        paired = "side_text" in figure
+        image_left = figure.get("image_side") == "left"
+        if paired:
+            share = figure.get("image_percent", 40)
+            left, right = self.paired_cells(100 - share if image_left else share)
+            parent, text_cell = (left, right) if image_left else (right, left)
+            text = paragraph(text_cell, "Normal", figure["side_text"])
         alignment = figure.get("align", "center")
         plot = paragraph(parent, "Normal", keep=True, align=alignment)
-        self.picture(plot, figure["asset"], figure["alt"], figure["width_mm"])
+        source_width, source_height = check_png(self.assets[figure["asset"]], max_edge=RASTER_EDGE)
+        width = figure_width(figure, self.design, source_width, source_height, cover=cover)
+        self.picture(plot, figure["asset"], figure["alt"], width, figure.get("height_mm"))
         paragraph(parent, "Caption", figure["caption"], align=alignment)
-        return plot if text is None else text
+        return text if paired and not image_left else plot
 
     def page_section(self, parent, *, columns=1, continuous=False):
         section = w("sectPr", parent)
@@ -453,12 +465,12 @@ class WordLayout:
                     self.picture(image, block["icon"], "", 27)
                 image_first = block.get("image_position") == "before-title"
                 if image_first:
-                    self.add_figure(block["illustration"])
+                    self.add_figure(block["illustration"], cover=True)
                 self.title(cover=True)
                 paragraph(self.body, "CoverLead", block["lead"],
                           before=self.spacing["component_pt"] if flowing else None)
                 if "illustration" in block and not image_first:
-                    self.add_figure(block["illustration"])
+                    self.add_figure(block["illustration"], cover=True)
                 if "caption" in block:
                     paragraph(self.body, "Caption", block["caption"])
                 if len(self.spec["blocks"]) > 1 and not flowing:
@@ -478,8 +490,10 @@ class WordLayout:
             case "paragraph":
                 before = self.spacing["component_pt"] if after_table else None
                 style = PARAGRAPH_STYLES.get(block.get("role"), "Normal")
+                measure = block.get("measure_percent")
+                indent = None if measure is None else self.width * (100 - measure) // 100
                 return paragraph(self.body, style, block["text"], before=before,
-                                 keep_lines=block.get("keep_lines", False))
+                                 keep_lines=block.get("keep_lines", False), right_indent=indent)
             case "list":
                 kind = 2 if block.get("checklist") else int(block["ordered"])
                 return self.add_list(block["items"], kind)
@@ -506,7 +520,8 @@ class WordLayout:
                 caption = paragraph(self.body, "Caption", block["caption"], keep=True, before=before)
                 for index, step in enumerate(block["steps"]):
                     if index:
-                        paragraph(self.body, "DiagramArrow", "↓", align="center")
+                        paragraph(self.body, "DiagramArrow", "↓",
+                                  align=block.get("connector_alignment", "center"))
                     paragraph(self.body, "DiagramTitle", step["label"])
                     paragraph(self.body, "DiagramText", step["detail"])
                 return caption

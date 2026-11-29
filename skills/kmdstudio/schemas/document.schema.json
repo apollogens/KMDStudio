@@ -90,13 +90,14 @@
         "flow": {"enum":["continue"]},
         "illustration": {
           "type": "object",
-          "required": ["asset","alt","caption","width_mm"],
+          "required": ["asset","alt","caption"],
           "additionalProperties": false,
           "properties": {
             "asset": {"$ref":"#/$defs/asset"},
             "alt": {"$ref":"#/$defs/figureCaption"},
             "caption": {"$ref":"#/$defs/figureCaption"},
-            "width_mm": {"$ref":"#/$defs/figureWidth"}
+            "width_mm": {"$ref":"#/$defs/figureWidth"},
+            "height_mm": {"$ref":"#/$defs/figureHeight"}
           }
         }
       }
@@ -124,7 +125,8 @@
         "kind": {"const":"paragraph"},
         "text": {"type":"string","minLength":1,"maxLength":2200},
         "role": {"enum":["lead","note","emphasis"]},
-        "keep_lines": {"type":"boolean"}
+        "keep_lines": {"type":"boolean"},
+        "measure_percent": {"type":"integer","minimum":55,"maximum":95}
       }
     },
     "list": {
@@ -214,6 +216,7 @@
         "id": {"$ref":"#/$defs/id"},
         "kind": {"const":"diagram"},
         "caption": {"type":"string","minLength":1,"maxLength":160},
+        "connector_alignment": {"enum":["left"]},
         "steps": {
           "type": "array",
           "minItems": 2,
@@ -232,7 +235,7 @@
     },
     "figure": {
       "type": "object",
-      "required": ["id","kind","asset","alt","caption","width_mm"],
+      "required": ["id","kind","asset","alt","caption"],
       "additionalProperties": false,
       "properties": {
         "id": {"$ref":"#/$defs/id"},
@@ -241,9 +244,11 @@
         "alt": {"$ref":"#/$defs/figureCaption"},
         "caption": {"$ref":"#/$defs/figureCaption"},
         "width_mm": {"$ref":"#/$defs/figureWidth"},
+        "height_mm": {"$ref":"#/$defs/figureHeight"},
         "align": {"enum":["left","center"]},
         "side_text": {"type":"string","minLength":1,"maxLength":480},
-        "image_percent": {"type":"integer","minimum":30,"maximum":65}
+        "image_percent": {"type":"integer","minimum":30,"maximum":65},
+        "image_side": {"enum":["left","right"]}
       }
     },
     "sidebar": {
@@ -344,6 +349,7 @@
     "asset": {"type":"string","minLength":1,"maxLength":32,"pattern":"^[a-z][a-z0-9-]{0,31}$"},
     "figureCaption": {"type":"string","minLength":1,"maxLength":160},
     "figureWidth": {"type":"integer","minimum":10,"maximum":165},
+    "figureHeight": {"type":"integer","minimum":15,"maximum":155},
     "textFont": {
       "enum": [
         "Arial",

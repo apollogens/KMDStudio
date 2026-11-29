@@ -46,6 +46,21 @@ KNOWLEDGE_ARTIFACTS = Path("artifacts/v0.7.0rc1")
 KNOWLEDGE_MANIFEST = KNOWLEDGE / "assets/manifest.json"
 KNOWLEDGE_MANIFEST_HASH = "2a765a55978a9940ec41e1085a61ceadd187b3269ab5ba896d7fe862c07995fc"
 KNOWLEDGE_SOURCE_HASH = "944c5c47256b298e4f83960195117cc206dfb327e8617cd3d1d19f102db7f425"
+EXCELLENCE = BENCHMARKS / "document-excellence"
+EXCELLENCE_ARTIFACTS = ROOT / "artifacts/document-excellence"
+EXCELLENCE_ASSETS = {
+    "cooler-route": (CREATIVE_MANIFEST, CREATIVE_MANIFEST_HASH),
+    "edge-of-the-water": (KNOWLEDGE_MANIFEST, KNOWLEDGE_MANIFEST_HASH),
+    "python-classes": (EXCELLENCE / "assets/manifest.json",
+                       "5281569f49c0a3299e3d34f93ad97a806433a8b22e79e0085d530ee1c0fa2482"),
+    "reading-room-booking": None,
+}
+EXCELLENCE_SOURCES = {
+    "cooler-route": "9388fd7525753150c39d49b26f0890204195ec094f94534e3033cedd79c5ac0e",
+    "edge-of-the-water": "ef74c765983a7d146ef029665b011b6debf648e00a0953f481eaad58866dec1f",
+    "python-classes": "dd1c171ca0561c30e8f666f85652a66082200a68e55a52bf6452039d9bcb18a8",
+    "reading-room-booking": "12d7725864fa910028005af273c8503deba4ea25f7d195fb83886472dc6cf92f",
+}
 PRESENTATIONS = BENCHMARKS / "presentations"
 PRESENTATION_NAMES = ("web-request", "edge-gallery", "edge-study", "refill-pilot")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -440,6 +455,36 @@ def source_signature(package):
     return text, alt, images
 
 
+def verify_document_excellence(directory):
+    generator = directory / "kmdstudio/scripts/generate.py"
+    output_dir = directory / "document-excellence"
+    output_dir.mkdir()
+    for name, asset_manifest in EXCELLENCE_ASSETS.items():
+        frozen_source = directory / EXCELLENCE / "baseline" / (name + ".json")
+        require(hashlib.sha256(frozen_source.read_bytes()).hexdigest() == EXCELLENCE_SOURCES[name],
+                f"frozen source differs: {name}")
+        fixture = EXCELLENCE / "candidate" / (name + ".json")
+        output = output_dir / (name + ".docx")
+        manifest_args = []
+        if asset_manifest:
+            manifest, digest = asset_manifest
+            manifest_args = ["--asset-manifest", manifest.as_posix(), "--asset-manifest-sha256", digest]
+        subprocess.run(
+            [sys.executable, "-E", "-s", "-S", "-B", str(generator), "--root", str(directory),
+             "--spec", fixture.as_posix(), "--output", output.relative_to(directory).as_posix(),
+             *manifest_args],
+            cwd=directory.parent, check=True, capture_output=True, timeout=30,
+        )
+        verify_output(output, fixture, json.loads((directory / fixture).read_bytes()), directory)
+        candidate = parts(output)
+        retained = parts(EXCELLENCE_ARTIFACTS / "candidate" / output.name)
+        baseline = parts(EXCELLENCE_ARTIFACTS / "baseline" / output.name)
+        require(candidate == retained, f"retained Document Excellence output differs: {name}")
+        require(source_signature(candidate) == source_signature(baseline),
+                f"ordered native content, descriptions or reviewed art differ: {name}")
+        print(f"{name} frozen content and portable Document Excellence generation PASS")
+
+
 def verify_design_knowledge(directory):
     source_data = (directory / KNOWLEDGE / "source.md").read_bytes()
     require(hashlib.sha256(source_data).hexdigest() == KNOWLEDGE_SOURCE_HASH, "frozen source changed")
@@ -619,6 +664,7 @@ def main():
         verify_quality(directory, args.quality_output)
         verify_design_knowledge(directory)
         verify_presentations(directory, args.presentation_artifacts)
+        verify_document_excellence(directory)
         print(f"{len(files)} canonical skill files, {archive.stat().st_size} archive bytes")
 
 

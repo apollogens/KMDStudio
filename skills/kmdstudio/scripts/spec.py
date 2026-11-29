@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from math import floor
 
 from design import EDITORIAL_MODES, resolve_design
 from guard import PACKAGE, check_png, confined, read_json
@@ -87,16 +88,15 @@ def column_ranges(spec):
             if (block["kind"] not in {"heading", "paragraph", "list", "callout"}
                     or block.get("new_page")):
                 raise ValueError("column ranges support flowing prose, headings, lists and callouts")
+            if "measure_percent" in block:
+                raise ValueError(f"{block['id']}: measure_percent requires a full-width paragraph")
         result.append((start, end))
         previous_end = end
     return result
 
 
-def check_figure(figure, assets, design, *, cover=False):
-    asset = figure["asset"]
-    if asset not in assets:
-        raise ValueError("asset is outside the verified PNG library")
-    width, height = check_png(assets[asset], max_edge=RASTER_EDGE)
+def figure_width(figure, design, source_width, source_height, *, cover=False):
+    """Resolve the inline frame width in millimetres inside its page or cell."""
     spacing = design["spacing"]
     available = 210 - 2 * spacing["margin_mm"]
     max_height = 110 if cover else 155
@@ -104,10 +104,31 @@ def check_figure(figure, assets, design, *, cover=False):
         available = available * figure.get("image_percent", 40) / 100 - (
             spacing["cell_pt"] + 1) * 25.4 / 36
         max_height = 82
-        if "\n" in figure["side_text"] or "\t" in figure["side_text"]:
-            raise ValueError("figure side text must be one short paragraph")
-    if figure["width_mm"] > available or figure["width_mm"] * height > max_height * width:
-        raise ValueError(f"figure exceeds the available width or {max_height} mm height")
+    limit = min(available, max_height * source_width / source_height)
+    height = figure.get("height_mm")
+    if height is not None:
+        limit = available
+        if height > max_height:
+            raise ValueError(f"height_mm exceeds the {max_height} mm limit for this figure")
+    width = figure.get("width_mm", min(165, floor(limit)))
+    if not 10 <= width <= limit:
+        raise ValueError(f"width_mm must fit the available width and {max_height} mm height limit")
+    if height is not None:
+        source_ratio = source_width * height
+        frame_ratio = source_height * width
+        if max(source_ratio, frame_ratio) > 4 * min(source_ratio, frame_ratio):
+            raise ValueError("height_mm and width_mm must retain at least 25% of the image on each axis")
+    return width
+
+
+def check_figure(figure, assets, design, *, cover=False):
+    asset = figure["asset"]
+    if asset not in assets:
+        raise ValueError("asset is outside the verified PNG library")
+    width, height = check_png(assets[asset], max_edge=RASTER_EDGE)
+    if any(char in figure.get("side_text", "") for char in "\n\t"):
+        raise ValueError("figure side_text must be one short paragraph")
+    return figure_width(figure, design, width, height, cover=cover)
 
 
 def validate_spec(spec, assets, available_fonts=()):
@@ -130,6 +151,7 @@ def validate_spec(spec, assets, available_fonts=()):
         kind = block["kind"]
         if mode not in EDITORIAL_MODES and (kind in {"sidebar", "highlight"} or block.keys() & {
             "image_position", "treatment", "column_alignments", "image_percent", "flow", "bars",
+            "height_mm", "image_side", "measure_percent", "connector_alignment",
         }):
             raise ValueError("editorial composition requires creative or hybrid mode")
         if kind == "cover" and index != 0:
@@ -186,11 +208,23 @@ def validate_spec(spec, assets, available_fonts=()):
         if kind == "cover" and "illustration" in block:
             if "icon" in block or "caption" in block or len(block["lead"]) > 640:
                 raise ValueError("an illustrated cover requires one illustration and a short lead")
-            check_figure(block["illustration"], assets, design, cover=True)
+            illustration = block["illustration"]
+            if mode not in EDITORIAL_MODES and (
+                    "height_mm" in illustration or "width_mm" not in illustration):
+                raise ValueError(f"{block['id']}: structured illustrations require width_mm alone")
+            try:
+                check_figure(illustration, assets, design, cover=True)
+            except ValueError as exc:
+                raise ValueError(f"{block['id']}.illustration: {exc}") from exc
         if kind == "figure":
-            if "image_percent" in block and "side_text" not in block:
-                raise ValueError("an image proportion requires paired text")
-            check_figure(block, assets, design)
+            if block.keys() & {"image_percent", "image_side"} and "side_text" not in block:
+                raise ValueError(f"{block['id']}: image_percent and image_side require side_text")
+            if mode not in EDITORIAL_MODES and "width_mm" not in block:
+                raise ValueError(f"{block['id']}: structured figures require width_mm")
+            try:
+                check_figure(block, assets, design)
+            except ValueError as exc:
+                raise ValueError(f"{block['id']}: {exc}") from exc
         if kind in {"sidebar", "highlight"}:
             values = [block["value"], block["label"]] if kind == "highlight" else [
                 block["text"], *(value for item in block["items"] for value in item.values()),

@@ -16,6 +16,8 @@ The owner has returned the project's focus to professional Word document design.
 
 A green build is necessary but does not establish professional visual quality. Prioritize depth over breadth.
 
+[Document Excellence I evidence](VERIFICATION-DOCUMENT-EXCELLENCE-I.md) records four same-source Word comparisons. The next composition study should test equal-geometry image comparisons, a stronger evidence-to-decision hierarchy and a usable practice page on an unseen source. Qualify the matched agent comparison before using it to set new authoring defaults.
+
 ## Open release gates
 
 - Genuine skill activation and matched agent comparisons on a qualified standalone host.

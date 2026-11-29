@@ -44,6 +44,8 @@ Actual rendered benchmark pages from the development history — not conceptual 
 
 [More examples and sources](examples/benchmarks) · [Before-and-after quality records](examples/benchmarks/quality) · [Design knowledge](docs/DESIGN-RESEARCH-v0.7.0.md)
 
+The [Document Excellence I gallery](artifacts/document-excellence) contains four same-source comparisons reviewed in Word for macOS. Each includes an editable DOCX, full-page renders and an anonymous review sheet. The [benchmark briefs](examples/benchmarks/document-excellence) show native image framing, image-first pairs and shorter reading measures.
+
 ## How it works
 
 ```mermaid

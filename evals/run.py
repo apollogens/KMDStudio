@@ -51,7 +51,8 @@ def check_discovery(work):
 def install_skill(config, work, variant):
     if variant not in {"previous", "candidate"}:
         return
-    path, digest = ((PREVIOUS, PREVIOUS_HASH) if variant == "previous"
+    path, digest = ((config.baseline or PREVIOUS, config.baseline_sha256 or PREVIOUS_HASH)
+                    if variant == "previous"
                     else (config.candidate, config.candidate_sha256))
     with path.open("rb") as stream:
         if hashlib.sha256(stream.read(TRACE_LIMIT + 1)).hexdigest() != digest:
@@ -182,6 +183,8 @@ def main():
     parser.add_argument("--reasoning", choices=("low", "medium", "high"), default="low")
     parser.add_argument("--case", action="append", help="case IDs (default: controlled-report-en)")
     parser.add_argument("--smoke-only", action="store_true")
+    parser.add_argument("--baseline", type=Path, help="frozen baseline archive")
+    parser.add_argument("--baseline-sha256")
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--candidate-sha256")
     parser.add_argument("--timeout", type=int, default=180, choices=range(60, 301), metavar="60–300")
@@ -189,6 +192,8 @@ def main():
     args.codex = args.codex.resolve(strict=True)
     if not args.smoke_only and not (args.candidate and args.candidate_sha256):
         parser.error("a comparison requires --candidate and --candidate-sha256")
+    if bool(args.baseline) != bool(args.baseline_sha256):
+        parser.error("supply --baseline and --baseline-sha256 together")
     cases = json.loads((PROJECT / "evals/cases.json").read_text(encoding="utf-8"))
     chosen = set(args.case or ["controlled-report-en"])
     if chosen - {case["id"] for case in cases}:
@@ -207,6 +212,8 @@ def main():
     summary = {"model": args.model, "reasoning": args.reasoning, "smoke": smoke, "cases": {}}
     print("tool smoke", smoke, flush=True)
     if smoke["status"] == "PASS" and not args.smoke_only:
+        summary["archives"] = {"previous_sha256": args.baseline_sha256 or PREVIOUS_HASH,
+                               "candidate_sha256": args.candidate_sha256}
         for case in cases:
             if case["id"] not in chosen:
                 continue

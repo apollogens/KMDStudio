@@ -4,6 +4,8 @@ import io
 import re
 import stat
 import xml.etree.ElementTree as ET
+from fractions import Fraction
+from math import floor
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from design import EDITORIAL_MODES, resolve_design
@@ -31,7 +33,7 @@ tc tcPr tcW
 """
 DRAWING_TAGS = {
     "wp": "inline extent docPr cNvGraphicFramePr",
-    "a": ("graphicFrameLocks graphic graphicData blip stretch fillRect "
+    "a": ("graphicFrameLocks graphic graphicData blip srcRect stretch fillRect "
           "xfrm off ext prstGeom avLst"),
     "pic": "pic nvPicPr cNvPr cNvPicPr blipFill spPr",
 }
@@ -81,9 +83,25 @@ def read_archive(data):
 
 def check_tree(name, root, images):
     fields = 0
+    crops = set()
+    if name == "word/document.xml":
+        for fill in root.findall(".//" + "/".join(map(q, (
+                "w:drawing", "wp:inline", "a:graphic", "a:graphicData", "pic:pic", "pic:blipFill")))):
+            if [child.tag for child in fill] == list(map(q, ("a:blip", "a:srcRect", "a:stretch"))):
+                crops.add(fill[1])
     for node in root.iter():
         if node.tag not in ALLOWED_TAGS:
             raise ValueError("unexpected XML element in DOCX")
+        if node.tag == q("a:srcRect"):
+            values = node.attrib
+            if (node not in crops or len(node) or node.text or (node.tail or "").strip()
+                    or values.keys() != {"l", "t", "r", "b"}
+                    or not all(re.fullmatch(r"0|[1-9][0-9]{0,4}", n) for n in values.values())
+                    or values["l"] != values["r"] or values["t"] != values["b"]
+                    or max(map(int, values.values())) > 37500
+                    or (values["l"] != "0" and values["t"] != "0")):
+                raise ValueError("invalid centered image crop")
+            continue
         for key, value in node.attrib.items():
             if key == q("w:instr"):
                 if node.tag != q("w:fldSimple") or name != "word/footer1.xml" or value != "PAGE":
@@ -174,7 +192,14 @@ def section_signature(document, body, has_header):
         page = section.find(q("w:pgSz"))
         if page.attrib != {q("w:w"): "11906", q("w:h"): "16838"}:
             raise ValueError("invalid A4 section geometry")
-        margins.append(section.find(q("w:pgMar")).attrib)
+        margin = section.find(q("w:pgMar")).attrib
+        common = margin.get(q("w:left"))
+        reserved = {q("w:header"): "510", q("w:footer"): "510", q("w:gutter"): "0"}
+        if (common not in {str(round(mm * 1440 / 25.4)) for mm in range(17, 31)}
+                or margin != reserved | {q("w:" + edge): common for edge in
+                                         ("top", "right", "bottom", "left")}):
+            raise ValueError("invalid A4 section margins")
+        margins.append(margin)
         if columns:
             cols = section[-1]
             gap = str(round(COLUMN_GAP_MM * 1440 / 25.4))
@@ -188,6 +213,29 @@ def section_signature(document, body, has_header):
             or any(margin != margins[0] for margin in margins)):
         raise ValueError("inconsistent or misplaced section properties")
     return endpoints, margins[0]
+
+
+def crop_values(source_width, source_height, frame_width, frame_height):
+    horizontal = min(1, Fraction(frame_width * source_height, frame_height * source_width))
+    vertical = min(1, Fraction(frame_height * source_width, frame_width * source_height))
+    return {edge: str(round((1 - retained) * 50000)) for edge, retained in
+            (("l", horizontal), ("t", vertical), ("r", horizontal), ("b", vertical))}
+
+
+def check_cropped_drawing(drawing, image, crop):
+    extent = drawing.find(f"{q('wp:inline')}/{q('wp:extent')}")
+    transform = list(drawing.iter(q("a:ext")))
+    if (extent is None or extent.attrib.keys() != {"cx", "cy"}
+            or len(transform) != 1 or transform[0].attrib != extent.attrib
+            or not all(re.fullmatch(r"[1-9][0-9]{0,6}", value) for value in extent.attrib.values())):
+        raise ValueError("invalid cropped drawing dimensions")
+    width, height = (int(extent.get(axis)) for axis in ("cx", "cy"))
+    if not (360000 <= width <= 5940000 and 540000 <= height <= 5580000
+            and width % 36000 == height % 36000 == 0):
+        raise ValueError("cropped drawing dimensions exceed the frame bounds")
+    source_width, source_height = check_png(image, max_edge=RASTER_EDGE)
+    if crop.attrib != crop_values(source_width, source_height, width, height):
+        raise ValueError("centered crop differs from the frame aspect ratio")
 
 
 def check_structure(trees, images, has_header):
@@ -206,8 +254,14 @@ def check_structure(trees, images, has_header):
         if (len(props) != 1 or props[0].get("id") != str(index) or "descr" not in props[0].attrib
                 or len(blips) != 1 or q("r:embed") not in blips[0].attrib):
             raise ValueError("invalid image structure")
-        picture_ids.append(blips[0].get(q("r:embed")))
-    if set(picture_ids) != images or len(picture_ids) != len(list(document.iter(q("a:blip")))):
+        image_id = blips[0].get(q("r:embed"))
+        picture_ids.append(image_id)
+        crops = list(drawing.iter(q("a:srcRect")))
+        if crops:
+            if len(crops) != 1:
+                raise ValueError("expected one source rectangle per cropped picture")
+            check_cropped_drawing(drawing, images[image_id], crops[0])
+    if set(picture_ids) != images.keys() or len(picture_ids) != len(list(document.iter(q("a:blip")))):
         raise ValueError("unused or misplaced image reference")
 
     bookmarks = []
@@ -229,6 +283,32 @@ def check_structure(trees, images, has_header):
 
     editorial = any(style.get(q("w:styleId")) == "MetadataLabel"
                     for style in trees["word/styles.xml"].findall(q("w:style")))
+    if not editorial and any(document.iter(q("a:srcRect"))):
+        raise ValueError("image framing requires an editorial document")
+    measured = set()
+    width = 11906 - 2 * int(sections[1][q("w:left")])
+    measure_indents = {str(width * share // 100) for share in range(5, 46)}
+    for para in body.findall(q("w:p")):
+        indent = para.find(f"{q('w:pPr')}/{q('w:ind')}")
+        if indent is not None and indent.attrib.keys() == {q("w:right")}:
+            value = indent.get(q("w:right"))
+            bookmark = para.find(q("w:bookmarkStart"))
+            if (not editorial or len(indent) or indent.text
+                    or value not in measure_indents or bookmark is None
+                    or sum(end < int(bookmark.get(q("w:id"))) for end in sections[0]) % 2
+                    or paragraph_value(para, "pStyle") not in {"Normal", "Lead", "Note", "Emphasis"}
+                    or not text_paragraphs(para) or any(para.iter(q("w:drawing")))):
+                raise ValueError("invalid paragraph measure")
+            measured.add(indent)
+        if paragraph_value(para, "pStyle") == "DiagramArrow":
+            alignments = para.findall(f"{q('w:pPr')}/{q('w:jc')}")
+            valid = {"left", "center"} if editorial else {"center"}
+            if (len(alignments) != 1 or len(alignments[0]) or alignments[0].text
+                    or alignments[0].attrib not in ({q("w:val"): value} for value in valid)):
+                raise ValueError("invalid diagram connector alignment")
+    for indent in document.iter(q("w:ind")):
+        if indent.attrib.keys() == {q("w:right")} and indent not in measured:
+            raise ValueError("misplaced paragraph measure")
     if editorial and any(a.tag == b.tag == q("w:tbl") for a, b in zip(body, body[1:])):
         raise ValueError("adjacent editorial tables require a separating paragraph")
     for table in body.iter(q("w:tbl")):
@@ -338,10 +418,15 @@ def check_paired_table(table, row, margins, editorial):
         raise ValueError("invalid text-and-figure or metadata row reading order")
     drawings = list(table.iter(q("w:drawing")))
     if drawings:
-        if (len(left) != 2 or len(right) != 3 or len(drawings) != 1
-                or drawings != list(right[1].iter(q("w:drawing"))) or not text_paragraphs(left)):
+        image_left = bool(list(left.iter(q("w:drawing"))))
+        picture, text = (left, right) if image_left else (right, left)
+        if (len(text) != 2 or len(picture) != 3 or len(drawings) != 1
+                or drawings != list(picture[1].iter(q("w:drawing")))
+                or not text_paragraphs(text) or text_paragraphs(picture[1])
+                or paragraph_value(picture[2], "pStyle") != "Caption"
+                or not text_paragraphs(picture[2]) or (image_left and not editorial)):
             raise ValueError("invalid text-and-figure reading order")
-        percentages = range(30, 66) if editorial else (40,)
+        percentages = range(35, 71) if image_left else range(30, 66) if editorial else (40,)
     else:
         count = len(left) - 1
         if (not editorial or count not in {2, 4, 6, 8} or len(right) != 2
@@ -385,10 +470,13 @@ def check_paired_table(table, row, margins, editorial):
                 raise ValueError("invalid metadata sidebar shading")
     if drawings:
         extent = next(drawings[0].iter(q("wp:extent")), None)
+        image_width = int(widths[0]) if image_left else right_width
         padding = 2 * int(cell_margins[0].get(q("w:w")))
         if (extent is None or not re.fullmatch(r"[1-9][0-9]{0,6}", extent.get("cx", ""))
-                or int(extent.get("cx")) > (right_width - padding) * 635):
+                or int(extent.get("cx")) > (image_width - padding) * 635):
             raise ValueError("paired figure exceeds its cell width")
+        if any(drawings[0].iter(q("a:srcRect"))) and int(extent.get("cy")) > 82 * 36000:
+            raise ValueError("paired crop exceeds its height limit")
 
 
 def check_pair_width(table, right_percent, design):
@@ -433,13 +521,13 @@ def check_docx(data, assets, *, spec=None, available_fonts=()):
     if has_settings:
         check_word_settings(parts[settings_path])
         rels.append(("rIdSettings", R + "/settings", "settings.xml"))
-    image_ids = set()
+    images = {}
     for index, name in enumerate(image_parts, 1):
         if name != f"word/media/image{index}.png" or parts[name] not in assets.values():
             raise ValueError("image is outside the verified library")
         identity = f"rIdImage{index}"
         rels.append((identity, R + "/image", f"media/image{index}.png"))
-        image_ids.add(identity)
+        images[identity] = parts[name]
     metadata = {
         "[Content_Types].xml": content_types(has_header, bool(image_parts), modern=has_settings),
         "_rels/.rels": relationships(ROOT_RELS),
@@ -460,9 +548,9 @@ def check_docx(data, assets, *, spec=None, available_fonts=()):
         root = parse_xml(parts[name])
         if root.tag != q(tag):
             raise ValueError("unexpected root in DOCX XML part")
-        check_tree(name, root, image_ids)
+        check_tree(name, root, images)
         trees[name] = root
-    endpoints, margins = check_structure(trees, image_ids, has_header)
+    endpoints, margins = check_structure(trees, images, has_header)
     if spec is not None:
         check_content(trees["word/document.xml"], spec)
         expected_endpoints = [i for start, end in column_ranges(spec) for i in (start, end + 1)
@@ -538,9 +626,12 @@ def check_content(document, spec):
                         expected.append("↓")
                     expected.extend([step["label"], step["detail"]])
             case "figure":
-                if "side_text" in block:
+                image_first = block.get("image_side") == "left"
+                if "side_text" in block and not image_first:
                     expected.append(block["side_text"])
                 expected.append(block["caption"])
+                if image_first:
+                    expected.append(block["side_text"])
             case "sidebar":
                 for item in block["items"]:
                     expected.extend([item["label"], item["value"]])
@@ -636,14 +727,12 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             or [(node.tag, node.text) for node in core] != expected_core):
         raise ValueError("running text or document metadata differ from the brief")
 
-    expected_images = [(block["asset"], block["alt"], block["width_mm"]) for block in spec["blocks"]
-                       if block["kind"] == "figure"]
+    expected_images = [(block, False) for block in spec["blocks"] if block["kind"] == "figure"]
     cover = spec["blocks"][0]
     if cover["kind"] == "cover" and "icon" in cover:
-        expected_images.insert(0, (cover["icon"], "", 27))
+        expected_images.insert(0, ({"asset": cover["icon"], "alt": "", "width_mm": 27}, True))
     if cover["kind"] == "cover" and "illustration" in cover:
-        image = cover["illustration"]
-        expected_images.insert(0, (image["asset"], image["alt"], image["width_mm"]))
+        expected_images.insert(0, (cover["illustration"], True))
     actual_images = []
     for drawing in trees["word/document.xml"].iter(q("w:drawing")):
         properties = next(drawing.iter(q("wp:docPr")))
@@ -655,12 +744,30 @@ def check_metadata(trees, parts, assets, spec, effective_design):
         transform = next(drawing.iter(q("a:ext")), None)
         if extent is None or transform is None or extent.attrib != transform.attrib:
             raise ValueError("invalid drawing dimensions")
-        actual_images.append((name, properties.get("descr"), extent.attrib))
+        crop = next(drawing.iter(q("a:srcRect")), None)
+        actual_images.append((name, properties.get("descr"), extent.attrib,
+                              None if crop is None else crop.attrib))
     expected = []
-    for asset, alt, size_mm in expected_images:
+    spacing = effective_design["spacing"]
+    for figure, is_cover in expected_images:
+        asset, alt = figure["asset"], figure["alt"]
         width, height = check_png(assets[asset], max_edge=RASTER_EDGE)
-        expected.append((asset, alt, {"cx": str(size_mm * 36000),
-                                     "cy": str(round(size_mm * 36000 * height / width))}))
+        size_mm = figure.get("width_mm")
+        frame_height = figure.get("height_mm")
+        if size_mm is None:
+            usable = 210 - 2 * spacing["margin_mm"]
+            height_limit = 110 if is_cover else 155
+            if "side_text" in figure:
+                usable = (usable * figure.get("image_percent", 40) / 100
+                          - 2 * (spacing["cell_pt"] + 1) * 25.4 / 72)
+                height_limit = 82
+            size_mm = min(165, floor(usable))
+            if frame_height is None:
+                size_mm = min(size_mm, height_limit * width // height)
+        cx = size_mm * 36000
+        cy = round(cx * height / width) if frame_height is None else frame_height * 36000
+        crop = None if frame_height is None else crop_values(width, height, cx, cy)
+        expected.append((asset, alt, {"cx": str(cx), "cy": str(cy)}, crop))
     if actual_images != expected:
         raise ValueError("figure or alternative text differs from the brief")
 
@@ -674,10 +781,28 @@ def check_metadata(trees, parts, assets, spec, effective_design):
         raise ValueError("cover flow differs from the brief")
     named_paragraphs = {bookmark.get(q("w:name")): para for para in body.iter(q("w:p"))
                         for bookmark in para.findall(q("w:bookmarkStart"))}
+    connector_alignments = [
+        block.get("connector_alignment", "center")
+        for block in spec["blocks"] if block["kind"] == "diagram"
+        for _ in block["steps"][1:]
+    ]
+    if [paragraph_value(para, "jc") for para in body.findall(q("w:p"))
+            if paragraph_value(para, "pStyle") == "DiagramArrow"] != connector_alignments:
+        raise ValueError("diagram connector alignment differs from the brief")
     keep_lines = f"{q('w:pPr')}/{q('w:keepLines')}"
     keep_next = f"{q('w:pPr')}/{q('w:keepNext')}"
+    indent_path = f"{q('w:pPr')}/{q('w:ind')}"
+    page_width = 11906 - 2 * round(spacing["margin_mm"] * 1440 / 25.4)
     for block in spec["blocks"]:
         para = named_paragraphs["kmd_" + block["id"].replace("-", "_")]
+        indents = para.findall(indent_path)
+        measure = block.get("measure_percent")
+        if measure is None:
+            if indents:
+                raise ValueError("unexpected paragraph measure")
+        elif (len(indents) != 1 or indents[0].attrib !=
+              {q("w:right"): str(page_width * (100 - measure) // 100)}):
+            raise ValueError("paragraph measure differs from the brief")
         if block["kind"] == "paragraph":
             if (para.find(keep_lines) is not None) != block.get("keep_lines", False):
                 raise ValueError("paragraph flow differs from the brief")
@@ -734,19 +859,22 @@ def check_metadata(trees, parts, assets, spec, effective_design):
         if node.tag == q("w:tbl"):
             row = node.findall(q("w:tr"))
             if len(row) == 1:
-                text, picture_cell = row[0][1:]
-                bookmark = text[1].find(q("w:bookmarkStart"))
+                left, right = row[0][1:]
+                bookmark = left[1].find(q("w:bookmarkStart"))
                 name = bookmark.get(q("w:name")) if bookmark is not None else None
                 if name in sidebars:
                     check_pair_width(node, 100 - sidebars[name]["sidebar_percent"], effective_design)
-                    fill = text.find(f"{q('w:tcPr')}/{q('w:shd')}")
+                    fill = left.find(f"{q('w:tcPr')}/{q('w:shd')}")
                     if fill is None or fill.get(q("w:fill")) != effective_design["colors"]["surface"]:
                         raise ValueError("sidebar surface differs from the brief")
                     observed_sidebars.add(name)
                     continue
                 if name not in figures or "side_text" not in figures[name]:
                     raise ValueError("unexpected text-and-figure composition")
-                check_pair_width(node, figures[name].get("image_percent", 40), effective_design)
+                image_left = figures[name].get("image_side") == "left"
+                picture_cell = left if image_left else right
+                share = figures[name].get("image_percent", 40)
+                check_pair_width(node, 100 - share if image_left else share, effective_design)
                 slots[name] = tuple(picture_cell[1:])
         elif node.tag == q("w:p"):
             bookmark = node.find(q("w:bookmarkStart"))
