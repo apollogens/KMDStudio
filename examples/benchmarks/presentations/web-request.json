@@ -1,0 +1,514 @@
+{
+  "format": "pptx",
+  "title": "Как браузер запрашивает страницу",
+  "language": "ru-RU",
+  "mode": "structured",
+  "audience": "speaker",
+  "design": {
+    "profile": "technical-modern"
+  },
+  "slides": [
+    {
+      "id": "web-opening",
+      "background": "primary",
+      "items": [
+        {
+          "id": "web-opening-title",
+          "kind": "title",
+          "box": [54, 112, 768, 170],
+          "text": "Как браузер запрашивает страницу",
+          "pt": 64,
+          "bold": true,
+          "color": "on_primary"
+        },
+        {
+          "id": "web-opening-address",
+          "kind": "code",
+          "box": [57, 314, 802, 48],
+          "text": "https://field-guide.test/map",
+          "pt": 32,
+          "color": "on_primary"
+        },
+        {
+          "id": "web-opening-rule",
+          "kind": "rect",
+          "box": [56, 390, 98, 4],
+          "fill": "on_primary"
+        },
+        {
+          "id": "web-opening-promise",
+          "kind": "text",
+          "box": [55, 415, 824, 48],
+          "text": "Проследим путь от адреса до ответа сервера.",
+          "pt": 27,
+          "color": "on_primary"
+        }
+      ],
+      "notes": "Дайте аудитории время прочитать адрес. Затем спросите, что нужно узнать перед подключением."
+    },
+    {
+      "id": "web-url",
+      "background": "background",
+      "items": [
+        {
+          "id": "web-url-title",
+          "kind": "title",
+          "box": [52, 47, 856, 56],
+          "text": "Имя сайта и путь к странице",
+          "pt": 42,
+          "bold": true
+        },
+        {
+          "id": "web-url-scheme-field",
+          "kind": "rect",
+          "box": [52, 158, 172, 117],
+          "fill": "surface",
+          "layer": true
+        },
+        {
+          "id": "web-url-host-field",
+          "kind": "rect",
+          "box": [238, 158, 410, 117],
+          "fill": "surface",
+          "layer": true
+        },
+        {
+          "id": "web-url-path-field",
+          "kind": "rect",
+          "box": [662, 158, 246, 117],
+          "fill": "surface",
+          "layer": true
+        },
+        {
+          "id": "web-url-scheme-label",
+          "kind": "text",
+          "box": [65, 177, 145, 32],
+          "text": "Схема",
+          "pt": 20
+        },
+        {
+          "id": "web-url-scheme",
+          "kind": "code",
+          "box": [65, 221, 145, 44],
+          "text": "https",
+          "pt": 30
+        },
+        {
+          "id": "web-url-host-label",
+          "kind": "text",
+          "box": [250, 177, 384, 32],
+          "text": "Имя сайта",
+          "pt": 20
+        },
+        {
+          "id": "web-url-host",
+          "kind": "code",
+          "box": [250, 221, 384, 44],
+          "text": "field-guide.test",
+          "pt": 30
+        },
+        {
+          "id": "web-url-path-label",
+          "kind": "text",
+          "box": [674, 177, 215, 32],
+          "text": "Путь",
+          "pt": 20
+        },
+        {
+          "id": "web-url-path",
+          "kind": "code",
+          "box": [674, 221, 216, 44],
+          "text": "/map",
+          "pt": 30
+        },
+        {
+          "id": "web-url-explanation",
+          "kind": "text",
+          "box": [52, 328, 800, 80],
+          "text": "Браузер использует имя для поиска адреса, а путь указывает, что запросить.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "web-dns",
+      "background": "background",
+      "items": [
+        {
+          "id": "web-dns-title",
+          "kind": "title",
+          "box": [52, 47, 856, 56],
+          "text": "DNS возвращает IP-адрес",
+          "pt": 42,
+          "bold": true
+        },
+        {
+          "id": "web-dns-client",
+          "kind": "text",
+          "box": [52, 196, 230, 58],
+          "text": "Браузер",
+          "pt": 30,
+          "align": "center",
+          "bold": true
+        },
+        {
+          "id": "web-dns-resolver",
+          "kind": "text",
+          "box": [667, 196, 240, 58],
+          "text": "DNS-резолвер",
+          "pt": 30,
+          "align": "center",
+          "bold": true
+        },
+        {
+          "id": "web-dns-host",
+          "kind": "code",
+          "box": [292, 136, 355, 45],
+          "text": "field-guide.test",
+          "pt": 26,
+          "align": "center"
+        },
+        {
+          "id": "web-dns-query-line",
+          "kind": "line",
+          "box": [301, 195, 334, 0],
+          "color": "accent",
+          "arrow": true
+        },
+        {
+          "id": "web-dns-answer-line",
+          "kind": "line",
+          "box": [301, 247, 334, 0],
+          "color": "accent"
+        },
+        {
+          "id": "web-dns-answer-tip-top",
+          "kind": "line",
+          "box": [301, 239, 15, 8],
+          "color": "accent",
+          "flip": true
+        },
+        {
+          "id": "web-dns-answer-tip-bottom",
+          "kind": "line",
+          "box": [301, 247, 15, 8],
+          "color": "accent"
+        },
+        {
+          "id": "web-dns-address",
+          "kind": "code",
+          "box": [292, 269, 355, 55],
+          "text": "192.0.2.20",
+          "pt": 32,
+          "align": "center"
+        },
+        {
+          "id": "web-dns-explanation",
+          "kind": "text",
+          "box": [52, 365, 816, 70],
+          "text": "Ответ DNS даёт адрес для подключения.",
+          "pt": 30
+        }
+      ]
+    },
+    {
+      "id": "web-connect",
+      "background": "surface",
+      "items": [
+        {
+          "id": "web-connect-title",
+          "kind": "title",
+          "box": [52, 46, 856, 62],
+          "text": "Соединение предшествует запросу",
+          "pt": 41,
+          "bold": true
+        },
+        {
+          "id": "web-connect-client",
+          "kind": "text",
+          "box": [52, 230, 230, 59],
+          "text": "Браузер",
+          "pt": 31,
+          "align": "center",
+          "bold": true
+        },
+        {
+          "id": "web-connect-origin",
+          "kind": "text",
+          "box": [667, 230, 240, 59],
+          "text": "Сервер",
+          "pt": 31,
+          "align": "center",
+          "bold": true
+        },
+        {
+          "id": "web-connect-label",
+          "kind": "text",
+          "box": [292, 154, 355, 62],
+          "text": "Защищённое соединение",
+          "pt": 25,
+          "align": "center"
+        },
+        {
+          "id": "web-connect-handshake",
+          "kind": "line",
+          "box": [301, 250, 334, 1],
+          "color": "accent",
+          "arrow": true
+        },
+        {
+          "id": "web-connect-explanation",
+          "kind": "text",
+          "box": [52, 360, 825, 82],
+          "text": "Пример использует HTTPS и показывает сообщения HTTP/1.1 после установления соединения.",
+          "pt": 26
+        }
+      ]
+    },
+    {
+      "id": "web-request",
+      "background": "background",
+      "items": [
+        {
+          "id": "web-request-title",
+          "kind": "title",
+          "box": [52, 47, 856, 56],
+          "text": "Браузер запрашивает /map",
+          "pt": 42,
+          "bold": true
+        },
+        {
+          "id": "web-request-pane",
+          "kind": "rect",
+          "box": [52, 148, 856, 208],
+          "fill": "code_background",
+          "layer": true
+        },
+        {
+          "id": "web-request-direction",
+          "kind": "text",
+          "box": [73, 165, 807, 36],
+          "text": "Браузер → сервер",
+          "pt": 23,
+          "color": "accent",
+          "bold": true
+        },
+        {
+          "id": "web-request-exact",
+          "kind": "code",
+          "box": [73, 223, 807, 115],
+          "text": "GET /map HTTP/1.1\nHost: field-guide.test\n",
+          "pt": 26
+        },
+        {
+          "id": "web-request-explanation",
+          "kind": "text",
+          "box": [52, 387, 856, 91],
+          "text": "Метод GET запрашивает ресурс. Заголовок Host указывает имя сайта.",
+          "pt": 25
+        }
+      ]
+    },
+    {
+      "id": "web-response",
+      "background": "background",
+      "items": [
+        {
+          "id": "web-response-title",
+          "kind": "title",
+          "box": [52, 47, 856, 60],
+          "text": "Сервер возвращает статус и тело",
+          "pt": 41,
+          "bold": true
+        },
+        {
+          "id": "web-response-pane",
+          "kind": "rect",
+          "box": [52, 136, 856, 245],
+          "fill": "code_background",
+          "layer": true
+        },
+        {
+          "id": "web-response-direction",
+          "kind": "text",
+          "box": [73, 150, 807, 34],
+          "text": "Сервер → браузер",
+          "pt": 23,
+          "color": "accent",
+          "bold": true
+        },
+        {
+          "id": "web-response-exact",
+          "kind": "code",
+          "box": [73, 196, 807, 174],
+          "text": "HTTP/1.1 200 OK\nContent-Type: text/plain\nContent-Length: 3\n\nMap",
+          "pt": 24
+        },
+        {
+          "id": "web-response-explanation",
+          "kind": "text",
+          "box": [52, 399, 822, 89],
+          "text": "200 OK — ресурс получен. Map — тело ответа в этом примере.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "web-practice",
+      "background": "primary",
+      "items": [
+        {
+          "id": "web-practice-title",
+          "kind": "title",
+          "box": [53, 85, 854, 95],
+          "text": "Что меняется при переходе на /about?",
+          "pt": 43,
+          "bold": true,
+          "color": "on_primary"
+        },
+        {
+          "id": "web-practice-context",
+          "kind": "text",
+          "box": [54, 232, 820, 45],
+          "text": "Имя сайта и схема прежние.",
+          "pt": 26,
+          "color": "on_primary"
+        },
+        {
+          "id": "web-practice-path",
+          "kind": "text",
+          "box": [54, 304, 824, 48],
+          "text": "Запишите первую строку нового запроса.",
+          "pt": 29,
+          "color": "on_primary",
+          "bold": true
+        },
+        {
+          "id": "web-practice-dns",
+          "kind": "text",
+          "box": [54, 374, 810, 93],
+          "text": "Какой адрес может использовать браузер, если запись DNS ещё действительна?",
+          "pt": 28,
+          "color": "on_primary"
+        }
+      ],
+      "notes": "Выдержите паузу перед показом ответа. Предложите сначала прочитать только первую строку."
+    },
+    {
+      "id": "web-check",
+      "background": "background",
+      "items": [
+        {
+          "id": "web-check-title",
+          "kind": "title",
+          "box": [52, 47, 855, 62],
+          "text": "Путь меняется, адрес может остаться",
+          "pt": 39,
+          "bold": true
+        },
+        {
+          "id": "web-check-rule",
+          "kind": "line",
+          "box": [52, 130, 856, 1],
+          "color": "accent"
+        },
+        {
+          "id": "web-check-request-label",
+          "kind": "text",
+          "box": [52, 160, 826, 39],
+          "text": "Строка запроса",
+          "pt": 22,
+          "color": "accent",
+          "bold": true
+        },
+        {
+          "id": "web-check-request",
+          "kind": "code",
+          "box": [52, 207, 818, 54],
+          "text": "GET /about HTTP/1.1",
+          "pt": 34
+        },
+        {
+          "id": "web-check-dns-label",
+          "kind": "text",
+          "box": [52, 269, 826, 40],
+          "text": "Действующая запись DNS",
+          "pt": 22,
+          "color": "accent",
+          "bold": true
+        },
+        {
+          "id": "web-check-address",
+          "kind": "code",
+          "box": [52, 316, 815, 55],
+          "text": "192.0.2.20",
+          "pt": 34
+        },
+        {
+          "id": "web-check-explanation",
+          "kind": "text",
+          "box": [52, 399, 813, 91],
+          "text": "Имя сайта осталось прежним, поэтому браузер может использовать сохранённый IP-адрес.",
+          "pt": 26
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "required_ids": [
+      "web-opening",
+      "web-opening-title",
+      "web-opening-address",
+      "web-opening-promise",
+      "web-url",
+      "web-url-title",
+      "web-url-scheme-label",
+      "web-url-scheme",
+      "web-url-host-label",
+      "web-url-host",
+      "web-url-path-label",
+      "web-url-path",
+      "web-url-explanation",
+      "web-dns",
+      "web-dns-title",
+      "web-dns-client",
+      "web-dns-resolver",
+      "web-dns-host",
+      "web-dns-query-line",
+      "web-dns-answer-line",
+      "web-dns-answer-tip-top",
+      "web-dns-answer-tip-bottom",
+      "web-dns-address",
+      "web-dns-explanation",
+      "web-connect",
+      "web-connect-title",
+      "web-connect-client",
+      "web-connect-origin",
+      "web-connect-label",
+      "web-connect-handshake",
+      "web-connect-explanation",
+      "web-request",
+      "web-request-title",
+      "web-request-direction",
+      "web-request-exact",
+      "web-request-explanation",
+      "web-response",
+      "web-response-title",
+      "web-response-direction",
+      "web-response-exact",
+      "web-response-explanation",
+      "web-practice",
+      "web-practice-title",
+      "web-practice-context",
+      "web-practice-path",
+      "web-practice-dns",
+      "web-check",
+      "web-check-title",
+      "web-check-request-label",
+      "web-check-request",
+      "web-check-dns-label",
+      "web-check-address",
+      "web-check-explanation"
+    ]
+  }
+}

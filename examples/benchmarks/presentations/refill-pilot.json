@@ -1,0 +1,505 @@
+{
+  "format": "pptx",
+  "title": "Refill at the counter",
+  "language": "en",
+  "mode": "hybrid",
+  "audience": "reading",
+  "design": {
+    "profile": "business-premium"
+  },
+  "slides": [
+    {
+      "id": "refill-opening",
+      "background": "primary",
+      "items": [
+        {
+          "id": "refill-opening-rule",
+          "kind": "rect",
+          "box": [54, 81, 104, 4],
+          "fill": "on_primary"
+        },
+        {
+          "id": "refill-opening-title",
+          "kind": "title",
+          "box": [50, 106, 846, 122],
+          "text": "Refill at the counter",
+          "pt": 75,
+          "bold": true,
+          "color": "on_primary"
+        },
+        {
+          "id": "refill-opening-label",
+          "kind": "text",
+          "box": [54, 246, 821, 48],
+          "text": "Fieldwell shop · Fictional pilot",
+          "pt": 24,
+          "color": "on_primary"
+        },
+        {
+          "id": "refill-opening-question",
+          "kind": "text",
+          "box": [54, 347, 782, 116],
+          "text": "Can one refill station reduce single-use packaging and fit the service window?",
+          "pt": 33,
+          "color": "on_primary"
+        }
+      ]
+    },
+    {
+      "id": "refill-loop",
+      "background": "background",
+      "items": [
+        {
+          "id": "refill-loop-title",
+          "kind": "title",
+          "box": [52, 47, 856, 67],
+          "text": "One customer, three counter steps",
+          "pt": 40,
+          "bold": true
+        },
+        {
+          "id": "refill-loop-rule",
+          "kind": "line",
+          "box": [52, 135, 856, 1],
+          "color": "accent"
+        },
+        {
+          "id": "refill-loop-bring",
+          "kind": "text",
+          "box": [52, 200, 221, 110],
+          "text": "1. Bring the container",
+          "pt": 30,
+          "color": "primary",
+          "bold": true
+        },
+        {
+          "id": "measure-refill-loop-bring-next",
+          "kind": "line",
+          "box": [279, 230, 61, 1],
+          "color": "accent",
+          "arrow": true
+        },
+        {
+          "id": "refill-loop-fill",
+          "kind": "text",
+          "box": [368, 200, 218, 110],
+          "text": "2. Refill at the counter",
+          "pt": 30,
+          "color": "primary",
+          "bold": true
+        },
+        {
+          "id": "measure-refill-loop-fill-next",
+          "kind": "line",
+          "box": [592, 230, 61, 1],
+          "color": "accent",
+          "arrow": true
+        },
+        {
+          "id": "refill-loop-check",
+          "kind": "text",
+          "box": [683, 200, 221, 110],
+          "text": "3. Close and check",
+          "pt": 30,
+          "color": "primary",
+          "bold": true
+        },
+        {
+          "id": "refill-loop-reuse",
+          "kind": "text",
+          "box": [52, 385, 813, 64],
+          "text": "The same container returns for the next completed use.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "refill-scope",
+      "background": "surface",
+      "items": [
+        {
+          "id": "refill-scope-title",
+          "kind": "title",
+          "box": [52, 47, 856, 56],
+          "text": "What the pilot counts",
+          "pt": 42,
+          "bold": true
+        },
+        {
+          "id": "refill-scope-basis-label",
+          "kind": "text",
+          "box": [53, 153, 690, 40],
+          "text": "Measured in this model",
+          "pt": 23,
+          "bold": true,
+          "color": "accent"
+        },
+        {
+          "id": "refill-scope-basis",
+          "kind": "text",
+          "box": [52, 206, 841, 58],
+          "text": "Single-use packaging per 100 completed uses",
+          "pt": 34,
+          "font": "heading",
+          "bold": true
+        },
+        {
+          "id": "refill-scope-rule",
+          "kind": "line",
+          "box": [54, 302, 853, 1],
+          "color": "accent"
+        },
+        {
+          "id": "refill-scope-exclude-label",
+          "kind": "text",
+          "box": [53, 334, 835, 37],
+          "text": "Outside the model",
+          "pt": 23,
+          "bold": true,
+          "color": "accent"
+        },
+        {
+          "id": "refill-scope-exclusions",
+          "kind": "text",
+          "box": [53, 384, 809, 81],
+          "text": "Reusable container production, transport and washing",
+          "pt": 29
+        }
+      ]
+    },
+    {
+      "id": "refill-evidence",
+      "background": "background",
+      "items": [
+        {
+          "id": "refill-evidence-title",
+          "kind": "title",
+          "box": [52, 43, 856, 65],
+          "text": "Refill uses 2.4 kg less packaging",
+          "pt": 40,
+          "bold": true
+        },
+        {
+          "id": "refill-evidence-unit",
+          "kind": "text",
+          "box": [53, 122, 845, 42],
+          "text": "kg of single-use packaging per 100 completed uses",
+          "pt": 24
+        },
+        {
+          "id": "measure-refill-evidence-baseline",
+          "kind": "line",
+          "box": [320, 194, 1, 182],
+          "color": "accent"
+        },
+        {
+          "id": "refill-evidence-zero",
+          "kind": "text",
+          "box": [302, 380, 39, 33],
+          "text": "0",
+          "pt": 19,
+          "align": "center"
+        },
+        {
+          "id": "refill-evidence-baseline-name",
+          "kind": "text",
+          "box": [52, 214, 239, 42],
+          "text": "Single-use baseline",
+          "pt": 24
+        },
+        {
+          "id": "measure-refill-evidence-full",
+          "kind": "rect",
+          "box": [321, 213, 420, 47],
+          "fill": "primary"
+        },
+        {
+          "id": "refill-evidence-baseline-value",
+          "kind": "text",
+          "box": [758, 213, 146, 43],
+          "text": "4.0 kg",
+          "pt": 25,
+          "bold": true
+        },
+        {
+          "id": "refill-evidence-pilot-name",
+          "kind": "text",
+          "box": [52, 313, 239, 43],
+          "text": "Refill pilot",
+          "pt": 24
+        },
+        {
+          "id": "measure-refill-evidence-pilot",
+          "kind": "rect",
+          "box": [321, 309, 168, 47],
+          "fill": "accent"
+        },
+        {
+          "id": "refill-evidence-pilot-value",
+          "kind": "text",
+          "box": [506, 309, 156, 44],
+          "text": "1.6 kg",
+          "pt": 25,
+          "bold": true
+        },
+        {
+          "id": "refill-evidence-disclaimer",
+          "kind": "text",
+          "box": [52, 452, 856, 49],
+          "text": "Simulated comparison. Scope is limited to single-use packaging.",
+          "pt": 21,
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "refill-time",
+      "background": "surface",
+      "items": [
+        {
+          "id": "refill-time-title",
+          "kind": "title",
+          "box": [52, 44, 856, 66],
+          "text": "A refill takes 42 seconds at the median",
+          "pt": 39,
+          "bold": true
+        },
+        {
+          "id": "refill-time-median",
+          "kind": "text",
+          "box": [52, 160, 359, 104],
+          "text": "42 s",
+          "pt": 79,
+          "color": "primary",
+          "bold": true
+        },
+        {
+          "id": "refill-time-median-label",
+          "kind": "text",
+          "box": [54, 278, 357, 47],
+          "text": "Simulated median",
+          "pt": 26
+        },
+        {
+          "id": "refill-time-rule",
+          "kind": "line",
+          "box": [455, 165, 1, 183],
+          "color": "accent"
+        },
+        {
+          "id": "refill-time-ceiling",
+          "kind": "text",
+          "box": [504, 160, 372, 104],
+          "text": "45 s",
+          "pt": 79,
+          "color": "primary",
+          "bold": true
+        },
+        {
+          "id": "refill-time-ceiling-label",
+          "kind": "text",
+          "box": [506, 278, 391, 47],
+          "text": "Service ceiling",
+          "pt": 26
+        },
+        {
+          "id": "refill-time-action",
+          "kind": "text",
+          "box": [52, 390, 827, 92],
+          "text": "The median is 3 s below the ceiling. Keep timing the next 100 refills.",
+          "pt": 27
+        }
+      ]
+    },
+    {
+      "id": "refill-review",
+      "background": "background",
+      "items": [
+        {
+          "id": "refill-review-title",
+          "kind": "title",
+          "box": [52, 43, 856, 68],
+          "text": "Check both criteria after 100 refills",
+          "pt": 40,
+          "bold": true
+        },
+        {
+          "id": "refill-review-data",
+          "kind": "table",
+          "box": [52, 155, 856, 245],
+          "headers": [
+            "Check",
+            "Simulated result",
+            "Continue if"
+          ],
+          "rows": [
+            [
+              "Packaging / 100 uses",
+              "1.6 kg",
+              "Below 4.0 kg"
+            ],
+            [
+              "Median refill time",
+              "42 s",
+              "At most 45 s"
+            ]
+          ],
+          "pt": 24
+        }
+      ]
+    },
+    {
+      "id": "refill-limit",
+      "background": "background",
+      "items": [
+        {
+          "id": "refill-limit-title",
+          "kind": "title",
+          "box": [52, 43, 856, 67],
+          "text": "The model covers packaging at the counter",
+          "pt": 38,
+          "bold": true
+        },
+        {
+          "id": "refill-limit-rule",
+          "kind": "line",
+          "box": [52, 133, 856, 1],
+          "color": "accent"
+        },
+        {
+          "id": "refill-limit-production",
+          "kind": "text",
+          "box": [52, 179, 420, 75],
+          "text": "Reusable container production",
+          "pt": 32,
+          "font": "heading"
+        },
+        {
+          "id": "refill-limit-transport",
+          "kind": "text",
+          "box": [52, 279, 422, 50],
+          "text": "Transport",
+          "pt": 32,
+          "font": "heading"
+        },
+        {
+          "id": "refill-limit-washing",
+          "kind": "text",
+          "box": [52, 350, 423, 51],
+          "text": "Washing",
+          "pt": 32,
+          "font": "heading"
+        },
+        {
+          "id": "refill-limit-explanation",
+          "kind": "text",
+          "box": [530, 205, 354, 139],
+          "text": "These three effects are outside the modeled comparison.",
+          "pt": 28,
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "refill-decision",
+      "background": "primary",
+      "items": [
+        {
+          "id": "refill-decision-title",
+          "kind": "title",
+          "box": [51, 70, 857, 95],
+          "text": "Run a second 100-refill pilot",
+          "pt": 58,
+          "bold": true,
+          "color": "on_primary"
+        },
+        {
+          "id": "refill-decision-owner",
+          "kind": "text",
+          "box": [52, 196, 840, 51],
+          "text": "Fieldwell counter lead",
+          "pt": 25,
+          "color": "on_primary",
+          "bold": true
+        },
+        {
+          "id": "refill-decision-rule",
+          "kind": "line",
+          "box": [54, 268, 853, 1],
+          "color": "on_primary"
+        },
+        {
+          "id": "refill-decision-action",
+          "kind": "text",
+          "box": [52, 306, 820, 83],
+          "text": "Record packaging mass and service time for the next 100 completed refills.",
+          "pt": 29,
+          "color": "on_primary"
+        },
+        {
+          "id": "refill-decision-check",
+          "kind": "text",
+          "box": [52, 417, 831, 77],
+          "text": "Review against both criteria before extending to a second counter.",
+          "pt": 27,
+          "color": "on_primary"
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "required_ids": [
+      "refill-opening",
+      "refill-opening-title",
+      "refill-opening-label",
+      "refill-opening-question",
+      "refill-loop",
+      "refill-loop-title",
+      "refill-loop-bring",
+      "measure-refill-loop-bring-next",
+      "refill-loop-fill",
+      "measure-refill-loop-fill-next",
+      "refill-loop-check",
+      "refill-loop-reuse",
+      "refill-scope",
+      "refill-scope-title",
+      "refill-scope-basis-label",
+      "refill-scope-basis",
+      "refill-scope-exclude-label",
+      "refill-scope-exclusions",
+      "refill-evidence",
+      "refill-evidence-title",
+      "refill-evidence-unit",
+      "measure-refill-evidence-baseline",
+      "refill-evidence-zero",
+      "refill-evidence-baseline-name",
+      "measure-refill-evidence-full",
+      "refill-evidence-baseline-value",
+      "refill-evidence-pilot-name",
+      "measure-refill-evidence-pilot",
+      "refill-evidence-pilot-value",
+      "refill-evidence-disclaimer",
+      "refill-time",
+      "refill-time-title",
+      "refill-time-median",
+      "refill-time-median-label",
+      "refill-time-ceiling",
+      "refill-time-ceiling-label",
+      "refill-time-action",
+      "refill-review",
+      "refill-review-title",
+      "refill-review-data",
+      "refill-limit",
+      "refill-limit-title",
+      "refill-limit-production",
+      "refill-limit-transport",
+      "refill-limit-washing",
+      "refill-limit-explanation",
+      "refill-decision",
+      "refill-decision-title",
+      "refill-decision-owner",
+      "refill-decision-action",
+      "refill-decision-check"
+    ]
+  }
+}
