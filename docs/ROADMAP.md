@@ -1,15 +1,28 @@
 # Roadmap
 
-## Completed
+## Verified foundation
 
-The editable DOCX core, KDL profiles, native Word components and portable packages are verified. Earlier candidates added reviewed raster art, continuous columns, creative and hybrid planning, native data bars and correction records. The 0.7.0rc1 candidate maps design decisions to native controls, demonstrates five edited documents, retains the structured byte-level regression and verifies an optional modern Word mode with the Accessibility Assistant on one lesson. See the [project status](PROJECT_STATUS.md).
+KMDStudio has a dependency-free editable DOCX core, six KDL profiles, structured/creative/hybrid planning, native content components, reviewed raster import, design decision cards, correction records and portable packaging. The v0.8 development implementation adds native editable PPTX and macOS PowerPoint-rendered evidence. The installed skill metadata remains 0.7.0rc1. See [project status](PROJECT_STATUS.md), [document evidence](VERIFICATION-v0.7.0rc1.md) and [presentation evidence](VERIFICATION-PRESENTATION.md).
 
-The presentation branch adds a native PPTX writer and independent review, four editable benchmarks and macOS PowerPoint-rendered visual evidence. [Presentation verification](VERIFICATION-PRESENTATION.md)
+## Current priority — Document Excellence
 
-## Next milestone
+The owner has returned the project's focus to professional Word document design. Preserve the existing structured workflow and PPTX implementation, but freeze further presentation expansion and additional formats.
 
-Obtain blinded owner feedback on the report comparisons and collect one unseen owner task using the frozen acceptance protocol. Qualify a standalone Codex host with the randomized local-tool probe, then run one matched ordinary, 0.6.0rc1 and candidate comparison. Use defects from that review to prioritize changes. Test keyboard traversal, reading order and layout-row announcements with an authorized assistive-technology setup. Qualify one optional open display or body family only when its approved files and target renderer are available.
+1. Audit actual DOCX pages and distinguish engine constraints, Word limitations, weak design decisions and renderer-specific defects.
+2. Select a small number of concrete improvements to native composition, typography and information design. Demonstrate them with demanding frozen-source documents, not additional style presets alone.
+3. Produce before/after editable DOCX artifacts and full-page renders where authorized. Preserve source facts, exact code, data and reading order.
+4. Obtain independent blinded design feedback and test the packaged skill with realistic user requests, including simpler models. Keep authored generator benchmarks distinct from autonomous evaluations.
+5. Preserve seven structured regression fixtures, PPTX compatibility, package checks and the five existing CI job names.
 
-Obtain blinded owner feedback on the exhibition editions and presentation accessibility checks in PowerPoint. Repeat edit and rendering checks on Windows PowerPoint and Impress before extending the compatibility statement. Prioritize generic data series validation, configurable diagrams and unequal table column widths if owner tasks require them. Evaluate native chart workbooks only with independent workbook and chart fidelity checks.
+A green build is necessary but does not establish professional visual quality. Prioritize depth over breadth.
 
-Keep PDF qualification separate. The renderer host must demonstrate descendant file and network restrictions before delivery. A stable release also requires independent security review, an owner-approved redistribution license and completed product acceptance on the supported CI matrix.
+## Open release gates
+
+- Genuine skill activation and matched agent comparisons on a qualified standalone host.
+- Owner-held unseen task and independent human visual acceptance.
+- Qualified optional fonts and actual renderer evidence.
+- Keyboard, reading order and assistive-technology testing.
+- Independent security review and owner-approved redistribution license.
+- Qualified production PDF renderer isolation, including descendant processes.
+
+ChatGPT/plugin integration, cross-agent expansion and further PPTX development are deferred until the document experience improves. Existing capabilities remain maintained. A stable release is not implied by merging development work into main.
