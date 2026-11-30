@@ -201,7 +201,8 @@
           "type":"object","additionalProperties":false,"required":["column","through"],
           "properties": {
             "column":{"type":"integer","minimum":1,"maximum":5},
-            "through":{"type":"integer","minimum":2,"maximum":16}
+            "through":{"type":"integer","minimum":2,"maximum":16},
+            "maximum":{"type":"integer","minimum":1,"maximum":999999}
           }
         },
         "presentation": {"enum":["data","comparison"]},

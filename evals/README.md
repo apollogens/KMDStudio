@@ -53,3 +53,25 @@ python -E -s -B evals/run.py --codex "$(command -v codex)" \
 The runner qualifies shell access before writing any arm. The exact Russian authoring prompt and frozen input are in [the case record](cases.json). The preliminary checker requires `handover.docx`, the opening decision, quarantined item, exact stop instruction and every cell of the native ledger. Manually compare remaining text, values, symbols and accessibility after the package check.
 
 Render the three documents in the same approved Word session. Randomize the anonymous editions before scoring. Ask each reviewer to identify the calibration deadline, the quarantined item and the condition that stops the handover. Score retrieval, reading measure, type roles, actual effective faces, native table clarity and source fidelity. Record skill invocation, artifact completion, number of saved corrections, seconds and available token usage. Keep raw traces in the ignored assessment directory. Use the separate owner-held source for later acceptance.
+
+## Document Excellence III pilot
+
+Host qualification is BLOCKED and comparative evaluation is NOT RUN. The [verification record](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation) records the unmet shell-access gate. Open a separately authorized standalone terminal with confirmed local tool access and with KMDStudio absent from the ordinary arm's discovery paths. Set `KMD_EVAL_MODEL` to an available small model. Set `KMD_EVAL_CANDIDATE` and `KMD_EVAL_CANDIDATE_SHA256` to the verified candidate archive and digest. Use the same model, reasoning level, host, verified fonts and 240-second case budget for the three arms.
+
+```sh
+baseline=artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip
+baseline_sha=407087789df5c1ddf5535bb92987fa7c0930eac9a1252b140ac770748f96a0c4
+python3 -E -s -B evals/run.py --codex "$(command -v codex)" \
+  --model "$KMD_EVAL_MODEL" --reasoning low --timeout 240 \
+  --case controlled-report-en \
+  --case typography-handover-ru \
+  --case explicit-workshop-capacity-en \
+  --baseline "$baseline" --baseline-sha256 "$baseline_sha" \
+  --candidate "$KMD_EVAL_CANDIDATE" --candidate-sha256 "$KMD_EVAL_CANDIDATE_SHA256"
+```
+
+Run the pilot with all three cases after the host is ready. `--smoke-only` is available for qualifying the host without spending a comparison budget. The comparison stops after failed local-tool proof or after a case returns an incomplete arm. Keep failed traces and, once the smoke passes, run an unexecuted case separately if a preceding case stopped the batch. Use the same `--case` options for any independent repetitions and report the full distribution of outcomes.
+
+The two existing cases use natural requests. The new frozen `explicit-workshop-capacity-en` case explicitly requests the skill and has no prior measured result. The ordinary arm receives the identical request with no skill installed. Score artifact completion and source fidelity for every arm. Score explicit selection and CLI execution for skill-enabled arms, and verify skill isolation for the ordinary arm. The public capacity task is independent of the separately sealed owner holdout.
+
+For `controlled-report-en`, recover five delivered sessions and the approval request at a glance. For `typography-handover-ru`, recover the 14:30 deadline, quarantined item and red-tag stop condition. For `explicit-workshop-capacity-en`, find four available places and seven pending requests in the afternoon, the evening cap of 16, and the rule that waiting remains unconfirmed. Verify that the exact decision, confirmation rule, header row and every data cell stay editable. Check the original source for the rest of the facts and flag graphics that conflate requests with bookings. Render all completed results under identical Word and font conditions. Score with the fixed [visual rubric](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#showcase-review-protocol). Keep these results distinct from manually authored showcase review.

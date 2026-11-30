@@ -1,0 +1,99 @@
+{
+  "renderer": "Microsoft Word for Mac 16.115.2",
+  "host": "macOS 26.6.1 (25G76), ARM64",
+  "method": "Read-only Word diagnostic export with existing tools/word_qa.zsh and PDFKit PNG at 1.6 times media box.",
+  "font_method": "Observed effective PostScript names from text spans of local Word diagnostic export with tools/word_qa_fonts.py.",
+  "docx": "a-doorway-in-the-rain.docx",
+  "docx_sha256": "d6a4cf16d6f0a5a95b3211b18f0f8f72b86097bc2d73fd8eb3203acccaf7c441",
+  "pages": [
+    {
+      "page": 1,
+      "render": "a-doorway-in-the-rain-pages/page-01.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "871c6e6af0f9a7d994f86fb556010bb2f53c18ff9f3b58d6bee7ba665d6d4bb5",
+      "observed_text_by_face": {
+        "CormorantGaramond-Regular": "A Doorway",
+        "GolosText-Bold": "FIELD NOTES  /  THE CIVIC INTERIOR",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·",
+        "Literata-Italic": "Read an entrance while the pavement is still wet. What happens in"
+      }
+    },
+    {
+      "page": 2,
+      "render": "a-doorway-in-the-rain-pages/page-02.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "a3224f337df2386ad491fac9d5b0abfa5bdec6488a8c1bbbefa3ebe84ece2b60",
+      "observed_text_by_face": {
+        "CormorantGaramond-Bold": "Watch the rainline",
+        "GolosText-Bold": "Stand to one side",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·",
+        "Literata-Italic": "The first edge may be a line of rain."
+      }
+    },
+    {
+      "page": 3,
+      "render": "a-doorway-in-the-rain-pages/page-03.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "c44ce1cd99d28bab615218ee9e3e80f0ec6e91543c7dd5efa6b080d123f8eb47",
+      "observed_text_by_face": {
+        "CormorantGaramond-Bold": "Read the surface",
+        "GolosText-Bold": "At the mat",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·",
+        "Literata-Italic": "Look at the order of the surfaces while the door is open. The"
+      }
+    },
+    {
+      "page": 4,
+      "render": "a-doorway-in-the-rain-pages/page-04.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "4831b2d736781caa689437075ada163aa470b24c8f5e5589ee3764c5c7325fbc",
+      "observed_text_by_face": {
+        "CormorantGaramond-Bold": "When the door is busy",
+        "GolosText-Bold": "Map the pause",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·",
+        "Literata-Italic": "A threshold also has a waiting position. Watch"
+      }
+    },
+    {
+      "page": 5,
+      "render": "a-doorway-in-the-rain-pages/page-05.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "57d13d51bf4b1d28d07d45ff7d4fca881e57048c55a1fb0bc8827c72f9a69e00",
+      "observed_text_by_face": {
+        "CormorantGaramond-Bold": "Compare two visits",
+        "GolosText-Bold": "Visit",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·"
+      }
+    },
+    {
+      "page": 6,
+      "render": "a-doorway-in-the-rain-pages/page-06.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "be596468af388c6fab974ae74e0e81dda5e78b391791875c7ab4c41a8338ec77",
+      "observed_text_by_face": {
+        "CormorantGaramond-Bold": "Make a usable record",
+        "GolosText-Bold": "On site",
+        "GolosText-Regular": "A DOORWAY IN THE RAIN  ·",
+        "Literata-Italic": "Observe a public entrance from a safe position to the side."
+      }
+    }
+  ]
+}

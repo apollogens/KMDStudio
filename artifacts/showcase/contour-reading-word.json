@@ -1,0 +1,95 @@
+{
+  "renderer": "Microsoft Word for Mac 16.115.2",
+  "host": "macOS 26.6.1 (25G76), ARM64",
+  "method": "Read-only Word diagnostic export with existing tools/word_qa.zsh and PDFKit PNG at 1.6 times media box.",
+  "font_method": "Observed effective PostScript names from text spans of local Word diagnostic export with tools/word_qa_fonts.py.",
+  "docx": "contour-reading.docx",
+  "docx_sha256": "d655a31c3147332455226e773477f6c6e4d008fec142c2b61d240908f9f07010",
+  "pages": [
+    {
+      "page": 1,
+      "render": "contour-reading-pages/page-01.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "233e1410699494611a201b22cb53c7e2226dd19058b97a714f10461e92cda42a",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "Читаем",
+        "GolosText-Bold": "ПРАКТИКУМ",
+        "GolosText-Regular": "горизонталей"
+      }
+    },
+    {
+      "page": 2,
+      "render": "contour-reading-pages/page-02.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "4071cb8e844ee04f289a1122bea5f37a5b42291e06b6454928c941c1d085f237",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "показывает",
+        "GolosText-Bold": "промежутки",
+        "GolosText-Regular": "горизонталей"
+      }
+    },
+    {
+      "page": 3,
+      "render": "contour-reading-pages/page-03.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "f781c43633085c8db5eefb86518eefcc82db24c12e55e434aab647951aadbcc7",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "Прочитайте",
+        "GolosText-Bold": "пересечение",
+        "GolosText-Regular": "горизонталью"
+      }
+    },
+    {
+      "page": 4,
+      "render": "contour-reading-pages/page-04.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "1f8fdcc673c65f3e1949ad6df9845bbf3da3c30f70707b76fa18d37496ffde72",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "Постройте",
+        "GolosText-Bold": "Сравните",
+        "GolosText-Regular": "Горизонтальная"
+      }
+    },
+    {
+      "page": 5,
+      "render": "contour-reading-pages/page-05.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "a29e1130f0d9224e028deddb53b34f728be2d89f980b079d2a77f0e9b49e0f57",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "Проверьте",
+        "GolosText-Bold": "маршрут",
+        "GolosText-Regular": ": (0, 110), (100, 130), (200, 150), (240, 130)."
+      }
+    },
+    {
+      "page": 6,
+      "render": "contour-reading-pages/page-06.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "0689c7d9dfd71c8ab516e4b6cf59afd8235043991272f99b58b0191a270a8053",
+      "observed_text_by_face": {
+        "AlumniSans-Bold": "заданиям",
+        "ArialMT": "□",
+        "GolosText-Bold": "Участок",
+        "GolosText-Regular": "горизонтальному"
+      }
+    }
+  ]
+}

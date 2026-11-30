@@ -1,0 +1,99 @@
+{
+  "renderer": "Microsoft Word for Mac 16.115.2",
+  "host": "macOS 26.6.1 (25G76), ARM64",
+  "method": "Read-only Word diagnostic export with existing tools/word_qa.zsh and PDFKit PNG at 1.6 times media box.",
+  "font_method": "Observed effective PostScript names from text spans of local Word diagnostic export with tools/word_qa_fonts.py.",
+  "docx": "a-doorway-in-the-rain-portable.docx",
+  "docx_sha256": "32b5d18fea302796ebd77320130e5da7dd2bd13e4fe3992f4cc64f68d38c8d02",
+  "pages": [
+    {
+      "page": 1,
+      "render": "a-doorway-in-the-rain-portable-pages/page-01.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "510c243b95026209e1d31177ff7f09e195ded7dcf744a43e5c89766e64de914b",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "FIELD NOTES  /  THE CIVIC INTERIOR",
+        "Georgia": "A Doorway",
+        "Georgia-Italic": "Read an entrance while the pavement is still wet. What happens in"
+      }
+    },
+    {
+      "page": 2,
+      "render": "a-doorway-in-the-rain-portable-pages/page-02.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "3abd5d75197dac7227df57853647556dc7e0609e78c3e599ccd2dd4a2bb6c89b",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "Stand to one side",
+        "Georgia-Bold": "Watch the rainline",
+        "Georgia-Italic": "The first edge may be a line of rain."
+      }
+    },
+    {
+      "page": 3,
+      "render": "a-doorway-in-the-rain-portable-pages/page-03.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "bf2fcad33a9d5115a44bf85d2a4e5919f982bbac75f6361763819484b12236ca",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "At the mat",
+        "Georgia-Bold": "Read the surface",
+        "Georgia-Italic": "Look at the order of the surfaces while the door is open. The"
+      }
+    },
+    {
+      "page": 4,
+      "render": "a-doorway-in-the-rain-portable-pages/page-04.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "06c4b0f10ef9dec31fb81c0c377aa708a48acc5178a6cc961148c96bf7c64909",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "Map the pause",
+        "Georgia-Bold": "When the door is busy",
+        "Georgia-Italic": "A threshold also has a waiting position. Watch"
+      }
+    },
+    {
+      "page": 5,
+      "render": "a-doorway-in-the-rain-portable-pages/page-05.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "0fffdccb0ba47a9d8b66930fa77e997c301579b17ee78ffe33cd765017ed22b0",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "Visit",
+        "Georgia-Bold": "Compare two visits"
+      }
+    },
+    {
+      "page": 6,
+      "render": "a-doorway-in-the-rain-portable-pages/page-06.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "a2565ed505ed15dfc55fd716f0519f096afe2379fa966e64a00ec12f641298f6",
+      "observed_text_by_face": {
+        "Calibri": "A DOORWAY IN THE RAIN  ·",
+        "Calibri-Bold": "On site",
+        "Georgia-Bold": "Make a usable record",
+        "Georgia-Italic": "Observe a public entrance from a safe position to the side."
+      }
+    }
+  ]
+}

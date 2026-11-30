@@ -1,0 +1,23 @@
+{
+  "local-rain-entrance": {
+    "path": "examples/showcase/assets/rain-entrance.png",
+    "origin": "host-generated",
+    "credit": "Original OpenAI ImageGen illustration commissioned for KMDStudio, depicting a fictional entrance.",
+    "source_sha256": "7ebd51e47528f088223e295f945b118ff103cda3b3c2c41c076072f1a9f5b96f",
+    "sha256": "a1d91e6f787c7fc977d9ef8bb98e188adf70e458da86acf8d9fe10bcb72f22f3"
+  },
+  "local-rainline-section": {
+    "path": "examples/showcase/assets/rainline-section.png",
+    "origin": "host-generated",
+    "credit": "Original KMDStudio concept diagram, drawn for a fictional entrance.",
+    "source_sha256": "996dfdcbd58deb11f03dedc0a056030826feb211cbc48350a669646003ebc2bf",
+    "sha256": "996dfdcbd58deb11f03dedc0a056030826feb211cbc48350a669646003ebc2bf"
+  },
+  "local-door-swing": {
+    "path": "examples/showcase/assets/door-swing.png",
+    "origin": "host-generated",
+    "credit": "Original KMDStudio concept diagram, drawn for a fictional entrance.",
+    "source_sha256": "d30e0fff6fcebe403b488270be664fcf35eae5b6602c32685ea0ffe10afad547",
+    "sha256": "d30e0fff6fcebe403b488270be664fcf35eae5b6602c32685ea0ffe10afad547"
+  }
+}

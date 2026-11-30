@@ -100,3 +100,31 @@ zsh tools/word_qa.zsh artifacts/document-excellence-ii/specimens/native-faces.do
 The retained specimen has seven pages in family order Manrope, Golos Text, Literata, JetBrains Mono, Unbounded, Cormorant Garamond and Alumni Sans. Each face has the display line `Ёлки и объём`, a mixed Latin, numeric and symbol line, and the same original Russian sentence to expose changes in measure. Match a fresh diagnostic PDF's fonts attributed to these text spans against the published effective-face record. The export is a local Word QA step.
 
 Session registration is scoped to the current macOS login. To remove only the locked session registrations explicitly, close Word and run `.venv/bin/python -E -s -B tools/editorial_fonts.py --session unregister` before moving or deleting any prepared files. If the session method is unavailable on an approved host, use Font Book to validate and install the exact verified files for the current user when permitted, restart Word, then repeat the renderer check. On another operating system, follow its user-level font installation process for the matching faces and repeat specimen rendering. Windows and Writer behavior remain unverified for this collection. [Apple Font Book installation and validation](https://support.apple.com/guide/font-book/install-and-validate-fonts-fntbk1000/mac)
+
+## Repeat check for Document Excellence III
+
+On macOS 26.6.1, the baseline Core Text inventory had none of the seven families. The existing pinned preparation and temporary session registration enabled all seven. A fresh Word 16.115.2 process rendered the seven-page specimen. The sequence of text spans and effective PostScript faces matched the retained record on all pages, including Latin, Cyrillic, the sampled symbols and the actual linked and individually named weights. The exact specimen and original pinned source notices remain unchanged. [Retained instrument and effective faces](../artifacts/document-excellence-ii/specimens)
+
+From the authorized comparison session, export the diagnostic, then compare the actual name and text spans with the retained record:
+
+```sh
+python -E -s -B tools/word_qa_fonts.py .tools/editorial-fonts/specimen-rerender/word.pdf \
+  > .tools/editorial-fonts/specimen-rerender/effective.json
+python -E -s -B - <<'PY'
+import json
+from pathlib import Path
+
+actual = json.loads(Path(".tools/editorial-fonts/specimen-rerender/effective.json").read_text())
+reference = json.loads(Path(
+    "artifacts/document-excellence-ii/specimens/native-faces-effective.json"
+).read_text())["pages"]
+for observed, expected in zip(actual, reference, strict=True):
+    assert observed["page"] == expected["page"]
+    assert observed["text_by_effective_face"] == expected["text_by_effective_face"], observed["page"]
+print("All specimen pages match their retained text and faces.")
+PY
+```
+
+The Doorway [portable edition](../artifacts/showcase/a-doorway-in-the-rain-portable.docx) is a separate six-page render using the existing engine fallback declarations. Its actual body and display faces are Calibri and Georgia. It preserves all source text and editable content with different wraps. [Portable Word receipt](../artifacts/showcase/a-doorway-in-the-rain-portable-word.json) · [Full pages](../artifacts/showcase/a-doorway-in-the-rain-portable-pages)
+
+Separate recipient-machine editing, saving, reopening and font embedding were NOT RUN. Font binaries remain outside the skill and the existing DOCX profile. An embedding trial requires an isolated receiving environment with the experimental typefaces absent and fresh review of its package parts and relationships.

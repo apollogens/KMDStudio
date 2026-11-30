@@ -190,9 +190,14 @@ def validate_spec(spec, assets, available_fonts=()):
                 if column >= columns or through > len(block["rows"]):
                     raise ValueError("bar series exceeds the table bounds")
                 values = [row[column] for row in block["rows"][:through]]
-                if (not all(re.fullmatch(r"0|[1-9][0-9]{0,5}", value) for value in values)
-                        or all(value == "0" for value in values)):
-                    raise ValueError("bar series requires bounded nonnegative integers and a positive value")
+                if not all(re.fullmatch(r"0|[1-9][0-9]{0,5}", value) for value in values):
+                    raise ValueError("bar series requires bounded nonnegative integers")
+                largest = max(map(int, values))
+                if "maximum" in bars:
+                    if largest > bars["maximum"]:
+                        raise ValueError("bar series exceeds its scale maximum")
+                elif not largest:
+                    raise ValueError("automatic bar scale requires a positive value")
             if block.get("keep_rows") and (len(block["rows"]) > 3 or
                     sum(len(cell) for row in [block["headers"], *block["rows"]]
                         for cell in row) > 900):

@@ -1,0 +1,53 @@
+{
+  "renderer": "Microsoft Word for macOS 16.115.2",
+  "host": "MacBookPro18,3; macOS 26.6.1 (25G76)",
+  "scope": "Warm Word automation, read-only staged open and local PDF export, then Swift PDFKit full-page PNG conversion.",
+  "repeats": 3,
+  "fixtures": {
+    "small": {
+      "brief": "examples/benchmarks/document-excellence/baseline/reading-room-booking.json",
+      "seconds": [
+        1.406,
+        1.643,
+        1.312
+      ],
+      "median_seconds": 1.406,
+      "pages": [
+        1,
+        1,
+        1
+      ],
+      "failures": []
+    },
+    "medium": {
+      "brief": "examples/benchmarks/visual-intelligence/dispatch-readiness.json",
+      "seconds": [
+        1.435,
+        1.334,
+        1.398
+      ],
+      "median_seconds": 1.398,
+      "pages": [
+        2,
+        2,
+        2
+      ],
+      "failures": []
+    },
+    "large": {
+      "brief": "examples/benchmarks/document-excellence-ii/integrated/edge-of-the-water.json",
+      "seconds": [
+        1.61,
+        1.457,
+        1.462
+      ],
+      "median_seconds": 1.462,
+      "pages": [
+        6,
+        6,
+        6
+      ],
+      "failures": []
+    }
+  }
+}

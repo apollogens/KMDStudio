@@ -947,9 +947,12 @@ def check_metadata(trees, parts, assets, spec, effective_design):
                             strict=True):
         rows = table.findall(q("w:tr"))
         bars = block.get("bars")
-        maximum = max(int(row[bars["column"] - 1]) for row in block["rows"][:bars["through"]]) if bars else 0
         if bars:
             widths = check_bar_grid(table, block, effective_design)
+            maximum = bars.get("maximum")
+            if maximum is None:
+                maximum = max(int(row[bars["column"] - 1])
+                              for row in block["rows"][:bars["through"]])
         for index, row in enumerate(rows):
             cells = row.findall(q("w:tc"))
             primary = [cell[1] for cell in cells]

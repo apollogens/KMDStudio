@@ -1,0 +1,395 @@
+{
+  "host": "macOS-26.6.1-arm64-arm-64bit",
+  "python": "3.11.18",
+  "repeats": 15,
+  "cli_help_startup_ms": {
+    "median": 61.724,
+    "min": 57.854,
+    "max": 66.105,
+    "samples": [
+      61.092,
+      58.095,
+      57.854,
+      58.314,
+      59.65,
+      63.85,
+      65.452,
+      63.299,
+      63.039,
+      63.18,
+      61.866,
+      59.514,
+      61.724,
+      66.105,
+      59.75
+    ]
+  },
+  "fixtures": {
+    "small": {
+      "brief": "examples/benchmarks/document-excellence/baseline/reading-room-booking.json",
+      "blocks": 5,
+      "docx_bytes": 4776,
+      "parse_validate_ms": {
+        "median": 1.259,
+        "min": 1.247,
+        "max": 1.366,
+        "samples": [
+          1.366,
+          1.31,
+          1.289,
+          1.259,
+          1.259,
+          1.278,
+          1.266,
+          1.254,
+          1.256,
+          1.265,
+          1.298,
+          1.252,
+          1.255,
+          1.254,
+          1.247
+        ]
+      },
+      "generate_ms": {
+        "median": 2.658,
+        "min": 2.639,
+        "max": 2.772,
+        "samples": [
+          2.756,
+          2.772,
+          2.687,
+          2.692,
+          2.669,
+          2.667,
+          2.658,
+          2.653,
+          2.639,
+          2.65,
+          2.677,
+          2.64,
+          2.64,
+          2.641,
+          2.651
+        ]
+      },
+      "verify_ms": {
+        "median": 3.777,
+        "min": 3.744,
+        "max": 4.675,
+        "samples": [
+          4.675,
+          3.863,
+          3.809,
+          3.798,
+          3.796,
+          3.777,
+          3.789,
+          3.768,
+          3.759,
+          3.756,
+          3.751,
+          3.764,
+          3.744,
+          3.762,
+          3.811
+        ]
+      },
+      "python_peak_bytes": 816046,
+      "profile_cumulative_top": [
+        {
+          "function": "measure_docx.py:pipeline",
+          "cumulative_ms": 20.415
+        },
+        {
+          "function": "review_docx.py:check_docx",
+          "cumulative_ms": 8.412
+        },
+        {
+          "function": "layout.py:build",
+          "cumulative_ms": 8.402
+        },
+        {
+          "function": "ElementTree.py:tostring",
+          "cumulative_ms": 4.474
+        },
+        {
+          "function": "ElementTree.py:write",
+          "cumulative_ms": 4.446
+        },
+        {
+          "function": "layout.py:<dictcomp>",
+          "cumulative_ms": 4.312
+        },
+        {
+          "function": "measure_docx.py:parse_and_validate",
+          "cumulative_ms": 3.45
+        },
+        {
+          "function": "review_docx.py:check_tree",
+          "cumulative_ms": 3.428
+        },
+        {
+          "function": "ElementTree.py:_serialize_xml",
+          "cumulative_ms": 3.196
+        },
+        {
+          "function": "ooxml.py:q",
+          "cumulative_ms": 3.065
+        },
+        {
+          "function": "spec.py:validate_spec",
+          "cumulative_ms": 3.0
+        },
+        {
+          "function": "ooxml.py:w",
+          "cumulative_ms": 2.842
+        }
+      ]
+    },
+    "medium": {
+      "brief": "examples/benchmarks/visual-intelligence/dispatch-readiness.json",
+      "blocks": 8,
+      "docx_bytes": 5265,
+      "parse_validate_ms": {
+        "median": 1.647,
+        "min": 1.62,
+        "max": 1.928,
+        "samples": [
+          1.928,
+          1.771,
+          1.674,
+          1.648,
+          1.699,
+          1.641,
+          1.659,
+          1.644,
+          1.647,
+          1.622,
+          1.645,
+          1.63,
+          1.629,
+          1.62,
+          1.664
+        ]
+      },
+      "generate_ms": {
+        "median": 4.833,
+        "min": 4.805,
+        "max": 5.155,
+        "samples": [
+          5.155,
+          4.842,
+          4.845,
+          4.834,
+          4.814,
+          4.837,
+          4.847,
+          4.833,
+          4.825,
+          4.82,
+          4.821,
+          4.811,
+          4.815,
+          4.913,
+          4.805
+        ]
+      },
+      "verify_ms": {
+        "median": 7.74,
+        "min": 7.691,
+        "max": 7.946,
+        "samples": [
+          7.946,
+          7.771,
+          7.704,
+          7.74,
+          7.693,
+          7.766,
+          7.695,
+          7.747,
+          7.691,
+          7.745,
+          7.701,
+          7.708,
+          7.748,
+          7.725,
+          7.758
+        ]
+      },
+      "python_peak_bytes": 1292069,
+      "profile_cumulative_top": [
+        {
+          "function": "measure_docx.py:pipeline",
+          "cumulative_ms": 35.857
+        },
+        {
+          "function": "review_docx.py:check_docx",
+          "cumulative_ms": 16.769
+        },
+        {
+          "function": "layout.py:build",
+          "cumulative_ms": 14.717
+        },
+        {
+          "function": "ElementTree.py:tostring",
+          "cumulative_ms": 8.148
+        },
+        {
+          "function": "ElementTree.py:write",
+          "cumulative_ms": 8.128
+        },
+        {
+          "function": "layout.py:<dictcomp>",
+          "cumulative_ms": 7.991
+        },
+        {
+          "function": "ooxml.py:q",
+          "cumulative_ms": 6.615
+        },
+        {
+          "function": "review_docx.py:check_tree",
+          "cumulative_ms": 6.426
+        },
+        {
+          "function": "ElementTree.py:_serialize_xml",
+          "cumulative_ms": 6.124
+        },
+        {
+          "function": "ooxml.py:w",
+          "cumulative_ms": 4.758
+        },
+        {
+          "function": "measure_docx.py:parse_and_validate",
+          "cumulative_ms": 4.178
+        },
+        {
+          "function": "layout.py:add_block",
+          "cumulative_ms": 4.008
+        }
+      ]
+    },
+    "large": {
+      "brief": "examples/benchmarks/document-excellence-ii/integrated/edge-of-the-water.json",
+      "blocks": 19,
+      "docx_bytes": 214603,
+      "parse_validate_ms": {
+        "median": 1.969,
+        "min": 1.95,
+        "max": 2.061,
+        "samples": [
+          2.061,
+          2.036,
+          1.994,
+          1.983,
+          1.986,
+          1.969,
+          1.952,
+          2.011,
+          1.967,
+          1.95,
+          1.952,
+          1.96,
+          1.969,
+          1.962,
+          1.982
+        ]
+      },
+      "generate_ms": {
+        "median": 6.843,
+        "min": 6.812,
+        "max": 6.904,
+        "samples": [
+          6.904,
+          6.861,
+          6.877,
+          6.843,
+          6.813,
+          6.882,
+          6.814,
+          6.894,
+          6.822,
+          6.823,
+          6.848,
+          6.812,
+          6.866,
+          6.837,
+          6.815
+        ]
+      },
+      "verify_ms": {
+        "median": 5.966,
+        "min": 5.901,
+        "max": 6.669,
+        "samples": [
+          6.299,
+          5.926,
+          5.966,
+          5.906,
+          5.926,
+          5.946,
+          5.943,
+          5.915,
+          5.901,
+          6.257,
+          6.669,
+          6.295,
+          6.068,
+          6.508,
+          6.435
+        ]
+      },
+      "python_peak_bytes": 1305389,
+      "profile_cumulative_top": [
+        {
+          "function": "measure_docx.py:pipeline",
+          "cumulative_ms": 31.295
+        },
+        {
+          "function": "layout.py:build",
+          "cumulative_ms": 13.434
+        },
+        {
+          "function": "review_docx.py:check_docx",
+          "cumulative_ms": 12.9
+        },
+        {
+          "function": "ElementTree.py:tostring",
+          "cumulative_ms": 5.737
+        },
+        {
+          "function": "ElementTree.py:write",
+          "cumulative_ms": 5.712
+        },
+        {
+          "function": "layout.py:<dictcomp>",
+          "cumulative_ms": 5.552
+        },
+        {
+          "function": "ooxml.py:q",
+          "cumulative_ms": 4.825
+        },
+        {
+          "function": "measure_docx.py:parse_and_validate",
+          "cumulative_ms": 4.813
+        },
+        {
+          "function": "review_docx.py:check_tree",
+          "cumulative_ms": 4.611
+        },
+        {
+          "function": "ElementTree.py:_serialize_xml",
+          "cumulative_ms": 4.169
+        },
+        {
+          "function": "spec.py:validate_spec",
+          "cumulative_ms": 3.984
+        },
+        {
+          "function": "zipfile.py:writestr",
+          "cumulative_ms": 3.787
+        }
+      ]
+    }
+  }
+}

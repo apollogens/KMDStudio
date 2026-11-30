@@ -389,7 +389,7 @@ class WordLayout:
         bars = block.get("bars")
         if bars:
             series = [int(row[bars["column"] - 1]) for row in block["rows"][:bars["through"]]]
-            maximum = max(series)
+            maximum = bars.get("maximum", max(series))
         for index, row in enumerate([block["headers"], *block["rows"]]):
             line = w("tr", table)
             row_props = w("trPr", line)

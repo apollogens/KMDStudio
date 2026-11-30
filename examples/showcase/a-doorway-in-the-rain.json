@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "title": "A Doorway\nin the Rain",
+  "subtitle": "A short field guide to public entrances",
+  "language": "en-US",
+  "purpose": "Help a site observer distinguish visible traces of rain and movement, then prepare a repeatable field record of a doorway.",
+  "audience": "Design students and civic space observers",
+  "mode": "creative",
+  "formats": [
+    "docx"
+  ],
+  "design": {
+    "profile": "bold-editorial",
+    "footer": "A DOORWAY IN THE RAIN",
+    "tokens": {
+      "colors": {
+        "primary": "0F162B",
+        "secondary": "303650",
+        "accent": "3438A0",
+        "text": "1C2135",
+        "surface": "EAE8F9",
+        "border": "C7C4DC",
+        "muted": "4E5262"
+      },
+      "typography": {
+        "display_font": "Cormorant Garamond",
+        "display_pt": 60,
+        "display_weight": "regular",
+        "display_tracking_twips": -12,
+        "display_line_percent": 103,
+        "heading_font": "Cormorant Garamond",
+        "heading_pt": 34,
+        "heading_weight": "bold",
+        "heading_line_percent": 107,
+        "subheading_font": "Golos Text",
+        "subheading_pt": 16,
+        "body_font": "Golos Text",
+        "body_pt": 12,
+        "body_line_percent": 125,
+        "lead_font": "Literata",
+        "lead_pt": 15,
+        "lead_weight": "regular",
+        "lead_style": "italic",
+        "lead_line_percent": 124,
+        "caption_font": "Golos Text",
+        "caption_pt": 10,
+        "caption_line_percent": 119
+      },
+      "spacing": {
+        "margin_mm": 24,
+        "paragraph_pt": 9,
+        "component_pt": 12,
+        "cell_pt": 7
+      },
+      "composition": {
+        "cover": "plain",
+        "heading_rule": false
+      }
+    }
+  },
+  "acceptance": {
+    "required_ids": [
+      "opening",
+      "cover-note",
+      "watch-the-rainline",
+      "rainline-intro",
+      "rainline-section",
+      "stand-at-the-side",
+      "rainline-location",
+      "follow-the-light",
+      "rainline-light",
+      "rainline-note",
+      "read-the-surface",
+      "surface-intro",
+      "surface-setting",
+      "at-the-mat",
+      "mat-record",
+      "mat-check",
+      "past-the-mat",
+      "floor-record",
+      "floor-check",
+      "draw-the-joins",
+      "surface-example",
+      "surface-note",
+      "when-the-door-is-busy",
+      "movement-scene",
+      "movement-deck",
+      "door-swing",
+      "map-the-pause",
+      "movement-notes",
+      "movement-tradeoff",
+      "compare-two-visits",
+      "comparison-context",
+      "visit-ledger",
+      "count-in-the-same-way",
+      "comparison-definitions",
+      "see-what-changed",
+      "comparison-meaning",
+      "comparison-limit",
+      "make-a-usable-record",
+      "assignment",
+      "on-site",
+      "field-record",
+      "back-at-the-desk",
+      "field-example",
+      "field-finish",
+      "field-source"
+    ],
+    "criteria": [
+      "Keep all three captions editable and all descriptions in native Word image description metadata.",
+      "Keep the editable visit ledger, including counts 9/2/7 and 11/5/8. Waits and wet-line crossings can overlap.",
+      "Identify the setting and observations as fictional.",
+      "Preserve the order of the field-record steps and both column narratives."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "opening",
+      "kind": "cover",
+      "label": "FIELD NOTES  /  THE CIVIC INTERIOR",
+      "lead": "Read an entrance while the pavement is still wet. What happens in the few steps between the street and a public room?",
+      "illustration": {
+        "asset": "local-rain-entrance",
+        "alt": "Rain falls past a dark blue canopy, and a pale double door lights the wet pavement of a fictional reading room.",
+        "caption": "Rain at the entrance to a fictional reading room. Original illustration.",
+        "width_mm": 160
+      },
+      "image_position": "after-lead",
+      "flow": "continue"
+    },
+    {
+      "id": "cover-note",
+      "kind": "paragraph",
+      "text": "One imaginary doorway, observed twice. Use the record at the end to describe an entrance of your own.",
+      "measure_percent": 77
+    },
+    {
+      "id": "watch-the-rainline",
+      "kind": "heading",
+      "level": 1,
+      "text": "Watch the rainline",
+      "new_page": true
+    },
+    {
+      "id": "rainline-intro",
+      "kind": "paragraph",
+      "text": "The first edge may be a line of rain.",
+      "role": "lead",
+      "measure_percent": 70
+    },
+    {
+      "id": "rainline-section",
+      "kind": "figure",
+      "asset": "local-rainline-section",
+      "alt": "Side view of paving, a canopy and the door. Rain falls beside the end of the canopy. Its landing line is outside the door.",
+      "caption": "01  /  Section through the canopy and doorway. Concept diagram, drawn without scale.",
+      "width_mm": 160
+    },
+    {
+      "id": "stand-at-the-side",
+      "kind": "heading",
+      "level": 2,
+      "text": "Stand to one side"
+    },
+    {
+      "id": "rainline-location",
+      "kind": "paragraph",
+      "text": "Begin from a position that leaves the approach clear. In this example, the canopy’s front lip drips onto a seam in the paving. A newcomer walking toward the door crosses the seam before reaching the covered area. The door sits farther under the canopy.",
+      "measure_percent": 86
+    },
+    {
+      "id": "follow-the-light",
+      "kind": "heading",
+      "level": 2,
+      "text": "Follow the light"
+    },
+    {
+      "id": "rainline-light",
+      "kind": "paragraph",
+      "text": "From a flank, the seam shines under a streetlight. Seen straight on, the reflection breaks at the edge of the canopy’s shadow. Record your viewing position with the drip line so a second person knows where to stand to see it.",
+      "measure_percent": 86
+    },
+    {
+      "id": "rainline-note",
+      "kind": "paragraph",
+      "text": "An overhang can interrupt vertical rain. Its reach in wind varies with the direction and angle of the rain in that moment.",
+      "role": "note",
+      "measure_percent": 86
+    },
+    {
+      "id": "read-the-surface",
+      "kind": "heading",
+      "level": 1,
+      "text": "Read the surface",
+      "new_page": true
+    },
+    {
+      "id": "surface-intro",
+      "kind": "paragraph",
+      "text": "Look at the order of the surfaces while the door is open. The floor outdoors, the mat and the floor beyond it tell different parts of the story.",
+      "role": "lead",
+      "measure_percent": 88
+    },
+    {
+      "id": "surface-setting",
+      "kind": "paragraph",
+      "text": "The mat acts as a short interval between two larger surfaces. In the example the wet paving starts well beyond the door, but the first individual shoe marks are inside the room. A sketch in plan tells you where each of those marks sits along the route.",
+      "measure_percent": 94
+    },
+    {
+      "id": "at-the-mat",
+      "kind": "heading",
+      "level": 2,
+      "text": "At the mat"
+    },
+    {
+      "id": "mat-record",
+      "kind": "paragraph",
+      "text": "The first wet mark in the reading room touches the outer third of the inset mat. On the paving, the wet patch is continuous. On the mat, separate patches begin to resemble the size and spacing of individual shoes."
+    },
+    {
+      "id": "mat-check",
+      "kind": "paragraph",
+      "text": "Watch a crossing from one side. A shoe lands on the mat once, then reaches the floor. The wet marks give you something to check against that movement."
+    },
+    {
+      "id": "past-the-mat",
+      "kind": "heading",
+      "level": 2,
+      "text": "Past the mat"
+    },
+    {
+      "id": "floor-record",
+      "kind": "paragraph",
+      "text": "Two dark marks on the pale floor point toward the room. One is aligned with the door, and the other angles away. Record both directions before choosing which crossing to watch more closely."
+    },
+    {
+      "id": "floor-check",
+      "kind": "paragraph",
+      "text": "Under the lamp, a darker area beside the wall could be a shadow. Revisit it from a second angle and keep the ambiguous mark out of your count."
+    },
+    {
+      "id": "draw-the-joins",
+      "kind": "heading",
+      "level": 2,
+      "text": "Draw the joins"
+    },
+    {
+      "id": "surface-example",
+      "kind": "paragraph",
+      "text": "In a plan, draw the paving joint and the mat edge as separate lines. Number the wet marks from the entrance toward the room and add an arrow only where you can see which way the shoe points. Two neighboring marks could be from different people. To check a sequence, watch the next single passage and record it on a second sketch.",
+      "measure_percent": 94
+    },
+    {
+      "id": "surface-note",
+      "kind": "paragraph",
+      "text": "Keep material, lighting and shoe traffic separate in your notes. All three can affect how a wet mark looks.",
+      "role": "note",
+      "measure_percent": 89
+    },
+    {
+      "id": "when-the-door-is-busy",
+      "kind": "heading",
+      "level": 1,
+      "text": "When the door is busy",
+      "new_page": true
+    },
+    {
+      "id": "movement-scene",
+      "kind": "paragraph",
+      "text": "At 17:20 two people approach from the street while a third leaves the room. The person leaving pulls the door toward the street by its outer edge. One arrival waits beside the glass until the other two people are clear. From the side you can see exactly where that person waits.",
+      "measure_percent": 91
+    },
+    {
+      "id": "movement-deck",
+      "kind": "paragraph",
+      "text": "A threshold also has a waiting position. Watch where it forms.",
+      "role": "lead",
+      "measure_percent": 76
+    },
+    {
+      "id": "door-swing",
+      "kind": "figure",
+      "asset": "local-door-swing",
+      "alt": "Overhead view of an outward-opening door. The swing arc occupies part of the approach. A waiting point is offset to the right of that arc.",
+      "caption": "02  /  The arc shows the door sweep. The ring marks the waiting position.",
+      "width_mm": 149
+    },
+    {
+      "id": "map-the-pause",
+      "kind": "heading",
+      "level": 2,
+      "text": "Map the pause"
+    },
+    {
+      "id": "movement-notes",
+      "kind": "paragraph",
+      "text": "Draw the edge of the leaf and its sweep, then mark the waiting place. Include a reference already on site, such as a joint or the corner of the mat, so the mark can be located again. Keep your drawing simple enough that a colleague can repeat it from your notes.",
+      "measure_percent": 91
+    },
+    {
+      "id": "movement-tradeoff",
+      "kind": "paragraph",
+      "text": "A pause can be courteous and brief. Record the length of the pause, whether anyone had to step into the rain and whether the same place is used when people move the other way.",
+      "measure_percent": 91
+    },
+    {
+      "id": "compare-two-visits",
+      "kind": "heading",
+      "level": 1,
+      "text": "Compare two visits",
+      "new_page": true
+    },
+    {
+      "id": "comparison-context",
+      "kind": "paragraph",
+      "text": "Two eight-minute watches at the same entrance give us a small example of how to keep observations comparable. At both visits the observer stands against the same side wall with the door and paving seam in view.",
+      "measure_percent": 90
+    },
+    {
+      "id": "visit-ledger",
+      "kind": "table",
+      "caption": "Fictional observation ledger. Waits and wet-line counts may overlap.",
+      "headers": [
+        "Visit",
+        "Conditions",
+        "Crossings",
+        "Waits",
+        "Wet line"
+      ],
+      "rows": [
+        [
+          "A · 17:12–17:20",
+          "Light rain",
+          "9",
+          "2",
+          "7"
+        ],
+        [
+          "B · 17:32–17:40",
+          "Light rain with gusts",
+          "11",
+          "5",
+          "8"
+        ]
+      ],
+      "column_weights": [
+        8,
+        8,
+        5,
+        4,
+        5
+      ],
+      "column_alignments": [
+        "left",
+        "left",
+        "right",
+        "right",
+        "right"
+      ],
+      "keep_rows": true
+    },
+    {
+      "id": "count-in-the-same-way",
+      "kind": "heading",
+      "level": 2,
+      "text": "Count in the same way"
+    },
+    {
+      "id": "comparison-definitions",
+      "kind": "paragraph",
+      "text": "A crossing starts when a person reaches the pavement seam and ends when they are clear of the door. Count a wait when they stop before completing the crossing. Count the wet line when a foot lands on or goes over the visible wet seam. A person can register in both columns on the same crossing.",
+      "measure_percent": 89
+    },
+    {
+      "id": "see-what-changed",
+      "kind": "heading",
+      "level": 2,
+      "text": "See what changed"
+    },
+    {
+      "id": "comparison-meaning",
+      "kind": "paragraph",
+      "text": "Visit B contains five waits in eleven crossings, compared with two in nine for visit A. It also contains more crossings. A longer watch at the same times on another day could show whether arrivals tend to bunch and whether anyone has to step outside the covered area.",
+      "measure_percent": 89
+    },
+    {
+      "id": "comparison-limit",
+      "kind": "paragraph",
+      "text": "These are invented observations for comparing notes. A pair of short watches cannot establish that gusts caused the extra waits.",
+      "role": "note",
+      "measure_percent": 89
+    },
+    {
+      "id": "make-a-usable-record",
+      "kind": "heading",
+      "level": 1,
+      "text": "Make a usable record",
+      "new_page": true
+    },
+    {
+      "id": "assignment",
+      "kind": "paragraph",
+      "text": "Observe a public entrance from a safe position to the side. Sketch its section and keep notes a colleague can use before visiting.",
+      "role": "lead",
+      "measure_percent": 85
+    },
+    {
+      "id": "on-site",
+      "kind": "heading",
+      "level": 2,
+      "text": "On site"
+    },
+    {
+      "id": "field-record",
+      "kind": "list",
+      "ordered": true,
+      "items": [
+        "Mark your position, the direction you face and the start and end times. Note rain and wind in words.",
+        "Sketch the canopy edge, the wet line, the door and the mat in the order a visitor meets them. State whether you drew a section or a plan.",
+        "Watch one arrival and one departure, or record that a direction was unused. Mark any wait and say whether it took place under cover.",
+        "Compare your counts with your notes before leaving. Mark areas you could not see clearly."
+      ]
+    },
+    {
+      "id": "back-at-the-desk",
+      "kind": "heading",
+      "level": 2,
+      "text": "Back at the desk"
+    },
+    {
+      "id": "field-example",
+      "kind": "paragraph",
+      "text": "Start your next record with a sentence a second observer can check. For example, “At 17:20 a person waiting to enter stood beside the right edge of the sweep, with both shoes under the canopy.” Point to the same position in the sketch.",
+      "measure_percent": 87
+    },
+    {
+      "id": "field-finish",
+      "kind": "paragraph",
+      "text": "Ask your colleague to find the crossing route, the waiting position and the limit of your sightline. Then ask what they would need to observe again. Add that next watch to the record.",
+      "measure_percent": 87
+    },
+    {
+      "id": "field-source",
+      "kind": "paragraph",
+      "text": "Original text and synthetic observations. All diagrams describe the same imaginary civic reading room.",
+      "role": "note",
+      "measure_percent": 86
+    }
+  ],
+  "layout": {
+    "columns": [
+      {
+        "from": "at-the-mat",
+        "through": "floor-check"
+      }
+    ]
+  }
+}

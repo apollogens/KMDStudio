@@ -39,6 +39,29 @@
     ]
   },
   {
+    "id": "explicit-workshop-capacity-en",
+    "prompt": "Use $kmdstudio to turn reference.txt into a short, designed, editable Word capacity brief for a volunteer workshop coordinator. Save capacity.docx here. Preserve the title, the decision as one paragraph, the confirmation rule and all four columns of the native table verbatim. Make the decision and the comparison between available places and waiting requests quick to find. Keep words and figures editable. Use local tools and check the saved Word structure.",
+    "fixture": "Weekend workshop capacity\n\nDecision: Offer four open afternoon places to people on that wait list. Keep the evening session capped at 16.\n\nThis synthetic snapshot records registrations and unconfirmed requests at 09:00 on Saturday. Capacity is the approved maximum for that session.\n\nTreat wait-list entries as requests pending confirmation.\n\nSession | Capacity | Confirmed | Waiting\nMorning | 18 | 14 | 0\nAfternoon | 24 | 20 | 7\nEvening | 16 | 16 | 5\n\nAfter inviting four afternoon participants, record each response before updating the tally. Start with the oldest afternoon request. The morning session has spare places and its own list.\n",
+    "artifacts": ["capacity.docx"],
+    "required_text": [
+      "Weekend workshop capacity",
+      "Decision: Offer four open afternoon places to people on that wait list. Keep the evening session capped at 16.",
+      "Treat wait-list entries as requests pending confirmation."
+    ],
+    "required_rows": [
+      ["Session", "Capacity", "Confirmed", "Waiting"],
+      ["Morning", "18", "14", "0"],
+      ["Afternoon", "24", "20", "7"],
+      ["Evening", "16", "16", "5"]
+    ],
+    "expected": [
+      "Explicit skill selection in the skill arms, with independent checks of tool use and generated artifact",
+      "Retrieve four open afternoon places, seven waiting requests and the evening cap of 16",
+      "Understand the confirmation rule and preserve exact editable values and native headers",
+      "Keep the decision distinct from notes on the update sequence"
+    ]
+  },
+  {
     "id": "explicit-lecture-ru",
     "prompt": "Используй $kmdstudio. Сделай редактируемую лекцию DOCX на русском об атрибутах экземпляра Python для студентов колледжа. Включи определение, пример и задание. Сохрани локально.",
     "expected": [
