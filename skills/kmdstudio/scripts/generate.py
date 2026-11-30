@@ -5,7 +5,7 @@ import sys
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from design import EDITORIAL_MODES, FONT_FALLBACKS, font_substitutions
+from design import DOCX_AVAILABLE_FONTS, EDITORIAL_MODES, FONT_FALLBACKS, font_substitutions
 from guard import confined, publish_new, read_json, verified_assets, workspace
 from layout import WordLayout
 from raster import verified_rasters
@@ -46,8 +46,9 @@ def parser(description):
     args.add_argument("--output", required=True, help="new relative output file")
     args.add_argument("--asset-manifest", help="relative reviewed illustration manifest")
     args.add_argument("--asset-manifest-sha256", help="trusted SHA-256 of that manifest")
-    args.add_argument("--available-font", action="append", default=[], choices=sorted(FONT_FALLBACKS),
-                      help="declare a renderer-verified optional family with regular and bold faces")
+    args.add_argument("--available-font", action="append", default=[],
+                      choices=sorted(DOCX_AVAILABLE_FONTS),
+                      help="declare a renderer-verified family or exact named weight")
     return args
 
 
@@ -69,6 +70,8 @@ def main():
     args = cli.parse_args()
     kind = args.format or ("pptx" if args.output.lower().endswith(".pptx") else "docx")
     try:
+        if kind == "pptx" and set(args.available_font) - FONT_FALLBACKS.keys():
+            raise ValueError("the optional font is supported for DOCX only")
         brief, output, illustrations = cli_paths(args, "." + kind)
         build = build_presentation if kind == "pptx" else build_document
         spec, document = build(brief, illustrations=illustrations,
@@ -81,7 +84,8 @@ def main():
         return 2
     print(f"PASS: {kind.upper()} structure and editable content verified. Visual review is separate.")
     if kind == "pptx" or spec.get("mode") in EDITORIAL_MODES:
-        for requested, fallback in font_substitutions(spec["design"], args.available_font).items():
+        substitutions = font_substitutions(spec["design"], args.available_font, document=kind == "docx")
+        for requested, fallback in substitutions.items():
             print(f"FONT: {requested} -> {fallback}")
     if kind == "docx" and "pdf" in spec["formats"]:
         print("PDF export uses the separate render_pdf.py command.")

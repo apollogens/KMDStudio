@@ -31,3 +31,7 @@ Read the official Google Fonts metadata and adjacent `OFL.txt` files at commit [
 OFL 1.1 permits embedding in documents and redistribution under its terms, including preserving notices when distributing font software and observing Reserved Font Names for modified distributions. The pilot checked metadata and license text. It did not acquire binaries or verify these candidates' glyph maps, embedding flags, Word variable-weight behavior or actual render. Unbounded and Geologica remain research candidates outside the current allowlist. [SIL OFL FAQ](https://openfontlicense.org/ofl-faq/)
 
 When qualifying an open face, have the operator choose the exact reviewed package and renderer environment. Verify its digest, license, real regular and bold instances and glyph requirements outside the core. Qualify with a small rendered specimen, then pass `--available-font` for the verified family where the brief uses it. Preserve the default family fallback when this evidence is unavailable.
+
+## Document Excellence II update
+
+The later [KMDStudio Type Library](TYPE-LIBRARY.md) records the seven families and 21 static faces verified in Word for macOS. This file retains the earlier qualification context.

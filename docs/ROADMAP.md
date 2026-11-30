@@ -16,13 +16,13 @@ The owner has returned the project's focus to professional Word document design.
 
 A green build is necessary but does not establish professional visual quality. Prioritize depth over breadth.
 
-[Document Excellence I evidence](VERIFICATION-DOCUMENT-EXCELLENCE-I.md) records four same-source Word comparisons. The next composition study should test equal-geometry image comparisons, a stronger evidence-to-decision hierarchy and a usable practice page on an unseen source. Qualify the matched agent comparison before using it to set new authoring defaults.
+[Document Excellence I](VERIFICATION-DOCUMENT-EXCELLENCE-I.md) verified native Word composition. [Document Excellence II](VERIFICATION-DOCUMENT-EXCELLENCE-II.md) adds seven Word-qualified type families, two isolation studies and four same-source editorial comparisons. The most valuable next check is an owner-held unseen document with a decision and dense technical regions. Measure whether a standalone smaller model chooses a coherent type system and preserves exact text, figures and reading order within the same authoring budget. Have the owner score the Word pages before changing additional defaults.
 
 ## Open release gates
 
 - Genuine skill activation and matched agent comparisons on a qualified standalone host.
 - Owner-held unseen task and independent human visual acceptance.
-- Qualified optional fonts and actual renderer evidence.
+- Optional-font interoperability and fallback reflow on a separate recipient host.
 - Keyboard, reading order and assistive-technology testing.
 - Independent security review and owner-approved redistribution license.
 - Qualified production PDF renderer isolation, including descendant processes.

@@ -22,13 +22,13 @@ ROOTS = {
     "docProps/core.xml": "cp:coreProperties",
 }
 WORD_TAGS = """
-document background body p pPr pStyle r rPr t tab br b color keepNext keepLines pageBreakBefore
+document background body p pPr pStyle r rPr t tab br b i color keepNext keepLines pageBreakBefore
 widowControl pBdr left shd spacing ind outlineLvl jc numPr ilvl numId bookmarkStart
 bookmarkEnd sectPr type cols pgSz pgMar hdr ftr headerReference footerReference fldSimple styles
 style name basedOn next qFormat rFonts sz szCs lang docDefaults rPrDefault
 numbering abstractNum multiLevelType
 lvl start numFmt lvlText lvlJc tabs num abstractNumId lvlOverride startOverride drawing tbl tblPr tblW tblBorders
-bottom insideH insideV tblLayout tblCellMar top right tblGrid gridCol tr trPr cantSplit tblHeader
+bottom between insideH insideV tblLayout tblCellMar top right tblGrid gridCol tr trPr cantSplit tblHeader
 tc tcPr tcW
 """
 DRAWING_TAGS = {
@@ -126,6 +126,33 @@ def check_tree(name, root, images):
         if node.tag == q("w:t") and (len(node) or node.get(q("xml:space")) != "preserve"):
             raise ValueError("editable text must preserve whitespace")
     tracking = set(root.findall(f"{q('w:style')}/{q('w:rPr')}/{q('w:spacing')}"))
+    for tag in ("rFonts", "b", "sz", "szCs", "lang"):
+        typography = root.findall(f"{q('w:style')}/{q('w:rPr')}/{q('w:' + tag)}")
+        if tag == "lang":
+            defaults = root.findall("/".join(map(q, ("w:docDefaults", "w:rPrDefault", "w:rPr", "w:lang"))))
+            typography = defaults + typography
+        nodes = list(root.iter(q("w:" + tag)))
+        if nodes and (name != "word/styles.xml" or nodes != typography):
+            raise ValueError("unexpected direct typography override")
+    italic = set(root.iter(q("w:i")))
+    if italic:
+        lead_styles = {node for role in ("Lead", "CoverLead") for node in root.findall(
+            f"{q('w:style')}[@{q('w:styleId')}='{role}']/{q('w:rPr')}/{q('w:i')}"
+        )}
+        if (name != "word/styles.xml" or len(lead_styles) != 2 or italic != lead_styles
+                or any(node.attrib or len(node) or node.text for node in italic)):
+            raise ValueError("unexpected italic typography")
+    between = list(root.iter(q("w:between")))
+    if between and (name != "word/styles.xml" or len(between) != 1 or between[0] is not root.find(
+            f"{q('w:style')}[@{q('w:styleId')}='PracticeLine']/{q('w:pPr')}/{q('w:pBdr')}/{q('w:between')}")):
+        raise ValueError("unexpected practice line border")
+    if between:
+        attributes = between[0].attrib
+        color = attributes.get(q("w:color"), "")
+        if (len(between[0]) or between[0].text or not re.fullmatch(r"[0-9A-F]{6}", color)
+                or attributes != {q("w:" + key): value for key, value in
+                                  {"val": "single", "sz": "4", "space": "2", "color": color}.items()}):
+            raise ValueError("invalid practice line border")
     for spacing in root.iter(q("w:spacing")):
         if spacing in tracking or q("w:val") in spacing.attrib:
             value = spacing.get(q("w:val"), "")
@@ -266,6 +293,10 @@ def check_structure(trees, images, has_header):
 
     bookmarks = []
     for para in body.iter(q("w:p")):
+        style_path = f"{q('w:pPr')}/{q('w:pStyle')}"
+        styles = list(para.iter(q("w:pStyle")))
+        if styles and (len(styles) != 1 or styles != para.findall(style_path)):
+            raise ValueError("unexpected paragraph style placement")
         starts, ends = para.findall(q("w:bookmarkStart")), para.findall(q("w:bookmarkEnd"))
         if starts or ends:
             identity = str(len(bookmarks) + 1)
@@ -556,7 +587,7 @@ def check_docx(data, assets, *, spec=None, available_fonts=()):
         expected_endpoints = [i for start, end in column_ranges(spec) for i in (start, end + 1)
                               if i < len(spec["blocks"])]
         mode = spec.get("mode", "structured")
-        design = resolve_design(spec["design"], mode, available_fonts)
+        design = resolve_design(spec["design"], mode, available_fonts, document=True)
         margin = str(round(design["spacing"]["margin_mm"] * 1440 / 25.4))
         expected_margins = {q("w:" + edge): margin for edge in ("top", "right", "bottom", "left")}
         expected_margins.update({q("w:header"): "510", q("w:footer"): "510", q("w:gutter"): "0"})
@@ -564,7 +595,7 @@ def check_docx(data, assets, *, spec=None, available_fonts=()):
             raise ValueError("section layout differs from the brief")
         check_metadata(trees, parts, assets, spec, design)
         if mode in EDITORIAL_MODES:
-            check_editorial_styles(trees["word/styles.xml"], design, spec["blocks"])
+            check_editorial_styles(trees["word/styles.xml"], design, spec["language"], spec["blocks"])
     return trees["word/document.xml"]
 
 
@@ -648,16 +679,31 @@ def check_content(document, spec):
         raise ValueError("editable content or block identifiers differ from the brief")
 
 
-def check_editorial_styles(root, design, blocks):
+def check_editorial_styles(root, design, language, blocks):
     typography = design["typography"]
     colors = design["colors"]
     styles = {style.get(q("w:styleId")): style for style in root.findall(q("w:style"))}
+    if (None in styles or len(styles) != len(root.findall(q("w:style")))
+            or any(root.iter(q("w:basedOn")))):
+        raise ValueError("unexpected editorial style inheritance")
     roles = {
+        "Normal": ("body", "text", None),
         "Title": ("display", "primary", None),
+        "Subtitle": ("subheading", "secondary", None),
         "CoverTitle": ("display", "primary", None),
+        "CoverSubtitle": ("subheading", "primary", None),
+        "CoverLead": ("lead", "text", None),
         "Heading1": ("heading", "primary", None),
+        "Heading2": ("subheading", "accent", None),
         "PanelHeading": ("heading", "on_primary", "primary"),
+        "Lead": ("lead", "secondary", None),
         "Caption": ("caption", "muted", None),
+        "Note": ("caption", "muted", None),
+        "Emphasis": ("body", "primary", None),
+        "RunningText": ("caption", "muted", None),
+        "TableText": ("body", "text", None),
+        "TableHeader": ("body", "primary", None),
+        "Code": ("code", "code_text", "code_background"),
         "MetadataLabel": ("metadata", "accent", None),
         "HighlightInk": ("display", "on_primary", "primary"),
         "HighlightLight": ("display", "primary", "surface"),
@@ -666,21 +712,37 @@ def check_editorial_styles(root, design, blocks):
     }
     if design["composition"]["cover"] == "panel":
         roles["CoverTitle"] = ("display", "on_primary", "primary")
+        roles["CoverSubtitle"] = ("subheading", "on_primary", "primary")
     if any(block["kind"] == "highlight" and block.get("tone") == "plain" for block in blocks):
         roles["HighlightPlain"] = ("display", "primary", None)
         roles["HighlightPlainLabel"] = ("metadata", "muted", None)
+    custom_sizes = {}
+    for block in blocks:
+        if "value_pt" in block:
+            tone = block.get("tone", "light")
+            name = f"Highlight{tone.title()}Value{block['value_pt']}"
+            roles[name] = roles["Highlight" + tone.title()]
+            custom_sizes[name] = block["value_pt"]
+    if any("workspace_lines" in block for block in blocks):
+        roles["PracticeLine"] = ("body", "text", None)
+    if any((name == "PracticeLine" or name.startswith("Highlight")) and name not in roles
+           for name in styles):
+        raise ValueError("unexpected editorial style")
     for name, (role, color, fill) in roles.items():
         style = styles.get(name)
         if style is None:
             raise ValueError("missing editorial style")
         run = style.find(q("w:rPr"))
         para = style.find(q("w:pPr"))
-        if run is None or para is None:
+        if (run is None or para is None or len(style.findall(q("w:rPr"))) != 1
+                or len(style.findall(q("w:pPr"))) != 1):
             raise ValueError("incomplete editorial style")
-        size = typography[role + "_pt"]
+        size = typography.get(role + "_pt", typography["body_pt"] + 2)
         if name in {"HighlightInk", "HighlightLight", "HighlightPlain"}:
             size = min(54, size)
-        font = typography[role + "_font"]
+        size = custom_sizes.get(name, size)
+        source = {"subheading": "body", "lead": "body", "code": "monospace"}.get(role, role)
+        font = typography.get(role + "_font", typography[source + "_font"])
         spacing = typography.get(role + "_tracking_twips")
         tracking = run.find(q("w:spacing"))
         expected_tracking = None if spacing is None else {q("w:val"): str(spacing)}
@@ -689,28 +751,61 @@ def check_editorial_styles(root, design, blocks):
             q("w:fill"): colors[fill], q("w:val"): "clear", q("w:color"): "auto",
         }
         line = typography.get(role + "_line_percent", typography["body_line_percent"])
+        if name in {"Note", "RunningText"}:
+            line = typography["body_line_percent"]
+        elif name == "Heading2":
+            line = typography["heading_line_percent"]
+        elif name == "CoverSubtitle":
+            line = 140
+        elif name == "PracticeLine":
+            line = 145
         font_node = run.find(q("w:rFonts"))
         line_node = para.find(q("w:spacing"))
-        if name == "PanelHeading" or (fill is not None and name.startswith("Highlight")):
-            borders = para.find(q("w:pBdr"))
-            border = {q("w:val"): "single", q("w:sz"): "4", q("w:space"): "6",
-                      q("w:color"): colors[fill]}
-            if (borders is None or [node.tag for node in borders]
-                    != [q("w:" + edge) for edge in ("top", "left", "bottom", "right")]
-                    or any(node.attrib != border or len(node) for node in borders)):
-                raise ValueError(f"editorial panel padding differs for {name}")
+        if name == "Code":
+            padding = design["spacing"].get("code_bottom_padding_pt")
+            edges = [("left", 9)] if padding is None else [("left", 9), ("bottom", padding)]
+            check_style_borders(para, name, colors[fill], edges)
+        elif name == "PanelHeading" or (fill is not None and name.startswith("Highlight")):
+            check_style_borders(para, name, colors[fill], [(edge, 6) for edge in
+                                                         ("top", "left", "bottom", "right")])
+        elif name == "PracticeLine":
+            check_style_borders(para, name, colors["border"], [("bottom", 2), ("between", 2)])
+        bold = typography.get(role + "_weight", typography["body_weight"]) == "bold"
+        if name in {"Emphasis", "TableHeader"}:
+            bold = True
+        elif name in {"Subtitle", "CoverSubtitle"}:
+            bold = False
+        italic = role == "lead" and typography.get("lead_style") == "italic"
+        expected_tags = ["rFonts"] + (["b"] if bold else []) + (["i"] if italic else []) + ["color"]
+        expected_tags += (["spacing"] if spacing is not None else []) + ["sz", "szCs", "lang"]
         if (font_node is None or font_node.attrib != {q("w:" + key): font for key in
                                                      ("ascii", "hAnsi", "eastAsia", "cs")}
-                or (run.find(q("w:b")) is not None) != (typography[role + "_weight"] == "bold")
-                or run.find(f"{q('w:color')}[@{q('w:val')}='{colors[color]}']") is None
-                or run.find(f"{q('w:sz')}[@{q('w:val')}='{size * 2}']") is None
+                or [node.tag for node in run] != [q("w:" + tag) for tag in expected_tags]
+                or any(len(node) or node.text for node in run)
+                or (bold and run.find(q("w:b")).attrib)
+                or (italic and run.find(q("w:i")).attrib)
+                or run.find(q("w:color")).attrib != {q("w:val"): colors[color]}
+                or run.find(q("w:sz")).attrib != {q("w:val"): str(size * 2)}
+                or run.find(q("w:szCs")).attrib != {q("w:val"): str(size * 2)}
+                or run.find(q("w:lang")).attrib != {q("w:val"): language}
                 or (None if tracking is None else tracking.attrib) != expected_tracking
                 or paragraph_value(style, "jc") != typography.get(role + "_align")
                 or line_node is None or line_node.get(q("w:line")) != str(round(line * 2.4))
+                or line_node.get(q("w:lineRule")) != "auto"
                 or (None if shade is None else shade.attrib) != expected_shade):
             raise ValueError(f"editorial style {name} differs from the brief")
     if paragraph_value(styles["PanelHeading"], "outlineLvl") != "0":
         raise ValueError("section panel must retain its heading level")
+
+
+def check_style_borders(para, name, color, edges):
+    borders = para.findall(q("w:pBdr"))
+    expected = [(q("w:" + edge), {
+        q("w:val"): "single", q("w:sz"): "4", q("w:space"): str(space), q("w:color"): color,
+    }) for edge, space in edges]
+    if (len(borders) != 1 or [node.tag for node in borders[0]] != [tag for tag, _ in expected]
+            or _records(borders[0]) != sorted((tag, sorted(attrs.items())) for tag, attrs in expected)):
+        raise ValueError(f"editorial style {name} border differs from the brief")
 
 
 def check_metadata(trees, parts, assets, spec, effective_design):
@@ -775,6 +870,16 @@ def check_metadata(trees, parts, assets, spec, effective_design):
                for block in spec["blocks"] if block["kind"] == "figure"}
     document = trees["word/document.xml"]
     body = document.find(q("w:body"))
+    body_indexes = {para: index for index, para in enumerate(body)}
+    has_subtitle = int("subtitle" in spec)
+    if cover["kind"] == "cover":
+        index = 1 + int("icon" in cover) + 2 * int(cover.get("image_position") == "before-title")
+        expected = ["CoverTitle"] + ["CoverSubtitle"] * has_subtitle + ["CoverLead"]
+    else:
+        index = 0
+        expected = ["Title"] + ["Subtitle"] * has_subtitle
+    if [paragraph_value(para, "pStyle") for para in body[index:index + len(expected)]] != expected:
+        raise ValueError("title and cover typography roles differ from the brief")
     page_breaks = [node for node in body.iter(q("w:br")) if node.get(q("w:type")) == "page"]
     expected_break = cover["kind"] == "cover" and cover.get("flow") != "continue" and len(spec["blocks"]) > 1
     if len(page_breaks) != int(expected_break):
@@ -793,6 +898,7 @@ def check_metadata(trees, parts, assets, spec, effective_design):
     keep_next = f"{q('w:pPr')}/{q('w:keepNext')}"
     indent_path = f"{q('w:pPr')}/{q('w:ind')}"
     page_width = 11906 - 2 * round(spacing["margin_mm"] * 1440 / 25.4)
+    expected_workspace = []
     for block in spec["blocks"]:
         para = named_paragraphs["kmd_" + block["id"].replace("-", "_")]
         indents = para.findall(indent_path)
@@ -806,6 +912,25 @@ def check_metadata(trees, parts, assets, spec, effective_design):
         if block["kind"] == "paragraph":
             if (para.find(keep_lines) is not None) != block.get("keep_lines", False):
                 raise ValueError("paragraph flow differs from the brief")
+            style = {"lead": "Lead", "note": "Note", "emphasis": "Emphasis"}.get(
+                block.get("role"), "Normal",
+            )
+            if paragraph_value(para, "pStyle") != style:
+                raise ValueError("paragraph typography role differs from the brief")
+        if (block["kind"] == "diagram"
+                or (block["kind"] in {"code", "table"} and "caption" in block)):
+            if paragraph_value(para, "pStyle") != "Caption":
+                raise ValueError("caption typography role differs from the brief")
+        if block["kind"] == "code":
+            index = body_indexes[para] + int("caption" in block)
+            if index >= len(body) or paragraph_value(body[index], "pStyle") != "Code":
+                raise ValueError("code typography role differs from the brief")
+        if "workspace_lines" in block:
+            count = block["workspace_lines"]
+            start = body_indexes[para] + 2 + len(block["steps"]) + int("check" in block)
+            group = body[start:start + count]
+            check_workspace_lines(group, count)
+            expected_workspace.extend(group)
         if block["kind"] == "heading":
             expected_style = "PanelHeading" if "treatment" in block else f"Heading{block['level']}"
             if paragraph_value(para, "pStyle") != expected_style:
@@ -814,6 +939,9 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             if (page_before is not None) != block.get("new_page", False) or (
                     page_before is not None and (page_before.attrib or len(page_before))):
                 raise ValueError("heading page break differs from the brief")
+    if [para for para in body.iter(q("w:p"))
+            if paragraph_value(para, "pStyle") == "PracticeLine"] != expected_workspace:
+        raise ValueError("unexpected exercise practice lines")
     data_tables = [node for node in body.findall(q("w:tbl")) if len(node.findall(q("w:tr"))) > 1]
     for table, block in zip(data_tables, (b for b in spec["blocks"] if b["kind"] == "table"),
                             strict=True):
@@ -825,6 +953,9 @@ def check_metadata(trees, parts, assets, spec, effective_design):
         for index, row in enumerate(rows):
             cells = row.findall(q("w:tc"))
             primary = [cell[1] for cell in cells]
+            style = "TableText" if index else "TableHeader"
+            if any(paragraph_value(para, "pStyle") != style for para in primary):
+                raise ValueError("table typography role differs from the brief")
             expected_keep = index == 0 or (block.get("keep_rows") and index < len(rows) - 1)
             if any((para.find(keep_next) is not None) != bool(expected_keep)
                    for para in row.iter(q("w:p"))):
@@ -881,7 +1012,9 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             name = bookmark.get(q("w:name")) if bookmark is not None else None
             if name in highlights:
                 style = "Highlight" + highlights[name].get("tone", "light").title()
-                if (paragraph_value(node, "pStyle") != style
+                size = highlights[name].get("value_pt")
+                expected = style if size is None else f"{style}Value{size}"
+                if (paragraph_value(node, "pStyle") != expected
                         or paragraph_value(body[index + 1], "pStyle") != style + "Label"):
                     raise ValueError("highlight treatment differs from the brief")
             if name in figures:
@@ -906,7 +1039,23 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             if alignment is None or alignment.get(q("w:val")) != align:
                 raise ValueError("figure or caption alignment differs from the brief")
         if (picture.tag != q("w:p") or caption.tag != q("w:p") or text_paragraphs(picture)
+                or paragraph_value(caption, "pStyle") != "Caption"
                 or len(list(picture.iter(q("w:drawing")))) != 1
                 or picture.find(keep_next) is None or picture.find(keep_next).attrib
                 or text_paragraphs(caption) != [figure["caption"]]):
             raise ValueError("figure must stay with its editable caption")
+
+
+def check_workspace_lines(group, count):
+    if len(group) != count:
+        raise ValueError("missing exercise practice lines")
+    for index, line in enumerate(group):
+        if line.tag != q("w:p") or line.attrib or line.text or len(line) != 1:
+            raise ValueError("exercise practice lines must be editable blank paragraphs")
+        props = line[0]
+        expected = [q("w:pStyle")] + ([q("w:keepNext")] if index < count - 1 else [])
+        if (props.tag != q("w:pPr") or props.attrib or props.text
+                or [node.tag for node in props] != expected or any(len(node) or node.text for node in props)
+                or props[0].attrib != {q("w:val"): "PracticeLine"}
+                or (len(props) == 2 and props[1].attrib)):
+            raise ValueError("exercise practice lines differ from the brief")

@@ -46,6 +46,13 @@ Actual rendered benchmark pages from the development history — not conceptual 
 
 The [Document Excellence I gallery](artifacts/document-excellence) contains four same-source comparisons reviewed in Word for macOS. Each includes an editable DOCX, full-page renders and an anonymous review sheet. The [benchmark briefs](examples/benchmarks/document-excellence) show native image framing, image-first pairs and shorter reading measures.
 
+The [Document Excellence II gallery](artifacts/document-excellence-ii) shows seven verified font families in Word and six same-source comparisons. Open the editable report or lecture to inspect the decision hierarchy and writing space. [Type Library](docs/TYPE-LIBRARY.md) · [Visual review](docs/REVIEW-EDITORIAL-BLIND.md)
+
+| Analytical report opening | Russian Python practice page |
+| :---: | :---: |
+| <img src="artifacts/document-excellence-ii/integrated/cooler-route-pages/page-01.png" width="330" alt="The report emphasizes 18 candidate sites and gives 240 observations a smaller supporting role"> | <img src="artifacts/document-excellence-ii/integrated/python-classes-pages/page-05.png" width="330" alt="The Python practice page includes four editable writing lines"> |
+| [Editable report](artifacts/document-excellence-ii/integrated/cooler-route.docx) · [Aptos and Georgia edition](artifacts/document-excellence-ii/portable/cooler-route.docx) | [Editable lesson](artifacts/document-excellence-ii/integrated/python-classes.docx) |
+
 ## How it works
 
 ```mermaid

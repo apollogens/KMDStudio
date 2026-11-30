@@ -33,3 +33,23 @@ python3 -E -s -B evals/run.py --codex "$(command -v codex)" \
 ```
 
 The run first qualifies local tool access. If it fails, retain `status.json` and the traces and resolve the host issue before rerunning. The three arms receive the same one-page workshop task, fixture, permissions and 180-second budget. The output path appears in each reported workspace. For completed artifacts, render every page in the same Word version, conceal the arm names and score title/decision hierarchy, table legibility, data fidelity, and whether the original progress graphic communicates five of six. Use a 0–2 score per visual criterion and label any unscored outcome. Count actual saved correction attempts from the traces. Record activation, artifact completion, automation fidelity, visual score, correction count, duration and reported token usage for each arm. Retain raw traces locally.
+
+## Document Excellence II typography pilot
+
+Status is NOT RUN. Use a separate interactive terminal where local Codex shell execution is permitted. Ensure the ordinary arm cannot discover an installed KMDStudio skill. If the previous host failed the tool-access gate, correct that condition before a new run. Use the same optional font inventory, Word version, tool access and 240-second budget for each arm. Select GPT-5.6 with medium reasoning when the host offers it. If the host uses a different model, record the exact identifier and keep it fixed through the trial.
+
+```sh
+export KMD_EVAL_MODEL=gpt-5.6-sol
+asset_dir=artifacts/document-excellence-ii
+baseline="$asset_dir/kmdstudio-267f873.zip"
+candidate="$asset_dir/kmdstudio-document-excellence-ii.zip"
+python -E -s -B evals/run.py --codex "$(command -v codex)" \
+  --model "$KMD_EVAL_MODEL" --reasoning medium --timeout 240 \
+  --case typography-handover-ru \
+  --baseline "$baseline" --baseline-sha256 "$(shasum -a 256 "$baseline" | awk '{print $1}')" \
+  --candidate "$candidate" --candidate-sha256 "$(shasum -a 256 "$candidate" | awk '{print $1}')"
+```
+
+The runner qualifies shell access before writing any arm. The exact Russian authoring prompt and frozen input are in [the case record](cases.json). The preliminary checker requires `handover.docx`, the opening decision, quarantined item, exact stop instruction and every cell of the native ledger. Manually compare remaining text, values, symbols and accessibility after the package check.
+
+Render the three documents in the same approved Word session. Randomize the anonymous editions before scoring. Ask each reviewer to identify the calibration deadline, the quarantined item and the condition that stops the handover. Score retrieval, reading measure, type roles, actual effective faces, native table clarity and source fidelity. Record skill invocation, artifact completion, number of saved corrections, seconds and available token usage. Keep raw traces in the ignored assessment directory. Use the separate owner-held source for later acceptance.

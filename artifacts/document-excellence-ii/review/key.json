@@ -1,0 +1,38 @@
+{
+  "case-01": {
+    "A": "baseline",
+    "B": "candidate",
+    "name": "cooler-route",
+    "study": "integrated"
+  },
+  "case-02": {
+    "A": "baseline",
+    "B": "candidate",
+    "name": "edge-of-the-water",
+    "study": "integrated"
+  },
+  "case-03": {
+    "A": "baseline",
+    "B": "candidate",
+    "name": "edge-of-the-water",
+    "study": "isolation"
+  },
+  "case-04": {
+    "A": "baseline",
+    "B": "candidate",
+    "name": "reading-room-booking",
+    "study": "isolation"
+  },
+  "case-05": {
+    "A": "candidate",
+    "B": "baseline",
+    "name": "python-classes",
+    "study": "integrated"
+  },
+  "case-06": {
+    "A": "baseline",
+    "B": "candidate",
+    "name": "radio-archive",
+    "study": "integrated"
+  }
+}

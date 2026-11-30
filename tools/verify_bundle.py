@@ -61,6 +61,27 @@ EXCELLENCE_SOURCES = {
     "python-classes": "dd1c171ca0561c30e8f666f85652a66082200a68e55a52bf6452039d9bcb18a8",
     "reading-room-booking": "12d7725864fa910028005af273c8503deba4ea25f7d195fb83886472dc6cf92f",
 }
+EDITORIAL = BENCHMARKS / "document-excellence-ii"
+EDITORIAL_ARTIFACTS = ROOT / "artifacts/document-excellence-ii"
+EDITORIAL_BASELINE_HASH = "49b1c57c3db961e1a8d68e768d061086f133a6a7044d252ce7fbd234153dac99"
+EDITORIAL_SOURCE_HASHES = {
+    "cooler-route": "dabf28587aacae3689e9dc4007034d7054bf32b37cafbf992a7b6836a973cd40",
+    "edge-of-the-water": "e12c6bdd189284d14c4ab08ce185dfd7fbc6589168c87b354852344dbeafe623",
+    "python-classes": "0b02d93df00ad2a2823bc9fd080ac3eb8ec8705ce833b1068aa61f9297843925",
+    "reading-room-booking": "6bbb4a0087f189ed73c21b152b14a8fd8028b3b943206e2c94898a3609273fac",
+    "radio-archive": "a8907a7ef59327fb45d0156df85fc1c536adf14b45c82c127b80c404bcf33e38",
+}
+EDITORIAL_EDITIONS = {
+    "isolation/edge-of-the-water": ("Cormorant Garamond", "Literata"),
+    "isolation/reading-room-booking": ("Manrope",),
+    "integrated/cooler-route": ("Manrope", "Manrope SemiBold", "Manrope ExtraBold", "Literata"),
+    "integrated/edge-of-the-water": ("Cormorant Garamond", "Literata"),
+    "integrated/python-classes": ("Alumni Sans", "Golos Text", "JetBrains Mono"),
+    "integrated/radio-archive": ("Unbounded", "Golos Text"),
+    "portable/cooler-route": (),
+    "specimens/editorial-roles": ("Manrope", "Manrope SemiBold", "Manrope ExtraBold", "Literata",
+                                  "JetBrains Mono"),
+}
 PRESENTATIONS = BENCHMARKS / "presentations"
 PRESENTATION_NAMES = ("web-request", "edge-gallery", "edge-study", "refill-pilot")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -485,6 +506,80 @@ def verify_document_excellence(directory):
         print(f"{name} frozen content and portable Document Excellence generation PASS")
 
 
+def native_tables(package):
+    document = ET.fromstring(package["word/document.xml"])
+    return [
+        [[native_text(cell) for cell in row.findall(W + "tc")] for row in table.findall(W + "tr")]
+        for table in document.iter(W + "tbl")
+    ]
+
+
+def isolation_layout(brief):
+    brief = copy.deepcopy(brief)
+    design = brief["design"]["tokens"]
+    design.pop("typography")
+    design["spacing"].pop("paragraph_pt", None)
+    for block in brief["blocks"]:
+        block.pop("measure_percent", None)
+    return brief
+
+
+def verify_editorial_typography(directory):
+    python = [sys.executable, "-E", "-s", "-S", "-B"]
+    generator = directory / "kmdstudio/scripts/generate.py"
+    baseline_archive = EDITORIAL_ARTIFACTS / "kmdstudio-267f873.zip"
+    require(hashlib.sha256(baseline_archive.read_bytes()).hexdigest() == EDITORIAL_BASELINE_HASH,
+            "typography baseline skill archive changed")
+    frozen_directory = directory / "editorial-baseline"
+    with ZipFile(baseline_archive) as archive:
+        archive.extractall(frozen_directory)
+    frozen_briefs = {
+        name: (EDITORIAL / "baseline" if name == "radio-archive" else EXCELLENCE / "candidate")
+        / (name + ".json") for name in EDITORIAL_SOURCE_HASHES
+    }
+    for name, path in frozen_briefs.items():
+        require(hashlib.sha256((directory / path).read_bytes()).hexdigest()
+                == EDITORIAL_SOURCE_HASHES[name], f"frozen typography brief changed: {name}")
+    baseline = directory / "radio-archive-baseline.docx"
+    subprocess.run(
+        [*python, str(frozen_directory / "kmdstudio/scripts/generate.py"), "--root", str(directory),
+         "--spec", frozen_briefs["radio-archive"].as_posix(), "--output", baseline.name],
+        cwd=directory.parent, check=True, capture_output=True, timeout=30,
+    )
+    radio = parts(EDITORIAL_ARTIFACTS / "baseline/radio-archive.docx")
+    require(parts(baseline) == radio, "retained frozen archive migration output differs")
+    for edition, fonts in EDITORIAL_EDITIONS.items():
+        relative = Path(edition)
+        fixture = EDITORIAL / relative.with_suffix(".json")
+        output = directory / f"editorial-{relative.parent.name}-{relative.name}.docx"
+        brief = json.loads((directory / fixture).read_bytes())
+        args = []
+        if manifest := EXCELLENCE_ASSETS.get(relative.name):
+            args += ["--asset-manifest", manifest[0].as_posix(), "--asset-manifest-sha256", manifest[1]]
+        for family in fonts:
+            args.extend(("--available-font", family))
+        subprocess.run(
+            [*python, str(generator), "--root", str(directory),
+             "--spec", fixture.as_posix(), "--output", output.name, *args],
+            cwd=directory.parent, check=True, capture_output=True, timeout=30,
+        )
+        verify_output(output, fixture, brief, directory)
+        candidate = parts(output)
+        retained = parts(EDITORIAL_ARTIFACTS / relative.with_suffix(".docx"))
+        require(candidate == retained, f"retained editorial OOXML differs: {edition}")
+        if relative.name in frozen_briefs:
+            reference = radio if relative.name == "radio-archive" else parts(
+                EXCELLENCE_ARTIFACTS / "candidate" / (relative.name + ".docx"))
+            require(source_signature(reference) == source_signature(candidate)
+                    and native_tables(reference) == native_tables(candidate),
+                    f"frozen native text, table cells, alt text or art changed: {edition}")
+            if relative.parent.name == "isolation":
+                original = json.loads((directory / frozen_briefs[relative.name]).read_bytes())
+                require(isolation_layout(brief) == isolation_layout(original),
+                        f"layout or content changed in typography isolation: {edition}")
+        print(f"{edition} clean-package CLI, retained OOXML and source checks PASS")
+
+
 def verify_design_knowledge(directory):
     source_data = (directory / KNOWLEDGE / "source.md").read_bytes()
     require(hashlib.sha256(source_data).hexdigest() == KNOWLEDGE_SOURCE_HASH, "frozen source changed")
@@ -665,6 +760,7 @@ def main():
         verify_design_knowledge(directory)
         verify_presentations(directory, args.presentation_artifacts)
         verify_document_excellence(directory)
+        verify_editorial_typography(directory)
         print(f"{len(files)} canonical skill files, {archive.stat().st_size} archive bytes")
 
 

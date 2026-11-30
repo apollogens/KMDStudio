@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "title": "Community radio archive migration",
+  "subtitle": "Release decision and operator handover",
+  "language": "en-US",
+  "purpose": "Authorize the first archive transfer and give the two operators one repeatable review protocol.",
+  "audience": "Volunteer station archivists and the duty editor",
+  "mode": "hybrid",
+  "formats": [
+    "docx"
+  ],
+  "design": {
+    "profile": "technical-modern",
+    "footer": "Bramble FM archive",
+    "tokens": {
+      "colors": {
+        "primary": "213B33",
+        "secondary": "34584C",
+        "accent": "8A472B",
+        "surface": "EFEDE1",
+        "muted": "526058",
+        "border": "C7C6B5",
+        "code_background": "F1F0E6"
+      },
+      "typography": {
+        "display_font": "Unbounded",
+        "display_pt": 38,
+        "display_weight": "regular",
+        "display_line_percent": 110,
+        "display_tracking_twips": -6,
+        "heading_font": "Golos Text",
+        "heading_pt": 28,
+        "heading_line_percent": 114,
+        "subheading_font": "Golos Text",
+        "subheading_pt": 17,
+        "body_font": "Golos Text",
+        "body_pt": 12,
+        "body_line_percent": 125,
+        "lead_font": "Golos Text",
+        "lead_pt": 14,
+        "lead_weight": "bold",
+        "lead_line_percent": 122,
+        "metadata_font": "Golos Text",
+        "metadata_pt": 10,
+        "metadata_tracking_twips": 9,
+        "caption_font": "Golos Text",
+        "caption_pt": 10,
+        "caption_line_percent": 114
+      },
+      "spacing": {
+        "margin_mm": 23,
+        "paragraph_pt": 10,
+        "component_pt": 11,
+        "cell_pt": 7
+      },
+      "composition": {
+        "cover": "plain",
+        "heading_rule": false
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "label": "BRAMBLE FM ARCHIVE / TRANSFER REHEARSAL",
+      "lead": "Release batch A on 12 November 2027. Keep batch B on hold until the duty editor clears its identity exceptions and the reviewer signs the destination receipt.",
+      "flow": "continue"
+    },
+    {
+      "id": "decision",
+      "kind": "heading",
+      "level": 1,
+      "text": "Release authority"
+    },
+    {
+      "id": "scope",
+      "kind": "paragraph",
+      "text": "The transfer moves preservation copies of 126 programme recordings from the station workroom to the archive volume. Batch A contains 84 recordings and can be released independently. Batch B contains 42 recordings and remains in the workroom inventory until its three documented exceptions are resolved.",
+      "measure_percent": 94
+    },
+    {
+      "id": "stewardship",
+      "kind": "paragraph",
+      "text": "The archive copies are for preservation and retrieval. The move gives no permission to broadcast or publish a recording. Where a consent record is incomplete, retain the existing access restriction on the destination copy."
+    },
+    {
+      "id": "authority",
+      "kind": "sidebar",
+      "sidebar_percent": 34,
+      "items": [
+        {
+          "label": "Prepared by",
+          "value": "Archive operator"
+        },
+        {
+          "label": "Release by",
+          "value": "Duty editor"
+        },
+        {
+          "label": "Receipt by",
+          "value": "Second reviewer"
+        }
+      ],
+      "text": "The archive operator makes the copy. The second reviewer checks the destination and signs the receipt. Only the duty editor can lift the hold, after looking at both the corrected inventory and the signed receipt."
+    },
+    {
+      "id": "decision-record",
+      "kind": "paragraph",
+      "text": "Write the release date beside the batch identifier in the shift log. A release applies to the whole named batch. Keep the source volume available and leave the held recordings in place until the next review.",
+      "role": "note",
+      "measure_percent": 94
+    },
+    {
+      "id": "inventory",
+      "kind": "heading",
+      "level": 1,
+      "text": "Inventory and exceptions",
+      "new_page": true
+    },
+    {
+      "id": "counts-explained",
+      "kind": "paragraph",
+      "text": "The rehearsal accounted for every recording in the two batches. The exception column counts records needing identification work. It is a subset of the inventory, so do not add it to the recording totals.",
+      "role": "lead",
+      "measure_percent": 88
+    },
+    {
+      "id": "batch-ledger",
+      "kind": "table",
+      "caption": "Rehearsal totals by batch",
+      "headers": [
+        "Batch",
+        "Recordings",
+        "Exceptions",
+        "Release"
+      ],
+      "rows": [
+        [
+          "A",
+          "84",
+          "0",
+          "Release"
+        ],
+        [
+          "B",
+          "42",
+          "3",
+          "Hold"
+        ],
+        [
+          "Total",
+          "126",
+          "3",
+          "Mixed"
+        ]
+      ],
+      "column_weights": [
+        3,
+        4,
+        3,
+        4
+      ],
+      "column_alignments": [
+        "left",
+        "right",
+        "right",
+        "left"
+      ],
+      "keep_rows": true
+    },
+    {
+      "id": "exceptions",
+      "kind": "heading",
+      "level": 2,
+      "text": "What to resolve in batch B"
+    },
+    {
+      "id": "exception-ledger",
+      "kind": "table",
+      "caption": "Open identity exceptions from the rehearsal",
+      "headers": [
+        "Record",
+        "Inventory issue",
+        "Required evidence"
+      ],
+      "rows": [
+        [
+          "BF-017",
+          "Label date and programme register disagree.",
+          "Confirm the broadcast date in the signed schedule."
+        ],
+        [
+          "BF-031",
+          "Two files use the same programme identifier.",
+          "Match both files to the segment list and assign unique identifiers."
+        ],
+        [
+          "BF-042",
+          "Programme title is absent from the source register.",
+          "Recover the title from the editor's shift notes and keep the original identifier."
+        ]
+      ],
+      "column_weights": [
+        2,
+        5,
+        6
+      ],
+      "keep_rows": true
+    },
+    {
+      "id": "held-copies",
+      "kind": "paragraph",
+      "text": "Record the rationale next to each correction. Do not overwrite the original register entry. If the evidence is inconclusive, leave the existing entry visible and keep the batch on hold.",
+      "role": "note"
+    },
+    {
+      "id": "run",
+      "kind": "heading",
+      "level": 1,
+      "text": "The transfer sequence",
+      "new_page": true
+    },
+    {
+      "id": "transfer-preflight",
+      "kind": "paragraph",
+      "text": "Start with a read-only source and an empty, named destination for the batch. Keep the source inventory and the destination receipt open side by side. Enter the batch identifier as it appears in the shift log.",
+      "role": "lead",
+      "measure_percent": 88
+    },
+    {
+      "id": "verification-flow",
+      "kind": "diagram",
+      "caption": "Independent checks before a receipt can be signed",
+      "connector_alignment": "left",
+      "steps": [
+        {
+          "label": "Copy into the destination batch folder",
+          "detail": "Use the inventory order. Leave any pre-existing destination copy alone and ask the duty editor to resolve the conflict."
+        },
+        {
+          "label": "Compare the source and destination digests",
+          "detail": "Record the full SHA-256 digest for each recording. A mismatch stops the release and requires a fresh copy for that recording."
+        },
+        {
+          "label": "Listen at both ends of three recordings",
+          "detail": "Choose the first, middle and last entries in the batch. Listen to the opening and closing 10 seconds for each and compare them with the source."
+        },
+        {
+          "label": "Verify identity against the inventory",
+          "detail": "Compare the programme identifier, title and broadcast date. Ask the second reviewer to sign once all discrepancies are resolved."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "kind": "paragraph",
+      "text": "A matching digest establishes that the copied bytes agree. It cannot establish the recording's identity or that the source was complete. Keep the listening and inventory checks in the same receipt as the digest result.",
+      "role": "emphasis"
+    },
+    {
+      "id": "handover",
+      "kind": "heading",
+      "level": 1,
+      "text": "Receipt and handover",
+      "new_page": true
+    },
+    {
+      "id": "receipt-lead",
+      "kind": "paragraph",
+      "text": "The reviewer completes the receipt in the archive log while both operators still have access to the destination. Use the same field order for batch A and batch B so the next shift can compare them quickly.",
+      "role": "lead",
+      "measure_percent": 88
+    },
+    {
+      "id": "receipt-fields",
+      "kind": "table",
+      "caption": "Fields required in the destination receipt",
+      "headers": [
+        "Field",
+        "What to enter"
+      ],
+      "rows": [
+        [
+          "Batch and count",
+          "Batch identifier and count copied. Record any difference from the inventory."
+        ],
+        [
+          "Digest verification",
+          "Date checked, verifier and disposition of each mismatch."
+        ],
+        [
+          "Listening verification",
+          "Three identifiers, opening and closing checks, and any audible discrepancy."
+        ],
+        [
+          "Identity exceptions",
+          "Affected identifiers, evidence and reference to the corrected register entry."
+        ],
+        [
+          "Release record",
+          "Duty editor, named reviewer, signature date and current release status."
+        ]
+      ],
+      "column_weights": [
+        5,
+        9
+      ]
+    },
+    {
+      "id": "next-shift",
+      "kind": "heading",
+      "level": 2,
+      "text": "At the next shift"
+    },
+    {
+      "id": "handover-note",
+      "kind": "paragraph",
+      "text": "Leave the signed receipt beside the inventory and flag any job that stopped. The next operator starts by checking the release record and reopening the held exceptions. Retain both source and destination copies until the normal archive retention review."
+    },
+    {
+      "id": "hold-reminder",
+      "kind": "paragraph",
+      "text": "A partial receipt keeps the affected batch on hold. Record which check is still open and who will complete it.",
+      "role": "emphasis",
+      "measure_percent": 83
+    }
+  ],
+  "acceptance": {
+    "required_ids": [
+      "cover",
+      "decision",
+      "authority",
+      "inventory",
+      "batch-ledger",
+      "exceptions",
+      "exception-ledger",
+      "run",
+      "verification-flow",
+      "handover",
+      "receipt-fields",
+      "next-shift"
+    ],
+    "criteria": [
+      "Retain all wording, archive terminology, identifiers and values in native Word text.",
+      "Show the release and hold conditions on the opening page. Keep the copy, digest, listening and identity checks in working order.",
+      "Keep the exception ledger legible and the receipt fields individually scannable across the planned page roles."
+    ]
+  }
+}

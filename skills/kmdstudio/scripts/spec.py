@@ -145,15 +145,17 @@ def validate_spec(spec, assets, available_fonts=()):
         raise ValueError("required content is missing: " + ", ".join(missing))
     level = 0
     mode = spec.get("mode", "structured")
-    design = resolve_design(spec["design"], mode, available_fonts)
+    design = resolve_design(spec["design"], mode, available_fonts, document=True)
     column_ranges(spec)
     for index, block in enumerate(spec["blocks"]):
         kind = block["kind"]
         if mode not in EDITORIAL_MODES and (kind in {"sidebar", "highlight"} or block.keys() & {
             "image_position", "treatment", "column_alignments", "image_percent", "flow", "bars",
-            "height_mm", "image_side", "measure_percent", "connector_alignment",
+            "height_mm", "image_side", "measure_percent", "connector_alignment", "workspace_lines",
         }):
             raise ValueError("editorial composition requires creative or hybrid mode")
+        if kind == "highlight" and block.get("value_pt", 0) > design["typography"]["display_pt"]:
+            raise ValueError("highlight value_pt cannot exceed the display size")
         if kind == "cover" and index != 0:
             raise ValueError("a cover can appear only as the first block")
         if kind == "heading":

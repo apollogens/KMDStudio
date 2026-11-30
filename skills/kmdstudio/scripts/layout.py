@@ -117,8 +117,9 @@ class WordLayout:
         self.body = w("body", self.document)
 
     def style(self, root, identity, label, *, size, font, color, before=0, after=0,
-              bold=False, keep=False, fill=None, outline=None, line=None,
-              inset=None, rule=None, tracking=None, align=None, panel_padding=False):
+              bold=False, italic=False, keep=False, fill=None, outline=None, line=None,
+              inset=None, rule=None, tracking=None, align=None, panel_padding=False,
+              bottom_padding=None, practice_rules=False):
         style = w("style", root, type="paragraph", styleId=identity,
                   **({"default": 1} if identity == "Normal" else {}))
         val("name", style, label)
@@ -131,7 +132,7 @@ class WordLayout:
             w("keepNext", props)
             w("keepLines", props)
         w("widowControl", props)
-        if rule is not None or fill:
+        if rule is not None or fill or practice_rules:
             borders = w("pBdr", props)
             if rule is not None:
                 edge, color_role = rule
@@ -140,8 +141,13 @@ class WordLayout:
             elif panel_padding:
                 for edge in ("top", "left", "bottom", "right"):
                     w(edge, borders, val="single", sz=4, space=6, color=fill)
-            else:
+            elif fill:
                 w("left", borders, val="single", sz=4, space=9, color=fill)
+            if bottom_padding is not None:
+                w("bottom", borders, val="single", sz=4, space=bottom_padding, color=fill)
+            if practice_rules:
+                for edge in ("bottom", "between"):
+                    w(edge, borders, val="single", sz=4, space=2, color=self.colors["border"])
         if fill:
             w("shd", props, val="clear", color="auto", fill=fill)
         w("spacing", props, before=round(before * 20), after=round(after * 20),
@@ -156,6 +162,8 @@ class WordLayout:
         w("rFonts", text_style, ascii=font, hAnsi=font, eastAsia=font, cs=font)
         if bold:
             w("b", text_style)
+        if italic:
+            w("i", text_style)
         val("color", text_style, color)
         if tracking is not None:
             val("spacing", text_style, tracking)
@@ -172,13 +180,13 @@ class WordLayout:
         tint = self.colors["surface"]
 
         def role(identity, label, family, color, **formatting):
-            font = {"display": "heading", "subheading": "body", "code": "monospace"}.get(
-                family, family,
-            )
+            font = {"display": "heading", "subheading": "body", "lead": "body",
+                    "code": "monospace"}.get(family, family)
             settings = {
-                "size": self.type[family + "_pt"],
+                "size": self.type.get(family + "_pt", self.type["body_pt"]),
                 "font": self.type.get(family + "_font", self.type[font + "_font"]),
-                "color": self.colors[color], "bold": self.type[family + "_weight"] == "bold",
+                "color": self.colors[color],
+                "bold": self.type.get(family + "_weight", self.type["body_weight"]) == "bold",
                 "tracking": self.type.get(family + "_tracking_twips"),
                 "align": self.type.get(family + "_align"),
             }
@@ -203,14 +211,15 @@ class WordLayout:
              keep=True, line=self.type["display_line_percent"], **panel)
         role("CoverSubtitle", "Cover subtitle", "subheading", cover_text, bold=False,
              after=gap, keep=True, line=140, **panel)
-        role("CoverLead", "Cover introduction", "body", "text", before=gap * 2,
-             after=gap, size=self.type["body_pt"] + 2)
+        lead = {"size": self.type.get("lead_pt", self.type["body_pt"] + 2),
+                "line": self.type.get("lead_line_percent"),
+                "italic": self.type.get("lead_style") == "italic"}
+        role("CoverLead", "Cover introduction", "lead", "text", before=gap * 2, after=gap, **lead)
         role("CoverMark", "Cover illustration", "caption", "accent", after=gap, keep=True)
 
         role("Caption", "Caption", "caption", "muted", after=para,
              line=self.type.get("caption_line_percent"))
-        role("Lead", "Lead paragraph", "body", "secondary", after=gap,
-             size=self.type["body_pt"] + 2)
+        role("Lead", "Lead paragraph", "lead", "secondary", after=gap, **lead)
         role("Note", "Note", "caption", "muted", after=para)
         role("Emphasis", "Emphasis paragraph", "body", "primary", bold=True, after=para)
         role("ListParagraph", "List Paragraph", "body", "text", after=para // 2 + 1)
@@ -222,7 +231,8 @@ class WordLayout:
                  bold=True, keep=True, **panel)
             role(style + "Text", label + " text", "body", "text", after=gap, **panel)
         role("Code", "Code", "code", "code_text", before=2, after=gap,
-             fill=self.colors["code_background"], line=self.type["code_line_percent"], inset=240)
+             fill=self.colors["code_background"], line=self.type["code_line_percent"], inset=240,
+             bottom_padding=self.spacing.get("code_bottom_padding_pt"))
         role("TableText", "Table text", "body", "text", after=0)
         role("TableHeader", "Table header", "body", "primary", bold=True, after=0)
         rule = ("left", "border")
@@ -256,6 +266,18 @@ class WordLayout:
                      line=self.type["display_line_percent"])
                 role("HighlightPlainLabel", "Unshaded highlight label", "metadata", "muted",
                      after=gap, line=self.type.get("metadata_line_percent"))
+            custom_sizes = {(block.get("tone", "light"), block["value_pt"])
+                            for block in self.spec["blocks"] if "value_pt" in block}
+            for tone, size in sorted(custom_sizes):
+                color = "on_primary" if tone == "ink" else "primary"
+                panel = ({} if tone == "plain" else
+                         ink_panel | {"fill": self.colors["primary" if tone == "ink" else "surface"]})
+                role(f"Highlight{tone.title()}Value{size}", f"{tone.title()} highlight value {size}",
+                     "display", color, size=size, keep=True, line=self.type["display_line_percent"],
+                     before=gap // 2 if tone == "plain" else gap, after=0, **panel)
+            if any("workspace_lines" in block for block in self.spec["blocks"]):
+                role("PracticeLine", "Practice line", "body", "text", before=3, after=3,
+                     line=145, practice_rules=True)
         return root
 
     def add_list(self, items, kind):
@@ -531,7 +553,8 @@ class WordLayout:
                 return self.add_sidebar(block)
             case "highlight":
                 style = "Highlight" + block.get("tone", "light").title()
-                value = paragraph(self.body, style, block["value"])
+                value_style = style + f"Value{block['value_pt']}" if "value_pt" in block else style
+                value = paragraph(self.body, value_style, block["value"])
                 paragraph(self.body, style + "Label", block["label"])
                 return value
             case "exercise":
@@ -540,6 +563,8 @@ class WordLayout:
                 self.add_list(block["steps"], 1)
                 if "check" in block:
                     paragraph(self.body, "CalloutSuccessText", block["check"])
+                for index in range(block.get("workspace_lines", 0)):
+                    paragraph(self.body, "PracticeLine", keep=index < block["workspace_lines"] - 1)
                 return title
         raise ValueError("block has no layout component")
 

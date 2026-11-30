@@ -281,7 +281,8 @@
         "kind": {"const":"highlight"},
         "value": {"type":"string","minLength":1,"maxLength":16},
         "label": {"type":"string","minLength":1,"maxLength":100},
-        "tone": {"enum":["ink","light","plain"]}
+        "tone": {"enum":["ink","light","plain"]},
+        "value_pt": {"type":"integer","minimum":14,"maximum":54}
       }
     },
     "exercise": {
@@ -299,7 +300,8 @@
           "maxItems": 8,
           "items": {"type":"string","minLength":1,"maxLength":500}
         },
-        "check": {"type":"string","minLength":1,"maxLength":500}
+        "check": {"type":"string","minLength":1,"maxLength":500},
+        "workspace_lines": {"type":"integer","minimum":2,"maximum":5}
       }
     },
     "legacyDesign": {
@@ -366,11 +368,15 @@
       ]
     },
     "monoFont": {"enum":["Consolas","Courier New","JetBrains Mono"]},
+    "headingFont": {
+      "enum":["Arial","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata","Alumni Sans","Cormorant Garamond","Unbounded"]
+    },
     "displayFont": {
-      "enum":["Arial","Arial Black","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata"]
+      "enum":["Arial","Arial Black","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata","Alumni Sans","Cormorant Garamond","Unbounded"]
     },
     "alignment": {"enum":["left","center","right"]},
     "weight": {"enum":["regular","bold"]},
+    "headingWeight": {"enum":["regular","bold","semibold","extrabold"]},
     "id": {"type":"string","minLength":1,"maxLength":32,"pattern":"^[a-z][a-z0-9-]{0,31}$"},
     "kdlDesign": {
       "type": "object",
@@ -424,8 +430,10 @@
               "additionalProperties": false,
               "properties": {
                 "display_font": {"$ref":"#/$defs/displayFont"},
-                "heading_font": {"$ref":"#/$defs/textFont"},
+                "heading_font": {"$ref":"#/$defs/headingFont"},
+                "subheading_font": {"$ref":"#/$defs/headingFont"},
                 "body_font": {"$ref":"#/$defs/textFont"},
+                "lead_font": {"$ref":"#/$defs/textFont"},
                 "caption_font": {"$ref":"#/$defs/textFont"},
                 "monospace_font": {"$ref":"#/$defs/monoFont"},
                 "metadata_font": {"$ref":"#/$defs/textFont"},
@@ -433,19 +441,23 @@
                 "heading_pt": {"type":"integer","minimum":21,"maximum":34},
                 "subheading_pt": {"type":"integer","minimum":14,"maximum":23},
                 "body_pt": {"type":"integer","minimum":10,"maximum":15},
+                "lead_pt": {"type":"integer","minimum":11,"maximum":22},
                 "caption_pt": {"type":"integer","minimum":9,"maximum":12},
                 "metadata_pt": {"type":"integer","minimum":9,"maximum":12},
                 "code_pt": {"type":"integer","minimum":9,"maximum":13},
-                "display_weight": {"$ref":"#/$defs/weight"},
-                "heading_weight": {"$ref":"#/$defs/weight"},
+                "display_weight": {"$ref":"#/$defs/headingWeight"},
+                "heading_weight": {"$ref":"#/$defs/headingWeight"},
                 "subheading_weight": {"$ref":"#/$defs/weight"},
                 "body_weight": {"$ref":"#/$defs/weight"},
+                "lead_weight": {"$ref":"#/$defs/weight"},
+                "lead_style": {"enum":["regular","italic"]},
                 "caption_weight": {"$ref":"#/$defs/weight"},
                 "metadata_weight": {"$ref":"#/$defs/weight"},
                 "code_weight": {"$ref":"#/$defs/weight"},
                 "display_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "heading_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "body_line_percent": {"type":"integer","minimum":100,"maximum":155},
+                "lead_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "code_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "caption_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "metadata_line_percent": {"type":"integer","minimum":100,"maximum":155},
@@ -464,7 +476,8 @@
                 "margin_mm": {"type":"integer","minimum":17,"maximum":30},
                 "paragraph_pt": {"type":"integer","minimum":4,"maximum":14},
                 "component_pt": {"type":"integer","minimum":6,"maximum":20},
-                "cell_pt": {"type":"integer","minimum":4,"maximum":9}
+                "cell_pt": {"type":"integer","minimum":4,"maximum":9},
+                "code_bottom_padding_pt": {"type":"integer","minimum":2,"maximum":8}
               }
             },
             "composition": {
