@@ -74,7 +74,7 @@ def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
     return node
 
 
-def highlighted(text):
+def highlighted(text, *, stable_fstrings=False):
     offsets = [0]
     for line in text.split("\n"):
         offsets.append(offsets[-1] + len(line) + 1)
@@ -84,7 +84,7 @@ def highlighted(text):
     fstring_depth = 0
     try:
         for token in tokenize.generate_tokens(io.StringIO(text).readline):
-            kind = tokenize.tok_name[token.type]
+            kind = tokenize.tok_name[token.type] if stable_fstrings else None
             start = token.start
             if kind == "FSTRING_START":
                 if fstring_depth == 0:
@@ -548,7 +548,7 @@ class WordLayout:
                     first = paragraph(self.body, "Caption", block["caption"], keep=True)
                 code = paragraph(self.body, "Code")
                 if block["language"] == "python":
-                    for text, role in highlighted(block["text"]):
+                    for text, role in highlighted(block["text"], stable_fstrings=self.editorial):
                         run(code, text, color=self.colors[role] if role else None)
                 else:
                     run(code, block["text"])

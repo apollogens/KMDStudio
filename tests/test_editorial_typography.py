@@ -89,7 +89,7 @@ class EditorialTypographyTests(unittest.TestCase):
     def test_formatted_literal_keeps_one_highlight_and_exact_source(self):
         literal = '''f"Глубина {f'{value:.2f}'} {{мм}}"'''
         source = "label = " + literal + "\nprint(label)"
-        runs = list(highlighted(source))
+        runs = list(highlighted(source, stable_fstrings=True))
         self.assertEqual("".join(text for text, _ in runs), source)
         self.assertEqual([text for text, role in runs if role == "syntax_string"], [literal])
 
