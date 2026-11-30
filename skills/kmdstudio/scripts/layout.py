@@ -79,13 +79,32 @@ def highlighted(text):
     for line in text.split("\n"):
         offsets.append(offsets[-1] + len(line) + 1)
     cursor = 0
+    # Keep a formatted literal as one span across the PEP 701 tokenization change.
+    fstring_start = None
+    fstring_depth = 0
     try:
         for token in tokenize.generate_tokens(io.StringIO(text).readline):
-            role = SYNTAX_ROLES.get(token.type)
-            if token.type == tokenize.NAME and keyword.iskeyword(token.string):
+            kind = tokenize.tok_name[token.type]
+            start = token.start
+            if kind == "FSTRING_START":
+                if fstring_depth == 0:
+                    fstring_start = start
+                fstring_depth += 1
+                continue
+            if fstring_depth:
+                if kind != "FSTRING_END":
+                    continue
+                fstring_depth -= 1
+                if fstring_depth:
+                    continue
+                start = fstring_start
+                role = "syntax_string"
+            elif token.type == tokenize.NAME and keyword.iskeyword(token.string):
                 role = "syntax_keyword"
+            else:
+                role = SYNTAX_ROLES.get(token.type)
             if role:
-                start = offsets[token.start[0] - 1] + token.start[1]
+                start = offsets[start[0] - 1] + start[1]
                 end = offsets[token.end[0] - 1] + token.end[1]
                 if cursor < start:
                     yield text[cursor:start], None

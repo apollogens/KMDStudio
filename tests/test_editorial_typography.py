@@ -7,7 +7,7 @@ from test_kmdstudio import rewrite_package
 # isort: split
 from design import DOCX_AVAILABLE_FONTS, DOCX_FONT_FALLBACKS, FONT_FALLBACKS, font_substitutions
 from guard import PACKAGE, parse_xml, read_json, verified_assets
-from layout import WordLayout
+from layout import WordLayout, highlighted
 from ooxml import q, w
 from review_docx import check_docx, paragraph_value, read_archive, text_paragraphs
 from spec import validate_spec
@@ -85,6 +85,13 @@ class EditorialTypographyTests(unittest.TestCase):
                 self.assertEqual(run.find(q("w:i")) is not None, italic)
         self.assertEqual(sum(paragraph_value(para, "pStyle") == "PracticeLine"
                              for para in document.iter(q("w:p"))), 3)
+
+    def test_formatted_literal_keeps_one_highlight_and_exact_source(self):
+        literal = '''f"Глубина {f'{value:.2f}'} {{мм}}"'''
+        source = "label = " + literal + "\nprint(label)"
+        runs = list(highlighted(source))
+        self.assertEqual("".join(text for text, _ in runs), source)
+        self.assertEqual([text for text, role in runs if role == "syntax_string"], [literal])
 
     def test_font_catalogue_roles_and_fallbacks(self):
         definitions = read_json(PACKAGE / "schemas/document.schema.json")["$defs"]
