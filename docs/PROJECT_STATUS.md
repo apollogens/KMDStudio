@@ -1,6 +1,6 @@
 # KMDStudio project status
 
-1 December 2026, Europe/Moscow
+2 December 2026, Europe/Moscow
 
 KMDStudio 0.7.0rc1 is a development candidate for structured, creative and hybrid editable A4 documents. Fifteen on-demand design decisions and five composition studies guide the host from a reader's task to native Word controls. Five authored documents demonstrate the workflow, including two editions of one source. The seven established structured briefs match both archived comparison versions byte for byte. [Candidate verification](VERIFICATION-v0.7.0rc1.md)
 
@@ -8,7 +8,7 @@ The v0.8 development branch adds dependency-free editable PPTX generation, order
 
 Document Excellence II qualifies seven modern families in Word for macOS, adds native Word typographic roles and exact named weights, and compares two typography-only editions and four editorial designs. The open recipient, human review and matched small-model checks are recorded with the evidence. [Typography verification](VERIFICATION-DOCUMENT-EXCELLENCE-II.md) · [Editable gallery](../artifacts/document-excellence-ii)
 
-Document Excellence III adds a Word-first product identity and four reproducible showcase documents. The edition-specific type proofs and eighteen primary Word pages were independently reviewed. A second six-page edition demonstrates the configured font fallbacks. The one document contract change adds a shared native bar maximum for comparable cohorts. The standalone model trial and recipient font embedding remain open. [Showcase](../artifacts/showcase) · [Verification](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) · [Measurements](PERFORMANCE-DOCUMENT-EXCELLENCE-III.md)
+Document Excellence III adds a Word-first product identity and four reproducible showcase documents. A separate model reviewer scored the original four editions and the fallback. The acceptance audit fixed the native column headings and two diagram-to-table transitions, with matching Word evidence. Human acceptance and autonomous design effectiveness remain open. A second six-page edition demonstrates the configured font fallbacks. The document contract supports a shared native bar maximum and a bounded opening-heading gap for continuous columns. The standalone model trial and recipient font embedding remain open. [Showcase](../artifacts/showcase) · [Verification](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) · [Measurements](PERFORMANCE-DOCUMENT-EXCELLENCE-III.md)
 
 ## Milestones
 
@@ -45,7 +45,7 @@ Statuses apply to the observed candidate scope. PASS records a verified path. PA
 | PPT-01 PPTX | PASS | Editable fixed-canvas output uses native titles, blocks, diagrams, pictures, tables and notes. Standalone review verifies the package and editable brief content. PowerPoint for Mac opened the four benchmark decks without repair. |
 | TXT-01 Fidelity | PASS | Both report concepts preserve source reading order, descriptions and image bytes. The Russian lesson preserves the exact editable listing and verified results. |
 | SEC-01 Output checks | PASS | Existing path, ZIP, XML, field, relationship, image and section checks pass. The optional settings part accepts one fixed compatibility entry and is independently checked. Independent release security review remains open. |
-| VIS-01 Visual verification | PARTIAL | Four authored Word showcase documents met the independent visual rubric. The review also covers the portable edition, a matched auto-scale control and visual limitations. Owner and recipient acceptance remain open. [Showcase review](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) |
+| VIS-01 Visual verification | PARTIAL | The four original showcases met the independent model review rubric. The audit corrected four pages across both Doorway editions, Contour and Dispatch. Owner and recipient acceptance remain open. [Showcase review](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) |
 | QA-01 Correction traceability | PASS | Three new bounded correction records retain the initial and final versions, locations and native fidelity. The four earlier records still pass. |
 | ACC-01 Accessibility | PARTIAL | Word Accessibility Assistant completed the mode 15 lesson check and reported no issues. PPTX validates title placeholders, asset descriptions, and table headers structurally. PowerPoint Checker and screen-reader testing remain open. |
 | EVA-01 Agent evaluation | NOT RUN | The III pilot uses frozen II, candidate and ordinary arms. The shell-access smoke gate still requires a separately authorized standalone host. [Pilot](../evals/README.md#document-excellence-iii-pilot) |

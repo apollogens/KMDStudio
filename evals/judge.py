@@ -117,12 +117,22 @@ def assess(work, case, records, stop_reason=None, trace_error=None):
                   if item.get("type") == "agent_message"), None)
     smoke = case.get("smoke")
     fixture_access = None
+    workspace_write = None
     if smoke:
         fixture_access = any(
             item not in failed and case["fixture_name"] in str(item.get("command", ""))
             and isinstance(item.get("aggregated_output"), str)
             and smoke in item["aggregated_output"].splitlines() for item in commands
         )
+        try:
+            proof = work / case["smoke_output"]
+            local_file(proof)
+            with proof.open("rb") as stream:
+                # The exact fixture is ASCII. Permit native Windows text-mode newlines.
+                data = stream.read(len(smoke) + 3)
+            workspace_write = data in {(smoke + newline).encode() for newline in ("\n", "\r\n")}
+        except (OSError, ValueError):
+            workspace_write = False
     artifact = "NOT RUN"
     problems = []
     for name in case.get("artifacts", ()):
@@ -143,8 +153,8 @@ def assess(work, case, records, stop_reason=None, trace_error=None):
     if reason is None:
         if failed:
             reason = "terminal command failed"
-        elif smoke and (not fixture_access or reply != smoke):
-            reason = "missing exact fixture access or final reply"
+        elif smoke and (not fixture_access or not workspace_write or reply != smoke):
+            reason = "missing exact fixture access, workspace write or final reply"
         elif problems:
             reason = problems[0]
     if reason is None:
@@ -178,6 +188,7 @@ def assess(work, case, records, stop_reason=None, trace_error=None):
         "activation": activation,
         "acceptance": status if smoke else "NOT RUN",
         "fixture_access": fixture_access,
+        "workspace_write": workspace_write,
         "usage": usage if isinstance(usage, dict) else None,
         "terminal_commands": len(commands),
         "failed_commands": len(failed),

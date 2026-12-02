@@ -33,7 +33,11 @@
             "type": "object",
             "required": ["from","through"],
             "additionalProperties": false,
-            "properties": {"from":{"$ref":"#/$defs/id"},"through":{"$ref":"#/$defs/id"}}
+            "properties": {
+              "from":{"$ref":"#/$defs/id"},
+              "through":{"$ref":"#/$defs/id"},
+              "heading_before_pt":{"type":"integer","minimum":0,"maximum":20}
+            }
           }
         }
       }

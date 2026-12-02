@@ -496,7 +496,8 @@ class WordLayout:
         w("spacing", props, before=0, after=0, line=20, lineRule="exact")
         self.page_section(props, columns=columns, continuous=True)
 
-    def add_block(self, block, *, after_table=False):
+    def add_block(self, block, *, previous_kind=None, heading_before=None):
+        after_table = previous_kind == "table"
         match block["kind"]:
             case "cover":
                 flowing = block.get("flow") == "continue"
@@ -521,7 +522,7 @@ class WordLayout:
                 chapter = block.get("chapter", False)
                 new_page = block.get("new_page", False)
                 ruled = chapter or (block["level"] == 1 and self.design["composition"]["heading_rule"])
-                before = self.spacing["component_pt"] * 2 if chapter else None
+                before = self.spacing["component_pt"] * 2 if chapter else heading_before
                 panel = block.get("treatment") == "panel"
                 return paragraph(
                     self.body, "PanelHeading" if panel else f"Heading{block['level']}", block["text"],
@@ -554,7 +555,8 @@ class WordLayout:
                     run(code, block["text"])
                 return first if "caption" in block else code
             case "table":
-                before = self.spacing["component_pt"] if self.editorial and after_table else None
+                separate = after_table or previous_kind == "diagram"
+                before = self.spacing["component_pt"] if self.editorial and separate else None
                 return self.add_table(block, before=before)
             case "diagram":
                 before = self.spacing["component_pt"] if self.editorial and after_table else None
@@ -598,13 +600,17 @@ class WordLayout:
         ranges = column_ranges(self.spec)
         column_starts = {start for start, _ in ranges}
         column_ends = {end + 1 for _, end in ranges}
+        column_spacing = {region["from"]: region["heading_before_pt"]
+                          for region in self.spec.get("layout", {}).get("columns", [])
+                          if "heading_before_pt" in region}
         columns = 1
         previous_kind = None
         for index, block in enumerate(self.spec["blocks"], 1):
             if index - 1 in column_starts or index - 1 in column_ends:
                 self.section_break(columns)
                 columns = 3 - columns
-            first = self.add_block(block, after_table=previous_kind == "table")
+            first = self.add_block(block, previous_kind=previous_kind,
+                                   heading_before=column_spacing.get(block["id"]))
             start = w("bookmarkStart", id=index, name="kmd_" + block["id"].replace("-", "_"))
             first.insert(1, start)
             w("bookmarkEnd", first, id=index)

@@ -34,7 +34,9 @@ After the visual pass, verify the reader-task answers against the frozen source 
 
 ## Independent showcase results
 
-One reviewer who did not author the documents inspected 28 final Word pages using randomized neutral sets and intact pagination. A later factual wording fix on the report was checked on both affected pages. The [showcase](../artifacts/showcase) retains native DOCX files, frozen sources, full pages, and receipts tying the checked packages to page hashes and observed Word faces.
+These scores apply to the original `7b47fa9` edition. The reviewer was a Codex model subagent. [Review provenance](REVIEW-PROVENANCE-DOCUMENT-EXCELLENCE-III.md)
+
+One model reviewer who did not author the documents inspected 28 final Word pages using randomized neutral sets and intact pagination. A later factual wording fix on the report was checked on both affected pages. The [showcase](../artifacts/showcase) retains native DOCX files, frozen sources, full pages, and receipts tying the checked packages to page hashes and observed Word faces.
 
 | Document | Grid / 20 | Type / 20 | Hierarchy / 20 | Communication / 15 | Rhythm / 15 | Suitability / 10 | Total | Gate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -54,7 +56,7 @@ One reviewer who did not author the documents inspected 28 final Word pages usin
 
 The report control and candidate have identical editable text, captions, table grids and page counts. The only brief differences are the two omitted `bars.maximum` values in the control. Only `word/document.xml` changes between regenerated packages. Word rendered pages 1 and 4 byte-identically between editions. With the automatic scale, the late 98 and early 96 both drew 244-pixel bars in equal-width cells despite captions specifying a shared 0–100 scale. The fixed scale renders them at 239 and 234 pixels respectively. The fixed chart faithfully supports the cross-page comparison, with all numbers still editable. The four showcase subjects remain authored examples. [Automatic-scale control](../artifacts/showcase/evidence/bar-scale-auto) · [Fixed-scale evidence](../artifacts/showcase/last-mile-handoff-pages)
 
-## Candidate checks
+## Original candidate checks
 
 | Gate | Result |
 | --- | --- |
@@ -69,7 +71,7 @@ The report control and candidate have identical editable text, captions, table g
 
 ## Portable bundle reproduction
 
-Build the candidate from this checkout with Python 3.11.18 under the same site-disabled settings. Use a fresh output path.
+Build the current candidate from this checkout with Python 3.11.18 under the same site-disabled settings. Use a fresh output path.
 
 ```sh
 mkdir -p .tools/document-excellence-iii
@@ -77,17 +79,34 @@ python3 -E -s -S -B tools/verify_bundle.py --build .tools/document-excellence-ii
 shasum -a 256 .tools/document-excellence-iii/candidate.zip
 ```
 
-The measured archive had SHA-256 `fcd9b23f099e72c54933614617c31d87cf540f0cf1984f1c5eb6294654a70ee1`. Its contents are the 40 canonical skill files. The hosted check also compares the tracked PPTX artifacts. Local verification of the full check used the baseline Git bytes for those artifacts so the user's worktree deletions could remain intact.
+The audit candidate archive measures 107,223 bytes, with SHA-256 `7b6d444315d2ace91f79c36416c19f7cd16c886c8ad9b510b0f9b6c01bdd8918` on this host. The original `7b47fa9` archive measured 106,481 bytes. Its contents are the 40 canonical skill files. The hosted check also compares the tracked PPTX artifacts. Local verification of the full check used the baseline Git bytes for those artifacts so the user's worktree deletions could remain intact.
 
 ## Standalone model evaluation
 
 **BLOCKED** for host qualification. **NOT RUN** for the three-arm comparison, including the owner holdout. The last local trace, retained under ignored `.tools/eval-n146dh62/`, completed a turn in 18.93 seconds for `gpt-5.6-sol` at low reasoning. It recorded zero terminal commands and zero MCP calls. It failed the exact fixture-access task, so the runner created no comparison trials. A prior completed turn had one MCP resource event and no terminal commands. The records establish the missing local shell proof. The provider supplied no breakdown that isolates the cause inside the nested execution environment. [Historical smoke evidence](VERIFICATION-v0.4.0rc1.md#agent-evaluation)
 
-From a separately authorized standalone terminal on a clean shell-enabled host, inspect the actual discoverable skill list for the ordinary arm. Confirm that there is no organization, account, plugin or ancestor path exposing KMDStudio. Choose one supported small model, fix its configuration and keep Word, verified font inventory, approvals and time budget constant. Use the following gate from the repository root.
+The [standalone owner procedure](../evals/README.md#document-excellence-iii-pilot) checks CLI, account, model, workspace, discovery and the exact verified candidate archive. The live smoke gate now requires local file read, workspace write and exact trace and reply evidence. The natural prompts use three arms. The explicit invocation prompt runs separately on the two arms with KMDStudio installed. CLI flags and login status were checked on the audit host. Tests exercised the gate and arm selection with synthetic fixtures. A live qualifying terminal and owner holdout remain outstanding. [Official Codex non-interactive CLI guidance](https://developers.openai.com/codex/noninteractive/)
 
-```sh
-python3 -E -s -B evals/run.py --codex "$(command -v codex)" \
-  --model "$KMD_EVAL_MODEL" --reasoning low --smoke-only
-```
+## Acceptance audit
 
-A passed gate requires a successful shell command with the random fixture name and contents in the trace and the same exact final reply. The [matched pilot](../evals/README.md#document-excellence-iii-pilot) pins the [Document Excellence II archive](../artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip) and the validated candidate bundle separately. It includes the existing `controlled-report-en` and `typography-handover-ru` natural requests and the new `explicit-workshop-capacity-en` exact-gated request. The capacity case supplies an explicit selection task and a fresh source. A local structural exercise passed with exact native table values and rejected a changed value. The separately sealed owner source remains outside implementation as an additional acceptance case. Retain status and bounded traces under the host's local retention policy. Record declared intent, actual generation command, completed artifacts, editable facts, package safety, anonymous visual scores, runtime, corrections and reported usage separately. [OpenAI skill evaluation guidance](https://developers.openai.com/blog/eval-skills)
+The audit compared baseline packages and corrected outputs on the same macOS host in Word 16.115.3. All 24 showcase and fallback pages were rendered. Four page PNGs differ from the original publication. The remaining twenty reproduced byte-for-byte, including all pages used in the existing brand and README images. Source files, ordered native text, alt descriptions and illustration bytes match the original edition. [PDF diagnostic text baselines and PNG digests](../artifacts/showcase/evidence/review/word-layout-audit.json)
+
+| Observation | Cause and correction | Result on the documented Word host |
+| --- | --- | --- |
+| Doorway p3, both editions | Word kept the first heading's full spacing in the continuous section and suppressed the second column's leading space. The native range now sets a 3 pt opening-heading gap. Other column ranges retain their defaults. | Primary and portable heading baseline gaps went from 8.88 pt and 9.12 pt to 0 pt. Both editions still occupy six pages. |
+| Contour p3 and Dispatch p4 | The generator gave an editorial caption a component gap after a table, while a preceding diagram used the caption's ordinary spacing. Captioned tables after diagrams now use the same component gap. The briefs and caption text stay exact. | Each gap from the last diagram line to the table caption increased by 11.04 pt. Both captions stay with their table headers and the page counts hold. |
+| Repair Table and the public previews | All pages selected for previews were outside the corrected regions. | Both Repair Table pages and the preview source PNGs match the original. |
+
+| Gate | Status and scope |
+| --- | --- |
+| Showcase regression and receipt consistency | **PASS.** Existing CI now regenerates all four briefs and the portable edition from the unpacked skill, independently validates retained packages, and checks frozen sources, ordered native text, descriptions, art and ZIP parts. It checks retained package and full-page PNG hashes and PNG dimensions against the Word receipts. The test does not require fonts or Word. |
+| Corrected layout, local Word | **PASS.** Word visual inspection and matched baselines support the three fixes. This narrowly scoped inspection was performed by the implementing model. The original model scores remain attached to their editions. |
+| Review provenance and human acceptance | **PARTIAL.** Original assignment, available reviewer message excerpts, scoring anchors and anonymization hashes are retained. The complete model event trace and a timestamped per-page score sheet were unavailable. Independent human judging is **NOT RUN**. [Provenance](REVIEW-PROVENANCE-DOCUMENT-EXCELLENCE-III.md) |
+| Agent evaluation fairness | **PASS** for runner routing and gate tests. A natural request compares ordinary, frozen II and candidate. An explicit request exercises only the skill-enabled pair. |
+| Standalone pilot and autonomous improvement | Host **BLOCKED** pending an authorized terminal with proven shell access. Matched natural and explicit pilot outcomes are **NOT RUN**. Manual showcase review supplies no autonomous performance result. |
+| Fonts and recipient use | **PARTIAL.** Temporary registration and fallback rendering pass locally. Fallback PNGs and effective text faces match after unregistering the optional fonts and starting Word fresh. Persistent installation, cross-machine editing and embedding are **NOT RUN**. [Font states](TYPE-LIBRARY.md#acceptance-audit-font-states) |
+| Accessibility | **PARTIAL.** Native outline, order, captions and data tables pass structure checks. Screen-reader and recipient accessibility evidence remains open. |
+| Production PDF | **BLOCKED** pending the existing containment qualification. Native Word QA uses local diagnostic exports. |
+| Structured/PPTX regressions and hosted CI | **PASS** locally, including 78 tests and the eleven frozen DOCX/PPTX outputs. The hosted jobs for the audit commit are tracked in the [PR checks](https://github.com/apollogens/KMDStudio/pull/2/checks). |
+
+Overall acceptance remains **PARTIAL**. The intended improvement in autonomous design requires a successful matched natural-request trial and owner review.

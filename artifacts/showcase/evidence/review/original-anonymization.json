@@ -1,0 +1,132 @@
+{
+  "baseline_commit": "7b47fa9ae80490c17402754dfdb36628dff25cc3",
+  "reviewer": "separate Codex model subagent",
+  "batches": [
+    {
+      "purpose": "Doorway primary and portable comparison",
+      "sets": [
+        {
+          "label": "R01",
+          "source": "artifacts/showcase/a-doorway-in-the-rain-pages",
+          "png_sha256": {
+            "page-01.png": "871c6e6af0f9a7d994f86fb556010bb2f53c18ff9f3b58d6bee7ba665d6d4bb5",
+            "page-02.png": "df447435c88e47d23472cf8f4d90a2ff655ae7cba8ebfef77e4ca8de4702822e",
+            "page-03.png": "c44ce1cd99d28bab615218ee9e3e80f0ec6e91543c7dd5efa6b080d123f8eb47",
+            "page-04.png": "76e1a3edf63a52840d28fb11165bcdfda4df4c2c615c242416956658eda4a663",
+            "page-05.png": "97431c79d19788e4ec1d8d109c5139d450f7637bf1090b5d81f4e30059910a7b",
+            "page-06.png": "42e3cb5a6ec91d99f5d85c1661a9a9d0070cca4dd238e361313b2d771cedd569"
+          }
+        },
+        {
+          "label": "R02",
+          "source": "artifacts/showcase/a-doorway-in-the-rain-portable-pages",
+          "png_sha256": {
+            "page-01.png": "510c243b95026209e1d31177ff7f09e195ded7dcf744a43e5c89766e64de914b",
+            "page-02.png": "f9b8ef4d3b487d2af7fde1e9bac22b6a92e7910feed7dfd72af421d00ab2a8fe",
+            "page-03.png": "bf2fcad33a9d5115a44bf85d2a4e5919f982bbac75f6361763819484b12236ca",
+            "page-04.png": "516fca248ce03f977fc1bbec279b9a71a210f8dfb7f4840df234f0f006f0534e",
+            "page-05.png": "3bafb371cd0e3ad7c8495376875b8ce9d6bea5c8ae98d694e5e6505196a5b636",
+            "page-06.png": "a23adda2f2596b55b4f3fc450feae7faed391e449610b9c2070649e095edd44f"
+          }
+        }
+      ]
+    },
+    {
+      "purpose": "Contour and earlier learning benchmark inspection",
+      "sets": [
+        {
+          "label": "R01",
+          "source": "artifacts/showcase/contour-reading-pages",
+          "png_sha256": {
+            "page-01.png": "233e1410699494611a201b22cb53c7e2226dd19058b97a714f10461e92cda42a",
+            "page-02.png": "4071cb8e844ee04f289a1122bea5f37a5b42291e06b6454928c941c1d085f237",
+            "page-03.png": "f781c43633085c8db5eefb86518eefcc82db24c12e55e434aab647951aadbcc7",
+            "page-04.png": "1f8fdcc673c65f3e1949ad6df9845bbf3da3c30f70707b76fa18d37496ffde72",
+            "page-05.png": "a29e1130f0d9224e028deddb53b34f728be2d89f980b079d2a77f0e9b49e0f57",
+            "page-06.png": "0689c7d9dfd71c8ab516e4b6cf59afd8235043991272f99b58b0191a270a8053"
+          }
+        },
+        {
+          "label": "R02",
+          "source": "artifacts/document-excellence-ii/integrated/python-classes-pages",
+          "png_sha256": {
+            "page-01.png": "1d0db42052d0810d411d8fd50aa0967ad48c8212f22a8b5a3a03132eeb3c8185",
+            "page-02.png": "67e0b8441bc119f7615cfb0082a24d72e75e754a2929502b48536167e123623a",
+            "page-03.png": "cd813c3f14f870c9e74d64db6a67bb0edce2af6d0dd2b4e77d9f1972f7d3ed49",
+            "page-04.png": "bce0d55128553ad085cedaf41e82423bc5464b11fc52fa3907458005029d2dee",
+            "page-05.png": "f77d916ee1fe47ca0f35e1be91d0388b20a6735b6482139a75c0ef754e946da1"
+          }
+        }
+      ]
+    },
+    {
+      "purpose": "Flagship, fallback and chart control review",
+      "sets": [
+        {
+          "label": "R01",
+          "source": "artifacts/showcase/last-mile-handoff-pages",
+          "png_sha256": {
+            "page-01.png": "c721249267e04695ce51b2ff689bf25ed5012b4d63da30a91e6dc7455d88f0d2",
+            "page-02.png": "8cf35858d8acf3fe1771aa91ffb362347c2d344fcf72266feaff1d7629b076e7",
+            "page-03.png": "b0fc7422dd8ab8b204e6eeb175d097cff691eb02d3ccbba7fa72f7d2c2bddbd0",
+            "page-04.png": "ed98796ddb97b1c9acd36dac21a68d29fbc7352fbb0436bde2e7a392aaaf4cd8"
+          }
+        },
+        {
+          "label": "R02",
+          "source": "artifacts/showcase/a-doorway-in-the-rain-pages",
+          "png_sha256": {
+            "page-01.png": "871c6e6af0f9a7d994f86fb556010bb2f53c18ff9f3b58d6bee7ba665d6d4bb5",
+            "page-02.png": "a3224f337df2386ad491fac9d5b0abfa5bdec6488a8c1bbbefa3ebe84ece2b60",
+            "page-03.png": "c44ce1cd99d28bab615218ee9e3e80f0ec6e91543c7dd5efa6b080d123f8eb47",
+            "page-04.png": "4831b2d736781caa689437075ada163aa470b24c8f5e5589ee3764c5c7325fbc",
+            "page-05.png": "57d13d51bf4b1d28d07d45ff7d4fca881e57048c55a1fb0bc8827c72f9a69e00",
+            "page-06.png": "be596468af388c6fab974ae74e0e81dda5e78b391791875c7ab4c41a8338ec77"
+          }
+        },
+        {
+          "label": "R03",
+          "source": "artifacts/showcase/saturday-repair-table-pages",
+          "png_sha256": {
+            "page-01.png": "5b739b7bfc3f9f13946fd56f30a72ed916aac309ab72b3f327f115a3fb6ca8af",
+            "page-02.png": "7e8650a9c73d30edd4394dbf4c9d5d3dcc546520bd2cf56a8c1a997e4b79f85e"
+          }
+        },
+        {
+          "label": "R04",
+          "source": "artifacts/showcase/a-doorway-in-the-rain-portable-pages",
+          "png_sha256": {
+            "page-01.png": "510c243b95026209e1d31177ff7f09e195ded7dcf744a43e5c89766e64de914b",
+            "page-02.png": "3abd5d75197dac7227df57853647556dc7e0609e78c3e599ccd2dd4a2bb6c89b",
+            "page-03.png": "bf2fcad33a9d5115a44bf85d2a4e5919f982bbac75f6361763819484b12236ca",
+            "page-04.png": "06c4b0f10ef9dec31fb81c0c377aa708a48acc5178a6cc961148c96bf7c64909",
+            "page-05.png": "0fffdccb0ba47a9d8b66930fa77e997c301579b17ee78ffe33cd765017ed22b0",
+            "page-06.png": "a2565ed505ed15dfc55fd716f0519f096afe2379fa966e64a00ec12f641298f6"
+          }
+        },
+        {
+          "label": "R05",
+          "source": "Dispatch handoffs automatic-scale control, interim v3",
+          "png_sha256": {
+            "page-01.png": "c721249267e04695ce51b2ff689bf25ed5012b4d63da30a91e6dc7455d88f0d2",
+            "page-02.png": "5d59e32cf04495ec028f0b2bcb062b535a2376b1e1eb92e14310caf88f3cc7a1",
+            "page-03.png": "33dc6087e6e607f9929a67d7b09e3a0642ae79f917974eeac85d14df343a1b3d",
+            "page-04.png": "ed98796ddb97b1c9acd36dac21a68d29fbc7352fbb0436bde2e7a392aaaf4cd8"
+          }
+        },
+        {
+          "label": "R06",
+          "source": "artifacts/showcase/contour-reading-pages",
+          "png_sha256": {
+            "page-01.png": "233e1410699494611a201b22cb53c7e2226dd19058b97a714f10461e92cda42a",
+            "page-02.png": "4071cb8e844ee04f289a1122bea5f37a5b42291e06b6454928c941c1d085f237",
+            "page-03.png": "f781c43633085c8db5eefb86518eefcc82db24c12e55e434aab647951aadbcc7",
+            "page-04.png": "1f8fdcc673c65f3e1949ad6df9845bbf3da3c30f70707b76fa18d37496ffde72",
+            "page-05.png": "a29e1130f0d9224e028deddb53b34f728be2d89f980b079d2a77f0e9b49e0f57",
+            "page-06.png": "0689c7d9dfd71c8ab516e4b6cf59afd8235043991272f99b58b0191a270a8053"
+          }
+        }
+      ]
+    }
+  ]
+}

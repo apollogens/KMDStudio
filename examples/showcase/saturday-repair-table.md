@@ -23,6 +23,6 @@ zsh tools/word_qa.zsh artifacts/saturday-repair-table-local.docx .tools/word-rep
 .venv/bin/python -E -s -B tools/word_qa_fonts.py .tools/word-repair-table/word.pdf
 ```
 
-Word for Mac 16.115.2 rendered two pages with Manrope regular and bold.
+Word for Mac 16.115.3 reproduced both original pages with Manrope regular and bold.
 
 [Editable DOCX](../../artifacts/showcase/saturday-repair-table.docx) · [Full pages](../../artifacts/showcase/saturday-repair-table-pages) · [Word and face evidence](../../artifacts/showcase/saturday-repair-table-word.json)

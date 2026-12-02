@@ -452,7 +452,8 @@
     "columns": [
       {
         "from": "at-the-mat",
-        "through": "floor-check"
+        "through": "floor-check",
+        "heading_before_pt": 3
       }
     ]
   }

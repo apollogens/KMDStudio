@@ -897,9 +897,14 @@ def check_metadata(trees, parts, assets, spec, effective_design):
     keep_lines = f"{q('w:pPr')}/{q('w:keepLines')}"
     keep_next = f"{q('w:pPr')}/{q('w:keepNext')}"
     indent_path = f"{q('w:pPr')}/{q('w:ind')}"
+    spacing_path = f"{q('w:pPr')}/{q('w:spacing')}"
+    column_spacing = {region["from"]: region["heading_before_pt"]
+                      for region in spec.get("layout", {}).get("columns", [])
+                      if "heading_before_pt" in region}
+    editorial = spec.get("mode") in EDITORIAL_MODES
     page_width = 11906 - 2 * round(spacing["margin_mm"] * 1440 / 25.4)
     expected_workspace = []
-    for block in spec["blocks"]:
+    for block_index, block in enumerate(spec["blocks"]):
         para = named_paragraphs["kmd_" + block["id"].replace("-", "_")]
         indents = para.findall(indent_path)
         measure = block.get("measure_percent")
@@ -921,6 +926,14 @@ def check_metadata(trees, parts, assets, spec, effective_design):
                 or (block["kind"] in {"code", "table"} and "caption" in block)):
             if paragraph_value(para, "pStyle") != "Caption":
                 raise ValueError("caption typography role differs from the brief")
+        if block["kind"] == "table" and "caption" in block:
+            separated = (editorial and block_index
+                         and spec["blocks"][block_index - 1]["kind"] in {"diagram", "table"})
+            direct_spacing = para.findall(spacing_path)
+            expected = [{q("w:before"): str(spacing["component_pt"] * 20)}] if separated else []
+            if [node.attrib for node in direct_spacing] != expected or any(
+                    len(node) or node.text for node in direct_spacing):
+                raise ValueError("table caption spacing differs from the brief")
         if block["kind"] == "code":
             index = body_indexes[para] + int("caption" in block)
             if index >= len(body) or paragraph_value(body[index], "pStyle") != "Code":
@@ -939,6 +952,12 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             if (page_before is not None) != block.get("new_page", False) or (
                     page_before is not None and (page_before.attrib or len(page_before))):
                 raise ValueError("heading page break differs from the brief")
+            if block["id"] in column_spacing:
+                direct_spacing = para.findall(spacing_path)
+                expected = {q("w:before"): str(column_spacing[block["id"]] * 20)}
+                if ([node.attrib for node in direct_spacing] != [expected]
+                        or any(len(node) or node.text for node in direct_spacing)):
+                    raise ValueError("column opening heading spacing differs from the brief")
     if [para for para in body.iter(q("w:p"))
             if paragraph_value(para, "pStyle") == "PracticeLine"] != expected_workspace:
         raise ValueError("unexpected exercise practice lines")

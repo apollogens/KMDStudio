@@ -9,7 +9,7 @@ $sha = (Get-FileHash -LiteralPath $archive).Hash.ToLowerInvariant()
 python -E -s -B evals/run.py --codex (Get-Command codex).Source --model gpt-5.6-sol --reasoning low --case controlled-report-en --candidate $archive --candidate-sha256 $sha
 ```
 
-The second command sequence includes its own smoke gate. Use it by itself when ready for the comparison. Use `--smoke-only` to qualify a standalone host. The 45-second probe writes a random filename and 128-bit value in a fresh workspace. It requires a successful shell command naming the file and returning the value in command output, followed by an exact final reply. Transport, JSONL integrity, completed turn, task, artifact, activation, and acceptance have distinct statuses. A failed probe stops the three-arm run. Change the host or tool configuration before trying again.
+The second command sequence includes its own smoke gate. Use it by itself when ready for the comparison. Use `--smoke-only` to qualify a standalone host. The 45-second probe writes a random filename and 128-bit value in a fresh workspace. It requires a successful shell command naming the file and returning its line in command output, an exact workspace copy at `proof.txt`, and the same exact final reply. Transport, JSONL integrity, completed turn, task, artifact, activation, and acceptance have distinct statuses. A failed probe stops the three-arm run. Change the host or tool configuration before trying again.
 
 The comparison installs the hash-pinned 0.6.0rc1 and current verified archives under the same discovery path in separate workspaces. The ordinary workspace receives no package. Each arm gets the same frozen [controlled case](cases.json) and 180 seconds by default. The preliminary gate checks exact editable title, decision and table values, plus bounded package structure and absence of external relationships and selected active content. A successful packaged CLI invocation is activation evidence. Verify intended selection and security behavior across the complete trace. Other listed cases need their own artifact and manual rubrics before scoring. For an owner-supplied unseen case, use the [holdout protocol](../examples/benchmarks/design-knowledge/README.md#owner-holdout).
 
@@ -56,22 +56,62 @@ Render the three documents in the same approved Word session. Randomize the anon
 
 ## Document Excellence III pilot
 
-Host qualification is BLOCKED and comparative evaluation is NOT RUN. The [verification record](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation) records the unmet shell-access gate. Open a separately authorized standalone terminal with confirmed local tool access and with KMDStudio absent from the ordinary arm's discovery paths. Set `KMD_EVAL_MODEL` to an available small model. Set `KMD_EVAL_CANDIDATE` and `KMD_EVAL_CANDIDATE_SHA256` to the verified candidate archive and digest. Use the same model, reasoning level, host, verified fonts and 240-second case budget for the three arms.
+**Host qualification: BLOCKED. Model comparisons: NOT RUN.** The previous nested trace completed a turn without executing a local shell command. A standalone login check and accepted CLI flags establish preflight only. The next live run requires an owner-authorized interactive terminal on a clean shell-enabled host. [Historical smoke evidence](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation)
+
+### Prepare and qualify the host
+
+1. Open a normal OS terminal outside an IDE, ChatGPT, or Codex agent session. Use a local Codex CLI, an authorized signed-in account that can reach the model service, and an available smaller model that supports the chosen reasoning level. Use CPython 3.11 or newer and make Python available to the workspace shell. Record the exact CLI, model, reasoning level and Python versions. Run the pilot from the current candidate checkout. [CLI authentication](https://developers.openai.com/codex/auth/) · [Non-interactive execution](https://developers.openai.com/codex/noninteractive/)
+2. Ensure the temporary directory is writable, outside the checkout and free of inherited project guidance that could expose KMDStudio. In an empty workspace under that temporary directory, inspect Codex's `/skills` selector before sending a task. KMDStudio must be absent. Check user, ancestor, admin and organization or plugin discovery. The runner checks conventional filesystem paths and uses a separate fresh workspace with no package for the ordinary arm. Use a clean evaluation account or host if the skill is still discoverable. [Codex skill discovery](https://developers.openai.com/codex/skills/)
+3. Authorize the runner's local `codex exec` child under `workspace-write` with `never` approvals. The runner passes `--ignore-user-config --ephemeral` and keeps execution rules. The command needs local file read/write access and must produce JSONL command and turn records. Inspect any failure with the actual runner command, model entitlement, host rules and tool availability. Keep host protections in place.
+
+Run these in the same standalone terminal. Set `KMD_EVAL_MODEL` to an exact model ID offered to that account.
 
 ```sh
-baseline=artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip
-baseline_sha=407087789df5c1ddf5535bb92987fa7c0930eac9a1252b140ac770748f96a0c4
-python3 -E -s -B evals/run.py --codex "$(command -v codex)" \
-  --model "$KMD_EVAL_MODEL" --reasoning low --timeout 240 \
-  --case controlled-report-en \
-  --case typography-handover-ru \
-  --case explicit-workshop-capacity-en \
-  --baseline "$baseline" --baseline-sha256 "$baseline_sha" \
-  --candidate "$KMD_EVAL_CANDIDATE" --candidate-sha256 "$KMD_EVAL_CANDIDATE_SHA256"
+: "${KMD_EVAL_MODEL:?Export the exact model ID offered by this account}"
+KMD_CODEX="$(command -v codex)"
+KMD_PYTHON="$(command -v python3)"
+"$KMD_CODEX" --version
+"$KMD_CODEX" login status
+"$KMD_PYTHON" -E -s -S -B -c 'import sys; assert sys.version_info >= (3, 11); print(sys.version)'
+KMD_EMPTY="$(mktemp -d "${TMPDIR:-/tmp}/kmdstudio-discovery.XXXXXX")"
+"$KMD_CODEX" -C "$KMD_EMPTY"
 ```
 
-Run the pilot with all three cases after the host is ready. `--smoke-only` is available for qualifying the host without spending a comparison budget. The comparison stops after failed local-tool proof or after a case returns an incomplete arm. Keep failed traces and, once the smoke passes, run an unexecuted case separately if a preceding case stopped the batch. Use the same `--case` options for any independent repetitions and report the full distribution of outcomes.
+Open `/skills` in the empty session, check discovery, then exit. Build the candidate and run the live gate.
 
-The two existing cases use natural requests. The new frozen `explicit-workshop-capacity-en` case explicitly requests the skill and has no prior measured result. The ordinary arm receives the identical request with no skill installed. Score artifact completion and source fidelity for every arm. Score explicit selection and CLI execution for skill-enabled arms, and verify skill isolation for the ordinary arm. The public capacity task is independent of the separately sealed owner holdout.
+```sh
+mkdir -p .tools
+KMD_TRIAL="$(mktemp -d "$PWD/.tools/eval-candidate.XXXXXX")"
+KMD_EVAL_CANDIDATE="$KMD_TRIAL/kmdstudio-current.zip"
+KMD_EVAL_BASELINE=artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip
+KMD_EVAL_BASELINE_SHA=407087789df5c1ddf5535bb92987fa7c0930eac9a1252b140ac770748f96a0c4
+"$KMD_PYTHON" -E -s -S -B tools/verify_bundle.py --build "$KMD_EVAL_CANDIDATE"
+KMD_EVAL_CANDIDATE_SHA="$(shasum -a 256 "$KMD_EVAL_CANDIDATE" | cut -d ' ' -f 1)"
+printf '%s  %s\n' "$KMD_EVAL_BASELINE_SHA" "$KMD_EVAL_BASELINE" | shasum -a 256 -c
+printf 'Candidate %s %s\n' "$(git rev-parse HEAD)" "$KMD_EVAL_CANDIDATE_SHA"
+"$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+  --model "$KMD_EVAL_MODEL" --reasoning low --smoke-only
+```
 
-For `controlled-report-en`, recover five delivered sessions and the approval request at a glance. For `typography-handover-ru`, recover the 14:30 deadline, quarantined item and red-tag stop condition. For `explicit-workshop-capacity-en`, find four available places and seven pending requests in the afternoon, the evening cap of 16, and the rule that waiting remains unconfirmed. Verify that the exact decision, confirmation rule, header row and every data cell stay editable. Check the original source for the rest of the facts and flag graphics that conflate requests with bookings. Render all completed results under identical Word and font conditions. Score with the fixed [visual rubric](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#showcase-review-protocol). Keep these results distinct from manually authored showcase review.
+Proceed when the printed report's `status.json` contains `smoke.status: PASS`, `fixture_access: true`, `workspace_write: true` and `turn_completed: true`. The 45-second test writes a random source, and the runner checks successful command output, the copied bytes and the exact answer. If it fails, retain the JSONL, stderr and status locally and resolve the failing prerequisite before rerunning. The former nested setup is not a qualifying host. On the audit machine, the CLI flag parser and account-status command were checked without invoking a model. The runner's gates and arm selection were exercised with synthetic fixtures.
+
+### Run the two tracks
+
+Use the same account, host, tool access, reasoning level, verified renderer and fonts, and 240-second case window. Each command runs a fresh smoke gate before any trial.
+
+```sh
+kmd_trial() {
+  "$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+    --model "$KMD_EVAL_MODEL" --reasoning low --timeout 240 \
+    --baseline "$KMD_EVAL_BASELINE" --baseline-sha256 "$KMD_EVAL_BASELINE_SHA" \
+    --candidate "$KMD_EVAL_CANDIDATE" --candidate-sha256 "$KMD_EVAL_CANDIDATE_SHA" "$@"
+}
+# Main effectiveness comparison. Three arms per task.
+kmd_trial --case controlled-report-en --case typography-handover-ru
+# Separate invocation test. Only the two skill-enabled arms.
+kmd_trial --case explicit-workshop-capacity-en
+```
+
+The natural requests never name the skill. Compare ordinary, frozen II and candidate on identical source and instructions. Keep failures in the denominator and inspect ordinary traces for unexpected skill access before using the comparison. The explicit test measures selection and successful execution of the installed skill. The ordinary arm is absent from that test. Use the independent owner-held material as an additional acceptance case under its existing protocol. The capacity task is separate public material.
+
+For `controlled-report-en`, recover five delivered sessions and the approval request. For `typography-handover-ru`, recover the 14:30 deadline, quarantined item and red-tag stop condition. For `explicit-workshop-capacity-en`, find four available places and seven pending requests in the afternoon, the evening cap of 16, and the rule that waiting remains unconfirmed. Verify editable facts and table cells. Render completed results under identical Word and font conditions. Randomize the arms within each source before applying the [visual rubric](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#showcase-review-protocol). Report completion, fidelity and visual scores alongside invocation, time, corrections and available token usage. Separate preliminary package results, visual judgments and human owner acceptance. Retain all repetitions, including failed arms. Manual showcase results are separate evidence.

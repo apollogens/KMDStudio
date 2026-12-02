@@ -84,6 +84,9 @@ def column_ranges(spec):
         if ((start and blocks[start - 1]["kind"] == "heading")
                 or blocks[end]["kind"] == "heading"):
             raise ValueError("keep each column-region heading with its following text")
+        if "heading_before_pt" in region and (blocks[start]["kind"] != "heading"
+                                              or blocks[start].get("chapter")):
+            raise ValueError("heading_before_pt requires an opening heading without chapter treatment")
         for block in blocks[start:end + 1]:
             if (block["kind"] not in {"heading", "paragraph", "list", "callout"}
                     or block.get("new_page")):

@@ -128,3 +128,14 @@ PY
 The Doorway [portable edition](../artifacts/showcase/a-doorway-in-the-rain-portable.docx) is a separate six-page render using the existing engine fallback declarations. Its actual body and display faces are Calibri and Georgia. It preserves all source text and editable content with different wraps. [Portable Word receipt](../artifacts/showcase/a-doorway-in-the-rain-portable-word.json) · [Full pages](../artifacts/showcase/a-doorway-in-the-rain-portable-pages)
 
 Separate recipient-machine editing, saving, reopening and font embedding were NOT RUN. Font binaries remain outside the skill and the existing DOCX profile. An embedding trial requires an isolated receiving environment with the experimental typefaces absent and fresh review of its package parts and relationships.
+
+## Acceptance audit font states
+
+| State | Scope and evidence |
+| --- | --- |
+| Temporary login-session registration | PASS on the audit Mac. The pinned files were registered with `tools/editorial_fonts.py --session register` before launching Word. The primary Word 16.115.3 exports used the same named faces recorded in the earlier receipts. Unregistration restored the initial inventory. [Core Text registration scopes](https://developer.apple.com/documentation/coretext/ctfontmanagerscope) |
+| Persistent installation | NOT RUN. Font Book's Current User installation persists under `~/Library/Fonts`. It is a separate operator action, with scope chosen in Font Book and the pinned files validated before installation. [Apple Font Book settings](https://support.apple.com/en-ie/guide/font-book/fntbk1004/mac) |
+| Configured fallback | PASS on the audit Mac. The portable brief was generated with no optional face declarations. After unregistering all seven families, a fresh Word process rendered the same six pages byte-for-byte, using Georgia and Calibri. This is a package variant generated with explicit fallback family names. [Word evidence](../artifacts/showcase/evidence/review/word-layout-audit.json) |
+| Recipient portability | NOT RUN. A separate recipient machine must check actual faces, reflow, required glyphs, editing, saving, reopening and accessibility with its own Office font inventory. The current packages do not embed fonts. |
+
+The bundle check verifies declared names and retained evidence files without Word or installed typefaces. The actual text-face observations are from the named Word host.

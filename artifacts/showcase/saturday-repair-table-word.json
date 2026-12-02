@@ -1,5 +1,5 @@
 {
-  "renderer": "Microsoft Word for Mac 16.115.2",
+  "renderer": "Microsoft Word for Mac 16.115.3",
   "host": "macOS 26.6.1 (25G76), ARM64",
   "method": "Read-only Word diagnostic export with existing tools/word_qa.zsh and PDFKit PNG at 1.6 times media box.",
   "font_method": "Observed effective PostScript names from text spans of local Word diagnostic export with tools/word_qa_fonts.py.",
@@ -16,7 +16,7 @@
       "sha256": "5b739b7bfc3f9f13946fd56f30a72ed916aac309ab72b3f327f115a3fb6ca8af",
       "observed_text_by_face": {
         "Manrope-Bold": "NEIGHBOURHOOD WORKSHOP  /  SYNTHETIC PROPOSAL",
-        "Manrope-Regular": "SATURDAY REPAIR TABLE  ·"
+        "Manrope-Regular": "Any commitment above the cap requires separate approval before the organiser spends it."
       }
     },
     {
@@ -28,8 +28,8 @@
       ],
       "sha256": "7e8650a9c73d30edd4394dbf4c9d5d3dcc546520bd2cf56a8c1a997e4b79f85e",
       "observed_text_by_face": {
-        "Manrope-Bold": "Delivery and review",
-        "Manrope-Regular": "SATURDAY REPAIR TABLE  ·"
+        "Manrope-Bold": "Criteria for a second session",
+        "Manrope-Regular": "By 29 January 2027, approve, defer or decline the single pilot. If approved, name the"
       }
     }
   ]

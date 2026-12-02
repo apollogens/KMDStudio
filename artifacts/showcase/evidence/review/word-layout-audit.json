@@ -1,0 +1,140 @@
+{
+  "baseline_commit": "7b47fa9ae80490c17402754dfdb36628dff25cc3",
+  "renderer": "Microsoft Word for Mac 16.115.3",
+  "host": "macOS 26.6.1 (25G76), ARM64",
+  "method": "PDF diagnostic text baselines in points and SHA-256 of PDFKit page PNGs.",
+  "editions": {
+    "a-doorway-in-the-rain": {
+      "page_count": 6,
+      "pages_with_changed_sha256": [
+        3
+      ],
+      "page": 3,
+      "png_sha256": {
+        "before": "c44ce1cd99d28bab615218ee9e3e80f0ec6e91543c7dd5efa6b080d123f8eb47",
+        "after": "a5b52e1b6dd48ade430a34d7ea84d78f4113063c2086340d461b42ea2c8d5609"
+      },
+      "measured_text_baselines": {
+        "before": {
+          "baseline_y_pt": {
+            "At the mat": 517.2,
+            "Past the mat": 526.08
+          },
+          "absolute_gap_pt": 8.88
+        },
+        "after": {
+          "baseline_y_pt": {
+            "At the mat": 526.08,
+            "Past the mat": 526.08
+          },
+          "absolute_gap_pt": 0.0
+        }
+      }
+    },
+    "a-doorway-in-the-rain-portable": {
+      "page_count": 6,
+      "pages_with_changed_sha256": [
+        3
+      ],
+      "page": 3,
+      "png_sha256": {
+        "before": "bf2fcad33a9d5115a44bf85d2a4e5919f982bbac75f6361763819484b12236ca",
+        "after": "2a8e2ea8a84b7bbe5fdcfe4e793cdae02d82de80f9feb8f185f6063c6773d122"
+      },
+      "measured_text_baselines": {
+        "before": {
+          "baseline_y_pt": {
+            "At the mat": 556.8,
+            "Past the mat": 565.92
+          },
+          "absolute_gap_pt": 9.12
+        },
+        "after": {
+          "baseline_y_pt": {
+            "At the mat": 565.92,
+            "Past the mat": 565.92
+          },
+          "absolute_gap_pt": 0.0
+        }
+      }
+    },
+    "contour-reading": {
+      "page_count": 6,
+      "pages_with_changed_sha256": [
+        3
+      ],
+      "page": 3,
+      "png_sha256": {
+        "before": "f781c43633085c8db5eefb86518eefcc82db24c12e55e434aab647951aadbcc7",
+        "after": "26972989b7b8030d0d2ee4d63f442cd44847590d883c8caad7d2da9c70756f53"
+      },
+      "measured_text_baselines": {
+        "before": {
+          "baseline_y_pt": {
+            "Каждое": 503.52,
+            "Измеренные": 484.08
+          },
+          "absolute_gap_pt": 19.44
+        },
+        "after": {
+          "baseline_y_pt": {
+            "Каждое": 503.52,
+            "Измеренные": 473.04
+          },
+          "absolute_gap_pt": 30.48
+        }
+      }
+    },
+    "last-mile-handoff": {
+      "page_count": 4,
+      "pages_with_changed_sha256": [
+        4
+      ],
+      "page": 4,
+      "png_sha256": {
+        "before": "ba354dbd50fcf680199539c08614e9fe7a5e31d00b414d8098f6e40009e06694",
+        "after": "7596fbabf9161ac76731fd42f718dafac3818f308e81bcf8d25988a49ffd80f6"
+      },
+      "measured_text_baselines": {
+        "before": {
+          "baseline_y_pt": {
+            "Mark on time": 445.44,
+            "Questions for": 424.08
+          },
+          "absolute_gap_pt": 21.36
+        },
+        "after": {
+          "baseline_y_pt": {
+            "Mark on time": 445.44,
+            "Questions for": 413.04
+          },
+          "absolute_gap_pt": 32.4
+        }
+      }
+    },
+    "saturday-repair-table": {
+      "page_count": 2,
+      "pages_with_changed_sha256": []
+    }
+  },
+  "fallback_recheck": {
+    "optional_core_text_families": {
+      "Alumni Sans": false,
+      "Cormorant Garamond": false,
+      "Golos Text": false,
+      "JetBrains Mono": false,
+      "Literata": false,
+      "Manrope": false,
+      "Unbounded": false
+    },
+    "matched_text_face_diagnostic": true,
+    "matching_page_sha256": {
+      "page-01.png": "510c243b95026209e1d31177ff7f09e195ded7dcf744a43e5c89766e64de914b",
+      "page-02.png": "3abd5d75197dac7227df57853647556dc7e0609e78c3e599ccd2dd4a2bb6c89b",
+      "page-03.png": "2a8e2ea8a84b7bbe5fdcfe4e793cdae02d82de80f9feb8f185f6063c6773d122",
+      "page-04.png": "06c4b0f10ef9dec31fb81c0c377aa708a48acc5178a6cc961148c96bf7c64909",
+      "page-05.png": "0fffdccb0ba47a9d8b66930fa77e997c301579b17ee78ffe33cd765017ed22b0",
+      "page-06.png": "a2565ed505ed15dfc55fd716f0519f096afe2379fa966e64a00ec12f641298f6"
+    }
+  }
+}

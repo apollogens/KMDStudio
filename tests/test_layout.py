@@ -81,6 +81,42 @@ class CompositionTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 check_docx(damaged, self.assets, spec=self.spec)
 
+    def test_column_opening_heading_gap_is_opt_in_and_verified(self):
+        spec = copy.deepcopy(self.spec)
+        region = spec["layout"]["columns"][0]
+        region["heading_before_pt"] = 3
+        design = validate_spec(spec, self.assets)
+        data = WordLayout(spec, self.assets, design).build()
+        doc = check_docx(data, self.assets, spec=spec)
+        heading = next(node for node in doc.iter(q("w:p")) if any(
+            name.get(q("w:name")) == "kmd_address_title" for name in node.findall(q("w:bookmarkStart"))))
+        gap = heading.find(f"{q('w:pPr')}/{q('w:spacing')}")
+        self.assertEqual(gap.attrib, {q("w:before"): "60"})
+        gap.set(q("w:before"), "80")
+        with self.assertRaisesRegex(ValueError, "opening heading spacing"):
+            check_docx(rewrite_package(data, {"word/document.xml": ET.tostring(doc)}),
+                       self.assets, spec=spec)
+        for invalid in (-1, 21, True):
+            region["heading_before_pt"] = invalid
+            with self.assertRaisesRegex(ValueError, "heading_before_pt"):
+                validate_spec(spec, self.assets)
+
+    def test_captioned_editorial_table_is_separated_from_diagram(self):
+        fonts = ("Manrope", "Manrope ExtraBold", "Manrope SemiBold", "Literata")
+        spec, data = build_document(ROOT / "examples/showcase/last-mile-handoff.json",
+                                    available_fonts=fonts)
+        assets = verified_assets()
+        doc = check_docx(data, assets, spec=spec, available_fonts=fonts)
+        caption = next(node for node in doc.iter(q("w:p")) if any(
+            name.get(q("w:name")) == "kmd_review_rules" for name in node.findall(q("w:bookmarkStart"))))
+        props = caption.find(q("w:pPr"))
+        gap = props.find(q("w:spacing"))
+        self.assertEqual(gap.attrib, {q("w:before"): "300"})
+        props.remove(gap)
+        with self.assertRaisesRegex(ValueError, "table caption spacing"):
+            check_docx(rewrite_package(data, {"word/document.xml": ET.tostring(doc)}),
+                       assets, spec=spec, available_fonts=fonts)
+
     def test_numbering_instances_restart_in_word(self):
         part = "word/numbering.xml"
         numbering = parse_xml(self.parts[part])

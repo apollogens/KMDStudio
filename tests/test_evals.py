@@ -3,8 +3,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
+from evals import run
 from evals.judge import CT, MAIN_TYPE, OFFICE_REL, REL, W, assess, read_trace
 from evals.run import make_smoke, run_bounded
 
@@ -21,15 +23,21 @@ class EvaluationTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)
 
-    def test_smoke_requires_successful_fixture_access_and_exact_final_text(self):
+    def test_smoke_requires_read_write_and_exact_final_text(self):
         case = make_smoke()
         self.assertNotEqual(case["fixture"], make_smoke()["fixture"])
         self.assertNotIn(case["smoke"], case["prompt"])
         read = event("command_execution", command=f"Get-Content {case['fixture_name']}",
                      aggregated_output=case["fixture"], status="completed", exit_code=0)
         correct = event("agent_message", text=case["smoke"])
+        proof = self.work / case["smoke_output"]
+        self.assertEqual(assess(self.work, case, [read, correct, TURN])["task"], "FAIL")
+        proof.write_bytes(case["fixture"].encode() + b"extra")
+        self.assertEqual(assess(self.work, case, [read, correct, TURN])["task"], "FAIL")
+        proof.write_bytes(case["fixture"].encode())
         result = assess(self.work, case, [read, correct, TURN])
         self.assertTrue(result["fixture_access"])
+        self.assertTrue(result["workspace_write"])
         self.assertEqual(result["acceptance"], "PASS")
         for events in (
             [correct, TURN],
@@ -40,6 +48,43 @@ class EvaluationTests(unittest.TestCase):
         ):
             with self.subTest(events=events):
                 self.assertEqual(assess(self.work, case, events)["task"], "FAIL")
+
+    def test_pilot_tracks_and_host_gate(self):
+        project = self.work / "project"
+        (project / "evals").mkdir(parents=True)
+        (project / "evals/cases.json").write_text(json.dumps([
+            {"id": "natural-a"}, {"id": "natural-b"}, {"id": "explicit", "invocation": "explicit"},
+        ]), encoding="utf-8")
+        argv = ["run.py", "--codex", sys.executable, "--model", "test", "--candidate", "fixture.zip",
+                "--candidate-sha256", "synthetic"]
+        for selected, smoke_status, invocations, expected in (
+            (["natural-a"], "FAIL", ["smoke"], 2),
+            (["natural-a", "natural-b"], "PASS",
+             ["smoke", "ordinary", "previous", "candidate", "ordinary", "previous", "candidate"], 2),
+            (["explicit"], "PASS", ["smoke", "previous", "candidate"], 2),
+        ):
+            with self.subTest(selected=selected, smoke=smoke_status):
+                def outcome(config, work, report, case, variant, timeout):
+                    status = smoke_status if variant == "smoke" else "PASS"
+                    if case["id"] == "natural-a" and variant == "ordinary":
+                        status = "FAIL"
+                    return {"status": status,
+                            "activation": "NOT RUN" if variant != "previous" else "PASS"}
+
+                case_args = [arg for case in selected for arg in ("--case", case)]
+                with (patch.object(run, "PROJECT", project),
+                      patch.object(run, "check_discovery"),
+                      patch.object(run.tempfile, "mkdtemp", side_effect=[project, self.work / "isolated"]),
+                      patch.object(run, "run_case", side_effect=outcome) as cases,
+                      patch.object(sys, "argv", argv + case_args),
+                      patch("builtins.print")):
+                    self.assertEqual(run.main(), expected)
+                    self.assertEqual([call.args[4] for call in cases.call_args_list], invocations)
+        mixed = argv + ["--case", "natural-a", "--case", "explicit"]
+        with (patch.object(run, "PROJECT", project), patch.object(sys, "argv", mixed),
+              patch("sys.stderr"), self.assertRaises(SystemExit) as failure):
+            run.main()
+        self.assertEqual(failure.exception.code, 2)
 
     def test_failed_command_is_not_task_success(self):
         failure = event("command_execution", status="failed", exit_code=1)

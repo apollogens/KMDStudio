@@ -43,7 +43,7 @@ zsh tools/word_qa.zsh artifacts/a-doorway-in-the-rain-local.docx .tools/word-doo
 .venv/bin/python -E -s -B tools/word_qa_fonts.py .tools/word-doorway/word.pdf
 ```
 
-For the [portable edition](../../artifacts/showcase/a-doorway-in-the-rain-portable.docx), repeat with its own output name and omit the three `--available-font` options. Word for Mac 16.115.2 rendered six pages in each edition. The fallback uses Georgia and Calibri and changes line lengths, vertical rhythm and display weight. On the third page in both editions, Word places the second column heading slightly higher than the first.
+For the [portable edition](../../artifacts/showcase/a-doorway-in-the-rain-portable.docx), repeat with its own output name and omit the three `--available-font` options. Word for Mac 16.115.3 rendered six pages in each edition. The fallback uses Georgia and Calibri and changes line lengths, vertical rhythm and display weight. The current 3 pt opening-heading gap aligns the two native column headings on page 3 in both editions. [Matched Word measurements](../../artifacts/showcase/evidence/review/word-layout-audit.json)
 
 [Primary DOCX](../../artifacts/showcase/a-doorway-in-the-rain.docx) · [Full pages](../../artifacts/showcase/a-doorway-in-the-rain-pages) · [Word and face evidence](../../artifacts/showcase/a-doorway-in-the-rain-word.json)
 

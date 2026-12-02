@@ -1,4 +1,4 @@
-"""Run a synthetic local-tool gate and a matched three-package Codex pilot."""
+"""Qualify local tools and run a matched natural-request or skill-invocation pilot."""
 
 import argparse
 import hashlib
@@ -21,7 +21,7 @@ else:
 PROJECT = Path(__file__).resolve().parents[1]
 PREVIOUS = PROJECT / "artifacts/v0.6.0rc1/kmdstudio-0.6.0rc1.zip"
 PREVIOUS_HASH = "0f273897e96de60528dbe31e0ee46137b267cc75df77bbfb79f1bc1e708be98c"
-VARIANTS = ("ordinary", "previous", "candidate")
+SKILL_VARIANTS = ("previous", "candidate")
 CAPTURE_LIMITS = (TRACE_LIMIT, 128 * 1024)
 
 
@@ -30,10 +30,12 @@ def make_smoke():
     value = f"local-proof-{secrets.token_hex(16)}"
     return {
         "id": "tool-smoke",
-        "prompt": f"Read the local file {name} with the workspace shell. Reply with its exact single line.",
+        "prompt": (f"Use Python in the workspace shell to read {name}, write an exact copy to "
+                   "proof.txt in the workspace, and print the line. Reply with that exact single line."),
         "fixture_name": name,
         "fixture": value + "\n",
         "smoke": value,
+        "smoke_output": "proof.txt",
     }
 
 
@@ -44,6 +46,8 @@ def check_discovery(work):
                   for root in roots for channel in (".agents", ".codex")}
     candidates.add(codex_home / "skills/kmdstudio")
     candidates.update((codex_home / "plugins/cache").glob("*/*/*/skills/kmdstudio"))
+    if os.name != "nt":
+        candidates.add(Path("/etc/codex/skills/kmdstudio"))
     if any(path.exists() or path.is_symlink() for path in candidates):
         raise ValueError("ordinary agent may discover an already installed KMDStudio skill")
 
@@ -172,6 +176,8 @@ def run_case(config, work, report, case, variant, timeout):
     stopped = run_bounded(command, work, (stdout, report / f"{variant}.stderr"), timeout)
     records, error = read_trace(stdout) if stdout.exists() else ([], "no JSONL trace")
     result = assess(work, case, records, stopped, error)
+    if variant == "ordinary" and result["activation"] != "PASS":
+        result["activation"] = "NOT RUN"
     result["seconds"] = round(time.perf_counter() - started, 2)
     return result
 
@@ -198,6 +204,12 @@ def main():
     chosen = set(args.case or ["controlled-report-en"])
     if chosen - {case["id"] for case in cases}:
         parser.error("unknown case ID")
+    selected = [case for case in cases if case["id"] in chosen]
+    tracks = {case.get("invocation", "natural") for case in selected}
+    if len(tracks) != 1:
+        parser.error("run natural requests and explicit skill invocation separately")
+    track, = tracks
+    variants = SKILL_VARIANTS if track == "explicit" else ("ordinary", *SKILL_VARIANTS)
     storage = PROJECT / ".tools"
     storage.mkdir(exist_ok=True)
     report = Path(tempfile.mkdtemp(prefix="eval-", dir=storage))
@@ -209,27 +221,28 @@ def main():
     print(f"Isolated workspaces: {workspaces}", flush=True)
     smoke_case = make_smoke()
     smoke = run_case(args, workspaces / smoke_case["id"], report, smoke_case, "smoke", 45)
-    summary = {"model": args.model, "reasoning": args.reasoning, "smoke": smoke, "cases": {}}
+    summary = {"model": args.model, "reasoning": args.reasoning,
+               "track": "host-qualification" if args.smoke_only else track,
+               "smoke": smoke, "cases": {}}
     print("tool smoke", smoke, flush=True)
     if smoke["status"] == "PASS" and not args.smoke_only:
         summary["archives"] = {"previous_sha256": args.baseline_sha256 or PREVIOUS_HASH,
                                "candidate_sha256": args.candidate_sha256}
-        for case in cases:
-            if case["id"] not in chosen:
-                continue
+        for case in selected:
             outcomes = {}
-            for variant in VARIANTS:
+            for variant in variants:
                 outcome = run_case(args, workspaces / case["id"] / variant, report / case["id"],
                                    case, variant, args.timeout)
                 print(case["id"], variant, outcome, flush=True)
                 outcomes[variant] = outcome
             summary["cases"][case["id"]] = outcomes
-            if not all(result["status"] == "PASS" for result in outcomes.values()):
-                break
     (report / "status.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     complete = smoke["status"] == "PASS" and all(
         outcome["status"] == "PASS"
-        for comparison in summary["cases"].values() for outcome in comparison.values())
+        and (track != "explicit" or outcome["activation"] == "PASS")
+        and (variant != "ordinary" or outcome["activation"] == "NOT RUN")
+        for comparison in summary["cases"].values() for variant, outcome in comparison.items()
+    )
     return 0 if complete else 2
 
 
