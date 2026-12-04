@@ -291,6 +291,9 @@ def check_structure(trees, images, has_header):
     if set(picture_ids) != images.keys() or len(picture_ids) != len(list(document.iter(q("a:blip")))):
         raise ValueError("unused or misplaced image reference")
 
+    editorial = any(style.get(q("w:styleId")) == "MetadataLabel"
+                    for style in trees["word/styles.xml"].findall(q("w:style")))
+    list_gaps = {str(points * 20) for points in range(6, 21)}
     bookmarks = []
     for para in body.iter(q("w:p")):
         style_path = f"{q('w:pPr')}/{q('w:pStyle')}"
@@ -298,6 +301,12 @@ def check_structure(trees, images, has_header):
         if styles and (len(styles) != 1 or styles != para.findall(style_path)):
             raise ValueError("unexpected paragraph style placement")
         starts, ends = para.findall(q("w:bookmarkStart")), para.findall(q("w:bookmarkEnd"))
+        if paragraph_value(para, "pStyle") == "ListParagraph":
+            gaps = para.findall(f"{q('w:pPr')}/{q('w:spacing')}")
+            if gaps and (not editorial or not starts or para not in body or len(gaps) != 1
+                         or len(gaps[0]) or gaps[0].text or gaps[0].attrib.keys() != {q("w:before")}
+                         or gaps[0].get(q("w:before")) not in list_gaps):
+                raise ValueError("invalid list spacing")
         if starts or ends:
             identity = str(len(bookmarks) + 1)
             if (len(starts) != 1 or len(ends) != 1 or len(para) < 4
@@ -312,8 +321,6 @@ def check_structure(trees, images, has_header):
                    for tag in ("w:bookmarkStart", "w:bookmarkEnd"))):
         raise ValueError("invalid or misplaced block bookmark")
 
-    editorial = any(style.get(q("w:styleId")) == "MetadataLabel"
-                    for style in trees["word/styles.xml"].findall(q("w:style")))
     if not editorial and any(document.iter(q("a:srcRect"))):
         raise ValueError("image framing requires an editorial document")
     measured = set()
@@ -922,6 +929,18 @@ def check_metadata(trees, parts, assets, spec, effective_design):
             )
             if paragraph_value(para, "pStyle") != style:
                 raise ValueError("paragraph typography role differs from the brief")
+        if block["kind"] == "list":
+            start = body_indexes.get(para)
+            if start is None:
+                raise ValueError("list start must be a body paragraph")
+            items = body[start:start + len(block["items"])]
+            for index, item in enumerate(items):
+                expected = ([{q("w:before"): str(spacing["component_pt"] * 20)}]
+                            if index == 0 and block.get("space_before") else [])
+                direct_spacing = item.findall(spacing_path)
+                if [node.attrib for node in direct_spacing] != expected or any(
+                        len(node) or node.text for node in direct_spacing):
+                    raise ValueError("list spacing differs from the brief")
         if (block["kind"] == "diagram"
                 or (block["kind"] in {"code", "table"} and "caption" in block)):
             if paragraph_value(para, "pStyle") != "Caption":

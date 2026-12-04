@@ -299,12 +299,13 @@ class WordLayout:
                      line=145, practice_rules=True)
         return root
 
-    def add_list(self, items, kind):
+    def add_list(self, items, kind, *, before=None):
         number = len(self.numberings) + 1
         self.numberings.append(kind)
         first = None
         for text in items:
-            current = paragraph(self.body, "ListParagraph", text, number=number)
+            current = paragraph(self.body, "ListParagraph", text, number=number,
+                                before=before if first is None else None)
             if first is None:
                 first = current
         return first
@@ -538,7 +539,8 @@ class WordLayout:
                                  keep_lines=block.get("keep_lines", False), right_indent=indent)
             case "list":
                 kind = 2 if block.get("checklist") else int(block["ordered"])
-                return self.add_list(block["items"], kind)
+                before = self.spacing["component_pt"] if block.get("space_before") else None
+                return self.add_list(block["items"], kind, before=before)
             case "callout":
                 style = "Callout" + block.get("tone", "definition").title()
                 title = paragraph(self.body, style + "Title", block["title"])

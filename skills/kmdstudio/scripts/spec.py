@@ -155,6 +155,7 @@ def validate_spec(spec, assets, available_fonts=()):
         if mode not in EDITORIAL_MODES and (kind in {"sidebar", "highlight"} or block.keys() & {
             "image_position", "treatment", "column_alignments", "image_percent", "flow", "bars",
             "height_mm", "image_side", "measure_percent", "connector_alignment", "workspace_lines",
+            "space_before",
         }):
             raise ValueError("editorial composition requires creative or hybrid mode")
         if kind == "highlight" and block.get("value_pt", 0) > design["typography"]["display_pt"]:
