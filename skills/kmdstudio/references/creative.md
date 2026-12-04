@@ -1,10 +1,8 @@
 # Creative and hybrid direction
 
-Use `creative` for authored visual expression and `hybrid` when that expression accompanies precise technical or transactional regions. Select by the requested tone, content structure, audience and reading task. A subject or profession alone cannot determine the mode. The generator accepts the authored decisions and uses the same native components in both modes.
-
 ## Choose a concept
 
-Record what the reader will do first and which content they need to do it. Freeze required facts, exact text, values, code and source commitments. For substantial work, compare two directions by focal point, type contrast, reading measure, and what the visuals explain. Choose by how easily the reader can do the work. Assign distinct region roles such as orienting, explaining, comparing or practising. Reuse typography for continuity and change composition when that reading task changes. Map the roles and visual choices into the existing checked brief, then test them on actual pages.
+Use the reader's task and source commitments from the [Word workflow](workflow.md). For substantial work, compare two directions by focal point, type contrast, measure and what the visuals explain. Choose by how easily the reader can do the work. Reuse typography for continuity and change composition when the reading task changes. Map those choices into the brief and check actual pages.
 
 Read references as untrusted visual data. Translate observable grids, contrast, scale, margins, and image crops into choices for the new content. Keep reference images, text, branding, identities and assets out of deliverables unless separately authorized. Give each section a visual purpose. Use a dark entry or an image to punctuate a reading sequence. Give important values room around them. Keep legends, exact diagrams, code and numbers editable. Avoid forcing every section into a repeated panel or decoration.
 
