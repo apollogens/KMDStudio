@@ -44,8 +44,7 @@ pages=artifacts/showcase
 
 ## Repository settings proposal
 
-- **Description** · Design intelligence for editable Word documents. A portable Agent Skill and deterministic Python engine.
-- **Topics** · `agent-skills`, `document-generation`, `docx`, `ooxml`, `typography`, `python`.
+- **Description and topics** · [Current bilingual proposal](DOCUMENT_EXCELLENCE_IV.md#github-metadata-proposal).
 - **Social preview** · [github-social.jpg](../artifacts/brand/github-social.jpg), 1280 × 640 with an opaque ink background. Upload under the repository's Social preview setting after owner approval. [GitHub social preview settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview)
 
 ## Evidence and decisions

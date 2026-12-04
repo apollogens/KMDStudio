@@ -41,6 +41,11 @@ Creative and hybrid refinements add a continuing cover and unshaded highlight va
 
 A manifest supplied through CLI options establishes which illustration bytes the operator approved. Briefs name assets by ID. The optional native decoder runs before generation and outside the dependency-free core. Its output is bounded and rechecked before use. Asset IDs keep the same brief usable when reviewed inputs move together with their workspace.
 
+An editorial list can opt into the KDL component gap before its first item.
+The DOCX verifier checks the native spacing property against the brief and
+resolved design. The list continues to use the ordinary numbering, paragraph
+styles and editable content. [Matched Word evidence](../artifacts/document-excellence-iv)
+
 ## Presentation branch
 
 `generate.py` routes `.pptx` output to `presentation.schema.json`, `presentation_spec.py`, `pptx.py` and `review_pptx.py`. The canvas and z-order belong to the presentation brief. KDL palettes, design strategy, typography policy, the verified raster manifest, bounded parsing and exclusive local publication are shared.

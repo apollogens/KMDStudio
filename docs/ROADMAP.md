@@ -8,6 +8,11 @@ KMDStudio has a dependency-free editable DOCX core, six KDL profiles, structured
 
 [Document Excellence I](VERIFICATION-DOCUMENT-EXCELLENCE-I.md) verified native composition. [Document Excellence II](VERIFICATION-DOCUMENT-EXCELLENCE-II.md) qualified seven families and retained same-source comparisons. [Document Excellence III](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) adds four reviewed, reproducible examples and one small native data visualization extension.
 
+[Document Excellence IV](DOCUMENT_EXCELLENCE_IV.md) improves first-run onboarding
+and portfolio documentation, hardens the pilot evidence checks, and verifies a
+local Word spacing improvement on the same source. The standalone model
+comparison is the next autonomous acceptance decision.
+
 1. Qualify an isolated standalone Codex host, then run the prepared matched-arm pilot for a smaller model. Follow with the separately held owner task and repeated runs.
 2. Collect owner acceptance and verify the flagship documents on a separate recipient setup, including actual reflow, substitutions, editing, saving, reopening and assistive navigation.
 3. Investigate more layout controls only after a real source or matched review demonstrates a constraint. Preserve the existing structured and PPTX fixtures and keep five hosted jobs as regression evidence.

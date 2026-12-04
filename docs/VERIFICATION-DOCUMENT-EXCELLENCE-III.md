@@ -1,5 +1,9 @@
 # Document Excellence III verification
 
+This report records the III editions and audit. The bilingual onboarding,
+new evaluation protocol and later Word layout evidence are recorded in
+[Document Excellence IV](DOCUMENT_EXCELLENCE_IV.md).
+
 ## Baseline
 
 On 1 December 2026, the local branch `dev/visual-intelligence`, remote branch and open [PR #2](https://github.com/apollogens/KMDStudio/pull/2) all pointed to `aab6385a734dd5055fd7fa71709d5b9cf5d99091`. The worktree contained four local PPTX deletions, untracked user files and an existing stash. The baseline ran from `git archive HEAD` in an ignored directory. On macOS ARM64 26.6.1 (25G76), CPython 3.11.18 passed all 73 tests. The site-disabled clean-package check passed, including regeneration against the retained PowerPoint files. The baseline portable ZIP was 106,226 bytes across 40 canonical skill files. All five jobs in the exact-head [PR workflow run](https://github.com/apollogens/KMDStudio/actions/runs/46472664661) succeeded.
