@@ -9,8 +9,13 @@ from pathlib import Path
 
 from test_kmdstudio import ROOT
 
+# isort: split
+from generate import build_document
+from review_quality import verify_record
+
 CLI = ROOT / "skills/kmdstudio/scripts/generate.py"
 STRESS = ROOT / "examples/benchmarks/adaptive-design/dispatch-exception.json"
+EVIDENCE = ROOT / "artifacts/document-excellence-v"
 
 
 class PreflightTests(unittest.TestCase):
@@ -114,3 +119,14 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(invalid.returncode, 2, invalid.stderr)
         self.assertIn(b"manifest", invalid.stderr)
         self.assertEqual(before, set(self.root.rglob("*")))
+
+    def test_matched_word_correction_retains_exact_native_content(self):
+        refined = STRESS.with_name("dispatch-exception-refined.json")
+        initial, initial_docx = build_document(STRESS)
+        candidate, candidate_docx = build_document(refined)
+        initial["blocks"][2]["column_weights"] = candidate["blocks"][2]["column_weights"]
+        self.assertEqual(initial, candidate)
+        self.assertEqual(initial_docx, (EVIDENCE / "dispatch-exception-before.docx").read_bytes())
+        self.assertEqual(candidate_docx, (EVIDENCE / "dispatch-exception-after.docx").read_bytes())
+        record = json.loads((EVIDENCE / "correction.json").read_text(encoding="utf-8"))
+        verify_record(record, ROOT)

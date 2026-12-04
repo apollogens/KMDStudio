@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "title": "Dispatch exception register",
+  "subtitle": "Close-of-shift reconciliation",
+  "language": "en-US",
+  "purpose": "Let shift leads find the exception key, read the decision, and confirm the exact counts.",
+  "audience": "Dispatch shift leads",
+  "mode": "hybrid",
+  "design": {
+    "profile": "business-premium",
+    "tokens": {
+      "typography": {"body_pt": 12},
+      "spacing": {"margin_mm": 30, "cell_pt": 8}
+    }
+  },
+  "formats": ["docx"],
+  "acceptance": {
+    "required_ids": ["summary", "register-heading", "register", "handoff"],
+    "criteria": [
+      "Keep all three exception keys searchable and easily scannable.",
+      "Preserve exact counts, decisions, and the bilingual decision text."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "summary",
+      "kind": "paragraph",
+      "text": "The night shift uses this register to transfer the open exceptions. Match each row by exception key before recording the handoff.",
+      "role": "lead"
+    },
+    {
+      "id": "register-heading",
+      "kind": "heading",
+      "level": 1,
+      "text": "Exceptions requiring a signed handoff"
+    },
+    {
+      "id": "register",
+      "kind": "table",
+      "caption": "Dispatch ledger · Three exceptions in register order",
+      "headers": ["Exception key", "Decision at close", "Plan", "Actual", "Owner"],
+      "column_weights": [6, 7, 3, 3, 3],
+      "column_alignments": ["left", "left", "right", "right", "left"],
+      "rows": [
+        ["RECONCILE-104", "Hold: recount before release.", "150", "147", "North"],
+        ["RECONCILE-108", "Повторный пересчёт — hold for review.", "96", "94", "South"],
+        ["RECONCILE-121", "Release after signature.", "200", "200", "East"]
+      ]
+    },
+    {
+      "id": "handoff",
+      "kind": "paragraph",
+      "text": "Keep the original register alongside the signed handoff. The register records actual counts at close, even when a row is held."
+    }
+  ]
+}
