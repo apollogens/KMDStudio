@@ -22,10 +22,23 @@ CALLOUT_COLORS = {
     "takeaway": "primary",
 }
 PARAGRAPH_STYLES = {"lead": "Lead", "note": "Note", "emphasis": "Emphasis"}
+CODE_INSET_TWIPS = 240
 
 
 def twips(mm):
     return round(mm * 1440 / 25.4)
+
+
+def page_text_width(margin_mm):
+    return twips(210) - 2 * twips(margin_mm)
+
+
+def table_column_widths(block, width):
+    weights = block.get("column_weights", [1] * len(block["headers"]))
+    total = sum(weights)
+    widths = [width * weight // total for weight in weights]
+    widths[-1] += width - sum(widths)
+    return widths
 
 
 def run(paragraph, text, *, bold=False, color=None):
@@ -126,7 +139,7 @@ class WordLayout:
         self.type = design["typography"]
         self.spacing = design["spacing"]
         self.margin = twips(self.spacing["margin_mm"])
-        self.width = twips(210) - 2 * self.margin
+        self.width = page_text_width(self.spacing["margin_mm"])
         self.media = {}
         self.images = 0
         self.numberings = []
@@ -250,7 +263,8 @@ class WordLayout:
                  bold=True, keep=True, **panel)
             role(style + "Text", label + " text", "body", "text", after=gap, **panel)
         role("Code", "Code", "code", "code_text", before=2, after=gap,
-             fill=self.colors["code_background"], line=self.type["code_line_percent"], inset=240,
+             fill=self.colors["code_background"], line=self.type["code_line_percent"],
+             inset=CODE_INSET_TWIPS,
              bottom_padding=self.spacing.get("code_bottom_padding_pt"))
         role("TableText", "Table text", "body", "text", after=0)
         role("TableHeader", "Table header", "body", "primary", bold=True, after=0)
@@ -382,9 +396,7 @@ class WordLayout:
         for edge in ("top", "left", "bottom", "right"):
             w(edge, margins, w=self.spacing["cell_pt"] * 20, type="dxa")
         grid = w("tblGrid", table)
-        weights = block.get("column_weights", [1] * len(block["headers"]))
-        widths = [self.width * weight // sum(weights) for weight in weights]
-        widths[-1] += self.width - sum(widths)
+        widths = table_column_widths(block, self.width)
         for width in widths:
             w("gridCol", grid, w=width)
         bars = block.get("bars")
