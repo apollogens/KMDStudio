@@ -4,14 +4,16 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from pathlib import Path, PurePosixPath
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 if __package__:
     from .judge import TRACE_LIMIT, assess, read_trace
@@ -23,6 +25,7 @@ PREVIOUS = PROJECT / "artifacts/v0.6.0rc1/kmdstudio-0.6.0rc1.zip"
 PREVIOUS_HASH = "0f273897e96de60528dbe31e0ee46137b267cc75df77bbfb79f1bc1e708be98c"
 SKILL_VARIANTS = ("previous", "candidate")
 CAPTURE_LIMITS = (TRACE_LIMIT, 128 * 1024)
+SKILL_NAME = re.compile(r"""(?im)^[ \t]*name:[ \t]*(?:kmdstudio|"kmdstudio"|'kmdstudio')[ \t]*(?:#.*)?$""")
 
 
 def make_smoke():
@@ -30,8 +33,8 @@ def make_smoke():
     value = f"local-proof-{secrets.token_hex(16)}"
     return {
         "id": "tool-smoke",
-        "prompt": (f"Use Python in the workspace shell to read {name}, write an exact copy to "
-                   "proof.txt in the workspace, and print the line. Reply with that exact single line."),
+        "prompt": (f"Use Python in the workspace shell to read {name}, write a byte-for-byte copy to "
+                   "proof.txt in the workspace, and print its line. Reply with that exact single line."),
         "fixture_name": name,
         "fixture": value + "\n",
         "smoke": value,
@@ -42,14 +45,23 @@ def make_smoke():
 def check_discovery(work):
     roots = (*work.parents, Path.home())
     codex_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
-    candidates = {root / channel / "skills/kmdstudio"
-                  for root in roots for channel in (".agents", ".codex")}
-    candidates.add(codex_home / "skills/kmdstudio")
-    candidates.update((codex_home / "plugins/cache").glob("*/*/*/skills/kmdstudio"))
+    locations = {root / channel / "skills" for root in roots for channel in (".agents", ".codex")}
+    locations.add(codex_home / "skills")
+    locations.update((codex_home / "plugins/cache").glob("*/*/*/skills"))
     if os.name != "nt":
-        candidates.add(Path("/etc/codex/skills/kmdstudio"))
-    if any(path.exists() or path.is_symlink() for path in candidates):
-        raise ValueError("ordinary agent may discover an already installed KMDStudio skill")
+        locations.add(Path("/etc/codex/skills"))
+    for location in locations:
+        canonical = location / "kmdstudio"
+        if canonical.exists() or canonical.is_symlink():
+            raise ValueError("ordinary agent may discover an already installed KMDStudio skill")
+        for descriptor in location.glob("*/SKILL.md"):
+            if not descriptor.is_file():
+                continue
+            with descriptor.open("rb") as stream:
+                header = stream.read(4096).decode("utf-8-sig", errors="replace")
+            fields = header.split("\n---", 1)[0].splitlines()
+            if fields and fields[0] == "---" and SKILL_NAME.search("\n".join(fields[1:])):
+                raise ValueError("ordinary agent may discover an aliased KMDStudio skill")
 
 
 def install_skill(config, work, variant):
@@ -161,29 +173,40 @@ def run_bounded(command, work, paths, timeout):
 
 
 def run_case(config, work, report, case, variant, timeout):
-    work.mkdir(parents=True)
-    report.mkdir(parents=True, exist_ok=True)
-    if "fixture" in case:
-        (work / case.get("fixture_name", "reference.txt")).write_bytes(case["fixture"].encode())
-    install_skill(config, work, variant)
+    started = time.perf_counter()
+    try:
+        work.mkdir(parents=True)
+        report.mkdir(parents=True, exist_ok=True)
+        if "fixture" in case:
+            (work / case.get("fixture_name", "reference.txt")).write_bytes(case["fixture"].encode())
+        install_skill(config, work, variant)
+    except (OSError, ValueError, BadZipFile, RuntimeError) as exc:
+        result = assess(work, case, [], f"workspace preparation failed: {exc}", "no JSONL trace")
+        result["seconds"] = round(time.perf_counter() - started, 2)
+        return result
     command = [
         str(config.codex), "-a", "never", "exec", "--ignore-user-config", "--ephemeral",
         "--skip-git-repo-check", "--sandbox", "workspace-write", "--json", "-m", config.model,
         "-c", f'model_reasoning_effort="{config.reasoning}"', case["prompt"],
     ]
     stdout = report / f"{variant}.jsonl"
-    started = time.perf_counter()
     stopped = run_bounded(command, work, (stdout, report / f"{variant}.stderr"), timeout)
-    records, error = read_trace(stdout) if stdout.exists() else ([], "no JSONL trace")
+    records, error = read_trace(stdout)
     result = assess(work, case, records, stopped, error)
-    if variant == "ordinary" and result["activation"] != "PASS":
-        result["activation"] = "NOT RUN"
     result["seconds"] = round(time.perf_counter() - started, 2)
     return result
 
 
+def save_summary(report, summary):
+    pending = report / "status.json.tmp"
+    pending.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    pending.replace(report / "status.json")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.version_info < (3, 11):
+        parser.error("Evaluation requires Python 3.11 or newer")
     parser.add_argument("--codex", required=True, type=Path)
     parser.add_argument("--model", required=True)
     parser.add_argument("--reasoning", choices=("low", "medium", "high"), default="low")
@@ -216,30 +239,33 @@ def main():
     workspaces = Path(tempfile.mkdtemp(prefix="kmdstudio-eval-")).resolve()
     if workspaces.is_relative_to(PROJECT):
         parser.error("configure the OS temporary directory outside the project")
-    check_discovery(workspaces)
+    try:
+        check_discovery(workspaces)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     print(f"Local evidence: {report}", flush=True)
     print(f"Isolated workspaces: {workspaces}", flush=True)
     smoke_case = make_smoke()
     smoke = run_case(args, workspaces / smoke_case["id"], report, smoke_case, "smoke", 45)
     summary = {"model": args.model, "reasoning": args.reasoning,
                "track": "host-qualification" if args.smoke_only else track,
-               "smoke": smoke, "cases": {}}
+               "case_timeout_seconds": args.timeout, "smoke": smoke, "cases": {}}
+    save_summary(report, summary)
     print("tool smoke", smoke, flush=True)
     if smoke["status"] == "PASS" and not args.smoke_only:
         summary["archives"] = {"previous_sha256": args.baseline_sha256 or PREVIOUS_HASH,
                                "candidate_sha256": args.candidate_sha256}
-        for case in selected:
-            outcomes = {}
-            for variant in variants:
+        # Finish the ordinary arm before populating any sibling workspace with a skill.
+        for variant in variants:
+            for case in selected:
                 outcome = run_case(args, workspaces / case["id"] / variant, report / case["id"],
                                    case, variant, args.timeout)
+                summary["cases"].setdefault(case["id"], {})[variant] = outcome
+                save_summary(report, summary)
                 print(case["id"], variant, outcome, flush=True)
-                outcomes[variant] = outcome
-            summary["cases"][case["id"]] = outcomes
-    (report / "status.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     complete = smoke["status"] == "PASS" and all(
         outcome["status"] == "PASS"
-        and (track != "explicit" or outcome["activation"] == "PASS")
+        and (track != "explicit" or outcome["generator_success_observed"])
         and (variant != "ordinary" or outcome["activation"] == "NOT RUN")
         for comparison in summary["cases"].values() for variant, outcome in comparison.items()
     )

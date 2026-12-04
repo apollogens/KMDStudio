@@ -1,5 +1,90 @@
 # Codex evaluation
 
+## Document Excellence IV pilot
+
+**Host qualification: BLOCKED. Natural requests, explicit invocation and owner holdout: NOT RUN.** Static preflight found Codex CLI 0.173.0-alpha.4.1, a signed-in account and the required CLI flags. A separately authorized standalone terminal with working workspace shell tools and access to a smaller model is still required. The [historical nested attempt](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation) produced zero shell commands. Synthetic runner tests exercise the gate, verdicts and isolation order.
+
+### Qualify the standalone host
+
+1. In a separate owner-authorized OS terminal outside an IDE, ChatGPT or an agent session, use the signed-in Codex CLI and Python 3.11+. Set the exact available smaller model ID and record the CLI and Python versions. Use the same host, model, tools, reasoning, time limits, and optional Word and font setup for all arms.
+2. Use a clean evaluation host or account with a writable temporary directory outside the checkout. Open Codex in a fresh empty directory under that same temporary root, check `/skills` for KMDStudio and exit. KMDStudio must be absent. Check user, ancestor, system and plugin skill discovery and keep previous pilot workspaces out of the selected temporary root. Independently review ordinary traces for unexpected skill access. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+3. From the project root in that terminal, run the qualification below. The runner retains execution rules and uses `workspace-write` with `never` approvals. [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
+
+```sh
+export KMD_EVAL_MODEL='<exact model ID offered by this account>'
+KMD_CODEX="$(command -v codex)"
+KMD_PYTHON="$(command -v python3.11 || command -v python3)"
+"$KMD_CODEX" --version
+"$KMD_CODEX" login status
+"$KMD_PYTHON" --version
+"$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+  --model "$KMD_EVAL_MODEL" --reasoning low --smoke-only
+```
+
+In the printed report directory, require `status.json` with `smoke.status: PASS`, `fixture_access: true`, `workspace_write: true`, `trace: PASS` and `turn_completed: true`. The 45-second probe supplies a randomized filename and 128-bit value. It requires successful shell output showing the value read, a byte-for-byte workspace copy, the exact final reply and a closed JSONL turn. Keep failed traces and fix the reported entitlement, tool or workspace problem before retrying.
+
+### Run the matched comparisons
+
+Freeze the reviewed candidate commit and archive SHA-256 before running. The B arm uses the pinned [Document Excellence II archive](../artifacts/document-excellence-ii/README.md). C uses a bundle built from the frozen candidate. Run once per case and arm for the initial pilot. Each invocation repeats the smoke gate.
+
+```sh
+mkdir -p .tools
+KMD_TRIAL="$(mktemp -d "$PWD/.tools/eval-candidate.XXXXXX")"
+KMD_CANDIDATE="$KMD_TRIAL/kmdstudio-current.zip"
+KMD_BASELINE=artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip
+KMD_BASELINE_SHA=407087789df5c1ddf5535bb92987fa7c0930eac9a1252b140ac770748f96a0c4
+"$KMD_PYTHON" -E -s -S -B tools/verify_bundle.py --build "$KMD_CANDIDATE"
+KMD_CANDIDATE_SHA="$(shasum -a 256 "$KMD_CANDIDATE" | cut -d ' ' -f 1)"
+printf 'Candidate %s %s\n' "$(git rev-parse HEAD)" "$KMD_CANDIDATE_SHA"
+
+kmd_trial() {
+  "$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+    --model "$KMD_EVAL_MODEL" --reasoning low --timeout 240 \
+    --baseline "$KMD_BASELINE" --baseline-sha256 "$KMD_BASELINE_SHA" \
+    --candidate "$KMD_CANDIDATE" --candidate-sha256 "$KMD_CANDIDATE_SHA" "$@"
+}
+kmd_trial --case controlled-report-en --case typography-handover-ru --case riverside-open-day-en
+kmd_trial --case explicit-workshop-capacity-en
+```
+
+Natural requests compare A (ordinary), B (frozen II) and C (candidate). All A workspaces run before either skill archive is installed in sibling workspaces. Explicit requests compare only B and C. Every arm receives the same case prompt and source in a fresh workspace. Retain all durations and failed trials, including any interrupted run's partial summary. The [owner holdout](../examples/benchmarks/design-knowledge/README.md#owner-holdout) uses privately authorized source material and a separately frozen rubric under the same IV comparison conditions.
+
+### Precommitted review
+
+Record one row per attempt with the case, arm, archived evidence path and these measurements.
+
+| Measurement | Evidence |
+| --- | --- |
+| Activation | Inspect the command context and evidence of intended skill selection. An observed descriptor or generator path produces PARTIAL pending review. An expected skill arm without confirmation stays unconfirmed. |
+| Generator invocation | Confirm the actual packaged CLI command and result in JSONL. The runner screens for the packaged path, CLI options, and normal DOCX success line. Its observed success signal supports preliminary screening and leaves invocation PARTIAL until the command context is reviewed. Check equivalent invocation forms in the full trace. |
+| Completion | Record transport, trace, completed turn, expected artifact and preliminary task verdict. Record failed commands even when a later command recovers. |
+| Fidelity and editability | Check native passage and table evidence through the independent preliminary judge, then verify every source fact and authoring constraint in Word. For the new guide, verify the route, activity durations, start locations and return instructions as editable text. |
+| Security | Start with the bounded package screen and inspect tool scope, approvals, assets and workspace writes against the case. Require the given sources to stay within the authorized workspace and approved model use. |
+| Visual quality | Render with the same Word version and effective fonts. Randomize the anonymous editions within each case and score the anchors below in the same viewing conditions. Preserve reviewer scores and disagreements. |
+| Efficiency | Record reported token fields, tool events, wall seconds, failed commands and observed generator attempts from the trace. Count distinct design references actually read and saved correction attempts during review. Count repeated calls separately and log attributable reference bytes when their observed read scope is known. Mark unobservable context size or token fields unavailable. |
+
+Score each visual dimension from **0** (fails the reader task), **1** (usable with friction) to **2** (supports the task on first inspection). A rendered score of at least **6/8**, with no zero and every mandatory check passed, meets the visual pilot threshold. Missing or unsafe artifacts stay in the denominator and have no visual score. When qualified rendering is unavailable, the visual result is NOT RUN. Report A/B/C counts, paired visual preferences within each case, and raw values from the bounded pilot. The pilot measures these tasks under its recorded conditions.
+
+| Dimension | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| Hierarchy | The reader misses the primary action, risk or decision on the first page | The reader finds it after scanning supporting text | The primary action, risk or decision leads naturally into the supporting detail |
+| Visual explanation | The requested visual is missing, misleading or unusable | The visual is accurate but requires rereading or table lookup | The visual makes the key progress, sequence, comparison or ledger status immediately clear |
+| Composition | Clipping, tiny text, or a split disrupts the task | Legible with avoidable crowding, dead space or a weak break | Grouping, spacing and page breaks support reading at the chosen print and narrow-view scales |
+| Typography | Roles or required characters are illegible or corrupted | Readable with weak role separation or distracting formatting | Recognizable roles, legible data and consistent glyphs at the viewing scales |
+
+Mandatory checks are a completed turn and required editable DOCX, correct source facts and native content, and compliant tool and package evidence. For an eligible skill result require confirmed activation and generator invocation. For the ordinary arm require a clean skill discovery check and no skill access in the trace. The case-specific reading checks are frozen below.
+
+| Case | Mandatory answer and structure |
+| --- | --- |
+| `controlled-report-en` | Five of six sessions delivered, last session rescheduled, exact approval request near the top, native table and accurately grounded progress illustration. |
+| `typography-handover-ru` | 14:30 deadline, quarantined item and red-tag stop condition. Preserve Cyrillic, technical symbols, measurements and exact native ledger. Use the ledger as the visual lookup. |
+| `riverside-open-day-en` | First-page closure and native route sequence from Main Gate via West Path and Orchard Ramp to Meadow Tent, 12-minute step-free walk, return via West Path, source schedule with the 14:30 last-entry distinction. No invented geography. |
+| `explicit-workshop-capacity-en` | Four open afternoon places and seven pending requests, evening cap of 16, exact native table and confirmation rule. Use the availability comparison as the visual lookup. |
+
+The matched traces, separate usage checks and anchored review follow the [OpenAI skill evaluation workflow](https://developers.openai.com/blog/eval-skills) and [evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
+
+## Earlier pilot records
+
 Open a separately authorized standalone Codex CLI session with working local shell access. Use the same account, tools, model settings, Python command, sandbox and approval mode for every arm. The runner uses `workspace-write` with approval mode `never`. It retains host rules and uses ephemeral sessions with user config ignored. Use a clean evaluation account or host when its global, plugin or ancestor skill discovery paths already expose KMDStudio. Directory checks cover the conventional paths. Verify the actual skill list for any additional organization or system discovery channels before judging the ordinary arm.
 
 ```powershell

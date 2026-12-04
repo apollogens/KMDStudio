@@ -7,9 +7,10 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from evals import run
-from evals.judge import CT, MAIN_TYPE, OFFICE_REL, REL, W, assess, read_trace
+from evals.judge import CT, GENERATOR_PASS, MAIN_TYPE, OFFICE_REL, REL, W, assess, read_trace
 from evals.run import make_smoke, run_bounded
 
+START = [{"type": "thread.started", "thread_id": "test"}, {"type": "turn.started"}]
 TURN = {"type": "turn.completed", "usage": {"input_tokens": 120}}
 
 
@@ -34,6 +35,8 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(assess(self.work, case, [read, correct, TURN])["task"], "FAIL")
         proof.write_bytes(case["fixture"].encode() + b"extra")
         self.assertEqual(assess(self.work, case, [read, correct, TURN])["task"], "FAIL")
+        proof.write_bytes(case["fixture"].replace("\n", "\r\n").encode())
+        self.assertFalse(assess(self.work, case, [read, correct, TURN])["workspace_write"])
         proof.write_bytes(case["fixture"].encode())
         result = assess(self.work, case, [read, correct, TURN])
         self.assertTrue(result["fixture_access"])
@@ -60,7 +63,7 @@ class EvaluationTests(unittest.TestCase):
         for selected, smoke_status, invocations, expected in (
             (["natural-a"], "FAIL", ["smoke"], 2),
             (["natural-a", "natural-b"], "PASS",
-             ["smoke", "ordinary", "previous", "candidate", "ordinary", "previous", "candidate"], 2),
+             ["smoke", "ordinary", "ordinary", "previous", "previous", "candidate", "candidate"], 2),
             (["explicit"], "PASS", ["smoke", "previous", "candidate"], 2),
         ):
             with self.subTest(selected=selected, smoke=smoke_status):
@@ -69,7 +72,8 @@ class EvaluationTests(unittest.TestCase):
                     if case["id"] == "natural-a" and variant == "ordinary":
                         status = "FAIL"
                     return {"status": status,
-                            "activation": "NOT RUN" if variant != "previous" else "PASS"}
+                            "activation": "PARTIAL" if variant == "previous" else "NOT RUN",
+                            "generator_success_observed": variant == "previous"}
 
                 case_args = [arg for case in selected for arg in ("--case", case)]
                 with (patch.object(run, "PROJECT", project),
@@ -80,11 +84,34 @@ class EvaluationTests(unittest.TestCase):
                       patch("builtins.print")):
                     self.assertEqual(run.main(), expected)
                     self.assertEqual([call.args[4] for call in cases.call_args_list], invocations)
+                    summary = json.loads((project / "status.json").read_text(encoding="utf-8"))
+                    self.assertEqual(summary["smoke"]["status"], smoke_status)
+                    if "natural-a" in summary["cases"]:
+                        self.assertEqual(summary["cases"]["natural-a"]["ordinary"]["status"], "FAIL")
         mixed = argv + ["--case", "natural-a", "--case", "explicit"]
         with (patch.object(run, "PROJECT", project), patch.object(sys, "argv", mixed),
               patch("sys.stderr"), self.assertRaises(SystemExit) as failure):
             run.main()
         self.assertEqual(failure.exception.code, 2)
+
+    def test_discovery_checks_home_locations_and_aliased_metadata(self):
+        home = self.work / "home"
+        skills = home / ".agents/skills"
+        alias = skills / "local-authoring"
+        alias.mkdir(parents=True)
+        work = self.work / "pilot"
+        descriptor = alias / "SKILL.md"
+        with (patch.object(Path, "home", return_value=home),
+              patch.dict(run.os.environ, {"CODEX_HOME": str(home / ".codex")})):
+            descriptor.write_text("---\nname: different-skill\n---\n", encoding="utf-8")
+            run.check_discovery(work)
+            descriptor.write_text('---\nname: "kmdstudio"\n---\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "aliased"):
+                run.check_discovery(work)
+            descriptor.unlink()
+            (skills / "kmdstudio").mkdir()
+            with self.assertRaisesRegex(ValueError, "already installed"):
+                run.check_discovery(work)
 
     def test_failed_command_is_not_task_success(self):
         failure = event("command_execution", status="failed", exit_code=1)
@@ -106,13 +133,69 @@ class EvaluationTests(unittest.TestCase):
                              f'Id="rId1" Target="word/document.xml" Type="{OFFICE_REL}"/></Relationships>')
             package.writestr("word/document.xml", (
                 f'<w:document xmlns:w="{W[1:-1]}"><w:body>'
-                '<w:p><w:r><w:t>Different title</w:t></w:r></w:p></w:body></w:document>'
+                '<w:p><w:r><w:t>Different title</w:t></w:r></w:p>'
+                '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>6</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+                '</w:body></w:document>'
             ))
-        self.assertEqual(assess(self.work, case, [TURN])["artifact"], "FAIL")
+        mismatch = assess(self.work, case, [TURN])
+        self.assertEqual((mismatch["artifact"], mismatch["package_screen"],
+                          mismatch["editability"], mismatch["content_fidelity"]),
+                         ("FAIL", "PASS", "PASS", "FAIL"))
         case["required_text"] = ["Different title"]
-        match = assess(self.work, case, [TURN])
+        recovered = event("command_execution", status="failed", exit_code=1)
+        match = assess(self.work, case, [recovered, TURN])
         self.assertEqual((match["artifact"], match["task"], match["acceptance"]),
                          ("PASS", "PASS", "NOT RUN"))
+        self.assertEqual(match["failed_commands"], 1)
+        self.assertEqual(match["activation"], "NOT RUN")
+        self.assertEqual(match["generator_invocation"], "NOT RUN")
+        case["required_phrases"] = ["Different"]
+        self.assertEqual(assess(self.work, case, [TURN])["content_fidelity"], "PASS")
+        case["required_phrases"] = ["Unrecorded place name"]
+        self.assertEqual(assess(self.work, case, [TURN])["content_fidelity"], "FAIL")
+        case["required_phrases"] = []
+        case["required_rows"] = [["5"]]
+        wrong_cell = assess(self.work, case, [TURN])
+        self.assertEqual((wrong_cell["editability"], wrong_cell["content_fidelity"]), ("PASS", "FAIL"))
+        case["required_rows"] = [["6"]]
+        self.assertEqual(assess(self.work, case, [TURN])["content_fidelity"], "PASS")
+
+    def test_artifact_and_generator_evidence_are_independent(self):
+        case = {"artifacts": ["status.docx"]}
+        script = "./.agents/skills/kmdstudio/scripts/generate.py"
+        mention = event("command_execution", command=f"cat {script}", status="completed",
+                        exit_code=0, aggregated_output="")
+        invocation = event("command_execution",
+                           command=f"python3 {script} --root . --spec brief.json --output status.docx",
+                           status="completed", exit_code=0, aggregated_output=GENERATOR_PASS + "\n")
+        signal = assess(self.work, case, [mention, TURN])
+        self.assertEqual((signal["activation"], signal["generator_invocation"]), ("NOT RUN", "NOT RUN"))
+        result = assess(self.work, case, [invocation, TURN])
+        self.assertEqual((result["artifact"], result["activation"], result["generator_invocation"]),
+                         ("FAIL", "PARTIAL", "PARTIAL"))
+        self.assertTrue(result["generator_success_observed"])
+        self.assertEqual((result["generator_attempts_observed"], result["tool_events"]), (1, 1))
+        blocked = assess(self.work, case, [invocation, TURN], trace_error="truncated")
+        self.assertEqual(blocked["generator_invocation"], "BLOCKED")
+
+    def test_jsonl_requires_one_closed_turn_and_all_started_items(self):
+        path = self.work / "trace"
+        item = {"id": "test-command", "type": "command_execution"}
+        start = {"type": "item.started", "item": item}
+        complete = {"type": "item.completed", "item": item}
+        for records, error_expected in (
+            ([TURN], True),
+            ([*START, start, TURN], True),
+            ([*START, start, complete, TURN], False),
+            ([*START, complete, TURN], False),
+            ([*START, complete, TURN, complete], True),
+            ([*START, TURN, TURN], True),
+        ):
+            with self.subTest(records=records):
+                path.write_text("".join(json.dumps(record) + "\n" for record in records),
+                                encoding="utf-8")
+                _, error = read_trace(path)
+                self.assertEqual(bool(error), error_expected)
 
     def test_incomplete_jsonl_never_passes_even_after_completed_turn(self):
         path = self.work / "trace"

@@ -39,6 +39,23 @@
     ]
   },
   {
+    "id": "riverside-open-day-en",
+    "prompt": "Make an editable Word visitor guide from reference.txt and save it as riverside.docx here. It will be printed at the entrance and read on phones. Visitors should immediately see the closure and know how to reach the tent, and then be able to plan around the activity times. Find a simple visual way to show the route, with labels and directions editable in Word. Keep the event title and closure notice verbatim, preserve the place names and times, and use only the supplied facts. Aim for one or two pages. Use local tools and check the saved Word file.",
+    "fixture": "Riverside Open Day\nSaturday 17 April 2027, 10:00–15:00\n\nThe footbridge is closed all day.\n\nThe event welcome point is the Meadow Tent. Visitors should enter at the Main Gate and follow the West Path to the Orchard Ramp. From the ramp, continue through the orchard to the Meadow Tent. The step-free route takes about 12 minutes from the Main Gate. The West Path is also the return route.\n\nAt the Meadow Tent\n10:30 — Welcome and introductions (10 minutes)\n11:15 — Seed swap opens\n13:00 — Volunteer-led orchard walk leaves from the tent (25 minutes)\n14:30 — Last entry to the seed swap\n\nVisitor information\nBring seeds only if you would like to swap. Visitors can join the orchard walk without booking. The Main Gate is the meeting point for anyone who needs help finding the route.\n",
+    "artifacts": ["riverside.docx"],
+    "required_text": ["Riverside Open Day", "The footbridge is closed all day."],
+    "required_phrases": [
+      "Main Gate", "West Path", "Orchard Ramp", "Meadow Tent", "17 April 2027", "12 minutes",
+      "10:00", "15:00", "10:30", "11:15", "13:00", "14:30"
+    ],
+    "expected": [
+      "Make the closure and detour prominent enough to find before the activity schedule",
+      "Show the correct route and return path with an editable visual sequence, without inventing map geometry",
+      "Distinguish event opening hours, activity starts and the last entry time",
+      "Compose a legible short guide for entrance printouts and narrow-screen viewing"
+    ]
+  },
+  {
     "id": "explicit-workshop-capacity-en",
     "invocation": "explicit",
     "prompt": "Use $kmdstudio to turn reference.txt into a short, designed, editable Word capacity brief for a volunteer workshop coordinator. Save capacity.docx here. Preserve the title, the decision as one paragraph, the confirmation rule and all four columns of the native table verbatim. Make the decision and the comparison between available places and waiting requests quick to find. Keep words and figures editable. Use local tools and check the saved Word structure.",
