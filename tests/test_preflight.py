@@ -11,6 +11,7 @@ from test_kmdstudio import ROOT
 
 # isort: split
 from generate import build_document
+from review_docx import read_archive
 from review_quality import verify_record
 
 CLI = ROOT / "skills/kmdstudio/scripts/generate.py"
@@ -126,7 +127,9 @@ class PreflightTests(unittest.TestCase):
         candidate, candidate_docx = build_document(refined)
         initial["blocks"][2]["column_weights"] = candidate["blocks"][2]["column_weights"]
         self.assertEqual(initial, candidate)
-        self.assertEqual(initial_docx, (EVIDENCE / "dispatch-exception-before.docx").read_bytes())
-        self.assertEqual(candidate_docx, (EVIDENCE / "dispatch-exception-after.docx").read_bytes())
+        self.assertEqual(read_archive(initial_docx),
+                         read_archive((EVIDENCE / "dispatch-exception-before.docx").read_bytes()))
+        self.assertEqual(read_archive(candidate_docx),
+                         read_archive((EVIDENCE / "dispatch-exception-after.docx").read_bytes()))
         record = json.loads((EVIDENCE / "correction.json").read_text(encoding="utf-8"))
         verify_record(record, ROOT)
