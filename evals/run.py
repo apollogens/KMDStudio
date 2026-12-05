@@ -23,6 +23,8 @@ else:
 PROJECT = Path(__file__).resolve().parents[1]
 PREVIOUS = PROJECT / "artifacts/v0.6.0rc1/kmdstudio-0.6.0rc1.zip"
 PREVIOUS_HASH = "0f273897e96de60528dbe31e0ee46137b267cc75df77bbfb79f1bc1e708be98c"
+EXCELLENCE_II = PROJECT / "artifacts/document-excellence-ii/kmdstudio-document-excellence-ii.zip"
+EXCELLENCE_II_HASH = "407087789df5c1ddf5535bb92987fa7c0930eac9a1252b140ac770748f96a0c4"
 SKILL_VARIANTS = ("previous", "candidate")
 CAPTURE_LIMITS = (TRACE_LIMIT, 128 * 1024)
 SKILL_NAME = re.compile(r"""(?im)^[ \t]*name:[ \t]*(?:kmdstudio|"kmdstudio"|'kmdstudio')[ \t]*(?:#.*)?$""")
@@ -65,11 +67,14 @@ def check_discovery(work):
 
 
 def install_skill(config, work, variant):
-    if variant not in {"previous", "candidate"}:
+    if variant == "previous":
+        path, digest = config.baseline or PREVIOUS, config.baseline_sha256 or PREVIOUS_HASH
+    elif variant == "candidate":
+        path, digest = config.candidate, config.candidate_sha256
+    elif variant == "excellence-ii":
+        path, digest = EXCELLENCE_II, EXCELLENCE_II_HASH
+    else:
         return
-    path, digest = ((config.baseline or PREVIOUS, config.baseline_sha256 or PREVIOUS_HASH)
-                    if variant == "previous"
-                    else (config.candidate, config.candidate_sha256))
     with path.open("rb") as stream:
         if hashlib.sha256(stream.read(TRACE_LIMIT + 1)).hexdigest() != digest:
             raise ValueError(f"{variant} archive hash differs")
@@ -212,6 +217,8 @@ def main():
     parser.add_argument("--reasoning", choices=("low", "medium", "high"), default="low")
     parser.add_argument("--case", action="append", help="case IDs (default: controlled-report-en)")
     parser.add_argument("--smoke-only", action="store_true")
+    parser.add_argument("--include-excellence-ii", action="store_true",
+                        help="add frozen Document Excellence II to a natural comparison with a baseline")
     parser.add_argument("--baseline", type=Path, help="frozen baseline archive")
     parser.add_argument("--baseline-sha256")
     parser.add_argument("--candidate", type=Path)
@@ -232,7 +239,16 @@ def main():
     if len(tracks) != 1:
         parser.error("run natural requests and explicit skill invocation separately")
     track, = tracks
-    variants = SKILL_VARIANTS if track == "explicit" else ("ordinary", *SKILL_VARIANTS)
+    if args.include_excellence_ii and (args.smoke_only or track != "natural" or not args.baseline):
+        parser.error("--include-excellence-ii requires a natural comparison and an explicit baseline")
+    if args.smoke_only:
+        variants = ()
+    elif track == "explicit":
+        variants = SKILL_VARIANTS
+    elif args.include_excellence_ii:
+        variants = ("ordinary", "excellence-ii", *SKILL_VARIANTS)
+    else:
+        variants = ("ordinary", *SKILL_VARIANTS)
     storage = PROJECT / ".tools"
     storage.mkdir(exist_ok=True)
     report = Path(tempfile.mkdtemp(prefix="eval-", dir=storage))
@@ -245,16 +261,23 @@ def main():
         parser.error(str(exc))
     print(f"Local evidence: {report}", flush=True)
     print(f"Isolated workspaces: {workspaces}", flush=True)
-    smoke_case = make_smoke()
-    smoke = run_case(args, workspaces / smoke_case["id"], report, smoke_case, "smoke", 45)
     summary = {"model": args.model, "reasoning": args.reasoning,
                "track": "host-qualification" if args.smoke_only else track,
-               "case_timeout_seconds": args.timeout, "smoke": smoke, "cases": {}}
-    save_summary(report, summary)
-    print("tool smoke", smoke, flush=True)
-    if smoke["status"] == "PASS" and not args.smoke_only:
+               "case_timeout_seconds": args.timeout, "workspaces": str(workspaces),
+               "plan": {"cases": [case["id"] for case in selected] if variants else [],
+                        "variants": list(variants)}, "smoke": {"status": "NOT RUN"}, "cases": {}}
+    if variants:
         summary["archives"] = {"previous_sha256": args.baseline_sha256 or PREVIOUS_HASH,
                                "candidate_sha256": args.candidate_sha256}
+        if args.include_excellence_ii:
+            summary["archives"]["excellence_ii_sha256"] = EXCELLENCE_II_HASH
+    save_summary(report, summary)
+    smoke_case = make_smoke()
+    smoke = run_case(args, workspaces / smoke_case["id"], report, smoke_case, "smoke", 45)
+    summary["smoke"] = smoke
+    save_summary(report, summary)
+    print("tool smoke", smoke, flush=True)
+    if smoke["status"] == "PASS":
         # Finish the ordinary arm before populating any sibling workspace with a skill.
         for variant in variants:
             for case in selected:

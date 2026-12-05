@@ -1,5 +1,81 @@
 # Codex evaluation
 
+## Document Excellence V pilot
+
+**Standalone host qualification is BLOCKED. Model comparisons and owner holdout are NOT RUN.** The previous local trace for `gpt-5.6-sol` at `low` completed a turn with zero shell commands and no workspace proof. CLI flags and synthetic tests were checked locally. A separately authorized standalone terminal with shell tools and approved access to the named model is still required. [Historical smoke evidence](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation)
+
+### Qualify the host
+
+Use an owner-authorized OS terminal outside an IDE, ChatGPT or an agent session. Use a clean evaluation account and a writable OS temporary directory outside the checkout. The pilot uses `gpt-5.6-sol` at `low`. If that identifier is unavailable, record the entitlement failure and freeze an owner-approved smaller model and reasoning level before any comparison.
+
+```sh
+export KMD_EVAL_MODEL=gpt-5.6-sol
+KMD_CODEX="$(command -v codex)"
+KMD_PYTHON="$(command -v python3.11 || command -v python3)"
+"$KMD_CODEX" --version
+"$KMD_CODEX" login status
+"$KMD_PYTHON" -E -s -S -B -c 'import sys; assert sys.version_info >= (3, 11); print(sys.version)'
+KMD_EMPTY="$(mktemp -d "${TMPDIR:-/tmp}/kmdstudio-discovery.XXXXXX")"
+"$KMD_CODEX" -C "$KMD_EMPTY" -m "$KMD_EVAL_MODEL" -s workspace-write -a never
+```
+
+Inspect `/skills` in that empty workspace and exit. KMDStudio must be absent. The runner checks conventional user, ancestor, system and plugin paths. The operator checks actual skill discovery and reviews ordinary traces for unexpected skill access. Keep previous pilot workspaces out of the selected temporary root. The runner uses `workspace-write`, `never` approvals and retains host execution rules. Workspace separation controls discovery and installation. Host-level read access to repository archives and previous runs needs its own check. Exclude contaminated ordinary runs from visual comparisons and retain them as failed attempts. [Codex skill discovery](https://developers.openai.com/codex/skills/) · [Non-interactive execution](https://developers.openai.com/codex/noninteractive/)
+
+From the reviewed V checkout, run the qualification without comparison arms.
+
+```sh
+"$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+  --model "$KMD_EVAL_MODEL" --reasoning low --smoke-only
+```
+
+The 45-second probe must exit 0. Open the reported `.tools/eval-*/status.json` and require `smoke.status: PASS`, `fixture_access: true`, `workspace_write: true`, `trace: PASS` and `turn_completed: true`. The probe requires successful shell output from a randomized input, a byte-exact workspace copy, the exact final reply and a closed JSONL turn. Keep `smoke.jsonl` and `smoke.stderr`. An absent or failed smoke verdict leaves comparison cases unrun. Diagnose the reported account, model, shell, workspace or trace failure before retrying on the authorized host.
+
+### Verify the packages and run the tracks
+
+Run from the reviewed V checkout. These commands rebuild IV from its Git snapshot and validate both IV and the retained frozen V package. Use the recorded Python and zlib or transfer a verified IV archive if the IV hash differs. [Verification record](../specs/001-autonomous-design/evidence.md)
+
+```sh
+mkdir -p .tools
+KMD_TRIAL="$(mktemp -d "$PWD/.tools/eval-v.XXXXXX")"
+KMD_IV_COMMIT=18c2c1ef125fbd13cd09e6a0e0fd14dc2804668a
+KMD_CANDIDATE="$PWD/artifacts/document-excellence-v/kmdstudio-document-excellence-v.zip"
+KMD_IV_SHA=900f988a4d3835e7874aa457aa83296b2fa32a972a30a59f4269214093999e1d
+KMD_V_SHA=ecfbe87e8da85e541c2c6fcc11e3ea343efe51255ab12f7e8f25d57a1029e9cb
+mkdir "$KMD_TRIAL/iv"
+git archive "$KMD_IV_COMMIT" | tar -xf - -C "$KMD_TRIAL/iv"
+"$KMD_PYTHON" -E -s -S -B "$KMD_TRIAL/iv/tools/verify_bundle.py" --build "$KMD_TRIAL/iv.zip" \
+  --presentation-artifacts "$KMD_TRIAL/iv/artifacts/presentation"
+"$KMD_PYTHON" -E -s -S -B tools/verify_bundle.py --archive "$KMD_CANDIDATE" \
+  --presentation-artifacts artifacts/presentation
+printf '%s  %s\n' "$KMD_IV_SHA" "$KMD_TRIAL/iv.zip" "$KMD_V_SHA" "$KMD_CANDIDATE" \
+  0c303f813e3ad3e291287d9c2d75c3af6e7632dff01b7429e9e881f119fbb583 evals/cases.json | shasum -a 256 -c
+```
+
+Require both package checks and all three hashes to pass. Use the same host, model, permissions, time budget, Python, Word build and qualified fonts across arms. Run once per case and arm. Each invocation repeats qualification.
+
+```sh
+kmd_trial() {
+  "$KMD_PYTHON" -E -s -B evals/run.py --codex "$KMD_CODEX" \
+    --model "$KMD_EVAL_MODEL" --reasoning low --timeout 240 \
+    --baseline "$KMD_TRIAL/iv.zip" --baseline-sha256 "$KMD_IV_SHA" \
+    --candidate "$KMD_CANDIDATE" --candidate-sha256 "$KMD_V_SHA" "$@"
+}
+kmd_natural() {
+  kmd_trial --case controlled-report-en --case typography-handover-ru \
+    --case riverside-open-day-en --case reading-room-notice-en "$@"
+}
+kmd_natural
+kmd_trial --case explicit-workshop-capacity-en
+```
+
+Natural results use A `ordinary`, C `previous` (IV) and D `candidate` (V). With an approved four-arm budget, use `kmd_natural --include-excellence-ii` in place of `kmd_natural` to add B `excellence-ii`, using the pinned [II archive](../artifacts/document-excellence-ii/README.md). Every ordinary case finishes before any sibling skill installation. The explicit test uses IV and V separately. `reading-room-notice-en` is a public content-only request with no design direction. The owner chooses an unseen content-only request after freezing V and stages it in a private owner-only copy of `evals/cases.json`. Use the same qualification and natural comparison on that one case. Freeze its fixture, exact facts and reading checks separately and keep the raw data, case record and evidence outside implementation workspaces. [Owner holdout protocol](../examples/benchmarks/design-knowledge/README.md#owner-holdout)
+
+### Review the results
+
+Retain the reported `.tools/eval-*/status.json` and per-case JSONL and stderr. The plan in `status.json` fixes the requested case and arm grid. Retain all failed attempts in the denominator and report unfilled cells as NOT RUN. Once artifacts exist, verify complete editable content and safety beyond the preliminary gates. Record actual activation and generator execution from the full command context. Record fidelity, native editability, reader-task success, token fields, tool calls, time, failed commands and saved correction attempts. Record actual reference reads from the trace where observable. A missing metric remains unavailable.
+
+For `reading-room-notice-en`, check the opening, retrieval and return times independently, distinguish the Friday request and email deadlines, and verify the booking conditions, access instructions and editable text. Use the [prior reading checks](#precommitted-review) for the other public tasks. Render eligible artifacts under the same Word and font conditions. Randomize anonymous arms within each case and retain the key separately. Model and human judgments are separate records. Apply the frozen [V acceptance terms](../specs/001-autonomous-design/acceptance.md#experimental-gates-for-exp-001) and [100-point rubric](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#showcase-review-protocol). Report the eligible pair count and all success denominators. Authored Word showcase pages do not establish agent effectiveness.
+
 ## Document Excellence IV pilot
 
 **Host qualification: BLOCKED. Natural requests, explicit invocation and owner holdout: NOT RUN.** Static preflight found Codex CLI 0.173.0-alpha.4.1, a signed-in account and the required CLI flags. A separately authorized standalone terminal with working workspace shell tools and access to a smaller model is still required. The [historical nested attempt](../docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md#standalone-model-evaluation) produced zero shell commands. Synthetic runner tests exercise the gate, verdicts and isolation order.

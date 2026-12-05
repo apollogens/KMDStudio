@@ -60,13 +60,19 @@ class EvaluationTests(unittest.TestCase):
         ]), encoding="utf-8")
         argv = ["run.py", "--codex", sys.executable, "--model", "test", "--candidate", "fixture.zip",
                 "--candidate-sha256", "synthetic"]
-        for selected, smoke_status, invocations, expected in (
-            (["natural-a"], "FAIL", ["smoke"], 2),
-            (["natural-a", "natural-b"], "PASS",
-             ["smoke", "ordinary", "ordinary", "previous", "previous", "candidate", "candidate"], 2),
-            (["explicit"], "PASS", ["smoke", "previous", "candidate"], 2),
+        comparison = ["--baseline", "frozen-iv.zip", "--baseline-sha256", "synthetic-iv"]
+        for selected, smoke_status, extra_args, variants, invocations in (
+            (["natural-a"], "FAIL", [], ["ordinary", "previous", "candidate"], ["smoke"]),
+            (["natural-a", "natural-b"], "PASS", [], ["ordinary", "previous", "candidate"],
+             ["smoke", "ordinary", "ordinary", "previous", "previous", "candidate", "candidate"]),
+            (["natural-a", "natural-b"], "PASS", [*comparison, "--include-excellence-ii"],
+             ["ordinary", "excellence-ii", "previous", "candidate"],
+             ["smoke", "ordinary", "ordinary", "excellence-ii", "excellence-ii", "previous",
+              "previous", "candidate", "candidate"]),
+            (["explicit"], "PASS", [], ["previous", "candidate"],
+             ["smoke", "previous", "candidate"]),
         ):
-            with self.subTest(selected=selected, smoke=smoke_status):
+            with self.subTest(selected=selected, smoke=smoke_status, variants=variants):
                 def outcome(config, work, report, case, variant, timeout):
                     status = smoke_status if variant == "smoke" else "PASS"
                     if case["id"] == "natural-a" and variant == "ordinary":
@@ -80,19 +86,37 @@ class EvaluationTests(unittest.TestCase):
                       patch.object(run, "check_discovery"),
                       patch.object(run.tempfile, "mkdtemp", side_effect=[project, self.work / "isolated"]),
                       patch.object(run, "run_case", side_effect=outcome) as cases,
-                      patch.object(sys, "argv", argv + case_args),
+                      patch.object(sys, "argv", argv + case_args + extra_args),
                       patch("builtins.print")):
-                    self.assertEqual(run.main(), expected)
+                    self.assertEqual(run.main(), 2)
                     self.assertEqual([call.args[4] for call in cases.call_args_list], invocations)
                     summary = json.loads((project / "status.json").read_text(encoding="utf-8"))
                     self.assertEqual(summary["smoke"]["status"], smoke_status)
-                    if "natural-a" in summary["cases"]:
+                    self.assertEqual(summary["plan"]["cases"], selected)
+                    self.assertEqual(summary["plan"]["variants"], variants)
+                    self.assertEqual(summary["workspaces"], str((self.work / "isolated").resolve()))
+                    if smoke_status == "FAIL":
+                        self.assertEqual(summary["cases"], {})
+                    elif "natural-a" in summary["cases"]:
                         self.assertEqual(summary["cases"]["natural-a"]["ordinary"]["status"], "FAIL")
-        mixed = argv + ["--case", "natural-a", "--case", "explicit"]
-        with (patch.object(run, "PROJECT", project), patch.object(sys, "argv", mixed),
-              patch("sys.stderr"), self.assertRaises(SystemExit) as failure):
-            run.main()
-        self.assertEqual(failure.exception.code, 2)
+                    if "excellence-ii" in variants:
+                        self.assertEqual(summary["archives"]["excellence_ii_sha256"], run.EXCELLENCE_II_HASH)
+        for invalid in (
+            ["--case", "natural-a", "--case", "explicit"],
+            ["--case", "explicit", *comparison, "--include-excellence-ii"],
+            ["--case", "natural-a", "--include-excellence-ii"],
+            ["--case", "natural-a", *comparison, "--include-excellence-ii", "--smoke-only"],
+        ):
+            with (patch.object(run, "PROJECT", project), patch.object(sys, "argv", argv + invalid),
+                  patch("sys.stderr"), self.assertRaises(SystemExit) as failure):
+                run.main()
+            self.assertEqual(failure.exception.code, 2)
+
+    def test_optional_excellence_ii_arm_uses_the_verified_historical_skill(self):
+        run.install_skill(None, self.work, "excellence-ii")
+        descriptor = self.work / ".agents/skills/kmdstudio/SKILL.md"
+        with ZipFile(run.EXCELLENCE_II) as frozen:
+            self.assertEqual(descriptor.read_bytes(), frozen.read("kmdstudio/SKILL.md"))
 
     def test_discovery_checks_home_locations_and_aliased_metadata(self):
         home = self.work / "home"

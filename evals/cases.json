@@ -56,6 +56,19 @@
     ]
   },
   {
+    "id": "reading-room-notice-en",
+    "prompt": "Use the supplied content in reference.txt to make an editable Word document. Save it here as notice.docx.",
+    "fixture": "Reading room service on 13 February 2027\n\nThe reading room is open 10:00–16:00 on Saturday 13 February. The retrieval desk closes at 14:15. Materials already issued can be used until 15:45 and must then be returned to the staffed desk.\n\nTo request an item for Saturday, submit its shelfmark by 12:00 on Friday 12 February. A request reserves retrieval time. It does not confirm that an item is available. If an item cannot be issued, staff will email the requester before 17:00 on Friday.\n\nAn existing Saturday booking stays valid. Visitors without a booking can use the reference shelves while seats are available. Original manuscripts are issued only with a confirmed booking. A digital copy may be suggested if a manuscript cannot be issued.\n\nVisitors who need step-free access should enter by the west courtyard. The buzzer is marked Reading Room. On arrival, give your name to the attendant.\n",
+    "artifacts": ["notice.docx"],
+    "required_text": ["Reading room service on 13 February 2027"],
+    "required_phrases": ["10:00", "16:00", "14:15", "15:45", "12:00", "17:00", "shelfmark", "west courtyard"],
+    "expected": [
+      "Distinguish room hours, retrieval cutoff, return time, request deadline and email deadline",
+      "Keep booked and walk-in access rules and the step-free route accurate",
+      "Use an editable structure that lets a visitor retrieve these distinctions quickly"
+    ]
+  },
+  {
     "id": "explicit-workshop-capacity-en",
     "invocation": "explicit",
     "prompt": "Use $kmdstudio to turn reference.txt into a short, designed, editable Word capacity brief for a volunteer workshop coordinator. Save capacity.docx here. Preserve the title, the decision as one paragraph, the confirmation rule and all four columns of the native table verbatim. Make the decision and the comparison between available places and waiting requests quick to find. Keep words and figures editable. Use local tools and check the saved Word structure.",
