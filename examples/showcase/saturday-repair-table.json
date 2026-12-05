@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "title": "Saturday Repair Table",
+  "subtitle": "A pilot proposal for approval by 29 January 2027",
+  "language": "en-GB",
+  "purpose": "Enable a fictional neighbourhood committee to decide whether to approve an explicitly bounded pilot and track the follow-through.",
+  "audience": "A neighbourhood workshop committee and session organiser",
+  "mode": "hybrid",
+  "formats": [
+    "docx"
+  ],
+  "design": {
+    "profile": "business-premium",
+    "footer": "SATURDAY REPAIR TABLE",
+    "tokens": {
+      "colors": {
+        "primary": "18302A",
+        "secondary": "2E4A41",
+        "accent": "28634D",
+        "text": "212723",
+        "surface": "EAF1E9",
+        "border": "C4D0C6",
+        "muted": "506258"
+      },
+      "typography": {
+        "display_font": "Manrope",
+        "display_pt": 37,
+        "display_weight": "bold",
+        "display_tracking_twips": -10,
+        "display_line_percent": 108,
+        "heading_font": "Manrope",
+        "heading_pt": 26,
+        "heading_weight": "bold",
+        "heading_line_percent": 113,
+        "subheading_font": "Manrope",
+        "subheading_pt": 17,
+        "body_font": "Manrope",
+        "body_pt": 11,
+        "body_line_percent": 127,
+        "lead_font": "Manrope",
+        "lead_pt": 14,
+        "lead_weight": "regular",
+        "lead_line_percent": 121,
+        "caption_font": "Manrope",
+        "caption_pt": 10
+      },
+      "spacing": {
+        "margin_mm": 24,
+        "paragraph_pt": 7,
+        "component_pt": 9,
+        "cell_pt": 5
+      },
+      "composition": {
+        "cover": "rule",
+        "heading_rule": false
+      }
+    }
+  },
+  "acceptance": {
+    "required_ids": [
+      "opening",
+      "request",
+      "scope",
+      "scope-terms",
+      "budget",
+      "cost-ledger",
+      "budget-condition",
+      "delivery",
+      "staffing",
+      "scope-exclusions",
+      "delivery-ledger",
+      "review-criteria",
+      "review-criteria-detail",
+      "record-criteria",
+      "decision-record",
+      "decision-note"
+    ],
+    "criteria": [
+      "Keep the request, event date, 12 places, GBP 420 cap and 29 January decision deadline visible as native text.",
+      "Keep both ledgers editable. Sum 120.00, 110.00, 120.00 and 70.00 to 420.00.",
+      "Preserve the thresholds of at least eight households, within cap and all incidents resolved.",
+      "Label this proposal synthetic."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "opening",
+      "kind": "cover",
+      "label": "NEIGHBOURHOOD WORKSHOP  /  SYNTHETIC PROPOSAL",
+      "lead": "Approve a single Saturday repair table on 20 February 2027, with twelve places and a spending cap of GBP 420.",
+      "flow": "continue"
+    },
+    {
+      "id": "request",
+      "kind": "paragraph",
+      "text": "The pilot would let residents work alongside a volunteer to mend ordinary items, then decide whether a repeat session is worth staffing. Reserve the room only after approval and confirmation of two repair volunteers and one host.",
+      "measure_percent": 93
+    },
+    {
+      "id": "scope",
+      "kind": "heading",
+      "level": 1,
+      "text": "Session scope"
+    },
+    {
+      "id": "scope-terms",
+      "kind": "paragraph",
+      "text": "Run the table from 10:00 to 13:00 in the community room. Offer twelve 15-minute slots at two stations and allow time for handover and tidying. Reserve four places for walk-ins, with one item per household. Accept hand-sewing, loose fasteners and simple furniture hardware.",
+      "measure_percent": 93
+    },
+    {
+      "id": "budget",
+      "kind": "heading",
+      "level": 1,
+      "text": "Proposed budget"
+    },
+    {
+      "id": "cost-ledger",
+      "kind": "table",
+      "caption": "Estimated expenses in pounds sterling",
+      "headers": [
+        "Item",
+        "Basis",
+        "GBP"
+      ],
+      "rows": [
+        [
+          "Room",
+          "One half-day booking",
+          "120.00"
+        ],
+        [
+          "Materials",
+          "Shared sewing and fastener supplies",
+          "110.00"
+        ],
+        [
+          "Volunteer expenses",
+          "Three reimbursements of up to GBP 40",
+          "120.00"
+        ],
+        [
+          "Contingency",
+          "Materials or room charges within scope",
+          "70.00"
+        ],
+        [
+          "Total cap",
+          "Includes contingency",
+          "420.00"
+        ]
+      ],
+      "column_weights": [
+        6,
+        11,
+        3
+      ],
+      "column_alignments": [
+        "left",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "budget-condition",
+      "kind": "paragraph",
+      "text": "Any commitment above the cap requires separate approval before the organiser spends it.",
+      "role": "note",
+      "measure_percent": 95
+    },
+    {
+      "id": "delivery",
+      "kind": "heading",
+      "level": 1,
+      "text": "Delivery and review",
+      "new_page": true
+    },
+    {
+      "id": "staffing",
+      "kind": "paragraph",
+      "text": "The session needs one host for intake and safety decisions, and one repair volunteer per station. The organiser confirms the staffing and sends a single booking link or reserves places by phone. Each attendee receives their time window and the eligible item list.",
+      "measure_percent": 94
+    },
+    {
+      "id": "scope-exclusions",
+      "kind": "paragraph",
+      "text": "Exclude mains-powered devices, sharp blades and items where the repair could affect personal safety. At check-in, the host may decline an item and suggest where the resident can ask for advice.",
+      "measure_percent": 93
+    },
+    {
+      "id": "delivery-ledger",
+      "kind": "table",
+      "caption": "Preparation and follow-up",
+      "headers": [
+        "Date",
+        "Owner",
+        "Action"
+      ],
+      "rows": [
+        [
+          "29 Jan 2027",
+          "Committee",
+          "Record approval and the spending cap."
+        ],
+        [
+          "5 Feb 2027",
+          "Organiser",
+          "Confirm room, three roles and eligibility before opening bookings."
+        ],
+        [
+          "20 Feb 2027",
+          "Session host",
+          "Check items in, record outcomes and log any incident."
+        ],
+        [
+          "26 Feb 2027",
+          "Organiser",
+          "Submit counts, spending and a recommendation on a second session."
+        ]
+      ],
+      "column_weights": [
+        5,
+        4,
+        11
+      ],
+      "column_alignments": [
+        "left",
+        "left",
+        "left"
+      ]
+    },
+    {
+      "id": "review-criteria",
+      "kind": "heading",
+      "level": 2,
+      "text": "Criteria for a second session"
+    },
+    {
+      "id": "review-criteria-detail",
+      "kind": "paragraph",
+      "text": "Consider repeating the session only if at least eight households attend, total spending is within GBP 420, and all incidents are resolved. Count attendance by household at check-in. Report how many items were repaired, partially repaired or referred, with one outcome per item.",
+      "measure_percent": 94
+    },
+    {
+      "id": "record-criteria",
+      "kind": "paragraph",
+      "text": "Keep contact information on the booking list, separate from the outcome sheet. The outcome sheet records item category and outcome. Delete the contact list after follow-up, and retain the counts used in the review.",
+      "measure_percent": 94
+    },
+    {
+      "id": "decision-record",
+      "kind": "heading",
+      "level": 2,
+      "text": "Decision to record"
+    },
+    {
+      "id": "decision-note",
+      "kind": "paragraph",
+      "text": "By 29 January 2027, approve, defer or decline the single pilot. If approved, name the organiser and record the cap in the committee minutes.",
+      "measure_percent": 94
+    }
+  ]
+}

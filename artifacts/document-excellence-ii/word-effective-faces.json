@@ -1,0 +1,323 @@
+{
+  "renderer": "Microsoft Word for macOS 16.115.2",
+  "architecture": "arm64",
+  "editions": {
+    "baseline/radio-archive": [
+      {
+        "page": 1,
+        "faces": [
+          "Arial-BoldMT",
+          "ArialMT"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "Arial-BoldMT",
+          "ArialMT"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "Arial-BoldMT",
+          "ArialMT"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "Arial-BoldMT",
+          "ArialMT"
+        ]
+      }
+    ],
+    "isolation/edge-of-the-water": [
+      {
+        "page": 1,
+        "faces": [
+          "CormorantGaramond-Regular",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 5,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 6,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      }
+    ],
+    "isolation/reading-room-booking": [
+      {
+        "page": 1,
+        "faces": [
+          "Manrope-Bold",
+          "Manrope-Regular"
+        ]
+      }
+    ],
+    "integrated/cooler-route": [
+      {
+        "page": 1,
+        "faces": [
+          "Manrope-Bold",
+          "Manrope-ExtraBold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "Literata-Bold",
+          "Literata-Regular",
+          "Manrope-Bold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "Literata-Regular",
+          "Manrope-Bold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "Literata-Bold",
+          "Literata-Regular",
+          "Manrope-Bold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      }
+    ],
+    "integrated/edge-of-the-water": [
+      {
+        "page": 1,
+        "faces": [
+          "CormorantGaramond-Regular",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 5,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Regular"
+        ]
+      },
+      {
+        "page": 6,
+        "faces": [
+          "CormorantGaramond-Bold",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular"
+        ]
+      }
+    ],
+    "integrated/python-classes": [
+      {
+        "page": 1,
+        "faces": [
+          "AlumniSans-Bold",
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "AlumniSans-Bold",
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "AlumniSans-Bold",
+          "GolosText-Bold",
+          "GolosText-Regular",
+          "JetBrainsMono-Regular"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "AlumniSans-Bold",
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      },
+      {
+        "page": 5,
+        "faces": [
+          "AlumniSans-Bold",
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      }
+    ],
+    "integrated/radio-archive": [
+      {
+        "page": 1,
+        "faces": [
+          "GolosText-Bold",
+          "GolosText-Regular",
+          "Unbounded-Regular"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "GolosText-Bold",
+          "GolosText-Regular"
+        ]
+      }
+    ],
+    "portable/cooler-route": [
+      {
+        "page": 1,
+        "faces": [
+          "Aptos",
+          "Aptos-Bold"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "Aptos",
+          "Aptos-Bold",
+          "Georgia",
+          "Georgia-Bold"
+        ]
+      },
+      {
+        "page": 3,
+        "faces": [
+          "Aptos",
+          "Aptos-Bold",
+          "Georgia"
+        ]
+      },
+      {
+        "page": 4,
+        "faces": [
+          "Aptos",
+          "Aptos-Bold",
+          "Georgia",
+          "Georgia-Bold"
+        ]
+      }
+    ],
+    "specimens/editorial-roles": [
+      {
+        "page": 1,
+        "faces": [
+          "Literata-Italic",
+          "Literata-Regular",
+          "Manrope-Bold",
+          "Manrope-ExtraBold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      },
+      {
+        "page": 2,
+        "faces": [
+          "JetBrainsMono-Regular",
+          "Literata-Bold",
+          "Literata-Italic",
+          "Literata-Regular",
+          "Manrope-Bold",
+          "Manrope-Regular",
+          "Manrope-SemiBold"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "scope": "layout-only",
+  "outcome": "pass",
+  "stages": [
+    {
+      "brief": {
+        "path": "examples/benchmarks/adaptive-design/dispatch-exception.json",
+        "sha256": "8607dc8b19b4f55a9bed87788b1ce10919eeae2f0a62313bbb976593b36a9d1a"
+      },
+      "docx": {
+        "path": "artifacts/document-excellence-v/dispatch-exception-before.docx",
+        "sha256": "88ef243e54ca296fb9c4d5f786376e04d51f5e0053ce55f02ea550c5038fe488"
+      },
+      "render": "inspected",
+      "renderer": "Microsoft Word for Mac 16.115.3",
+      "page_count": 2,
+      "change": "Frozen source and initial table column weights. Generated using Document Excellence IV."
+    },
+    {
+      "brief": {
+        "path": "examples/benchmarks/adaptive-design/dispatch-exception-refined.json",
+        "sha256": "dec9e49e2e6045e428147c3167d71c4ae1f789e01c11be5b50c67d14258bafa7"
+      },
+      "docx": {
+        "path": "artifacts/document-excellence-v/dispatch-exception-after.docx",
+        "sha256": "c55fafad9edf0f71e15a69cf4404ad07ba5e24a8b0c14bfec9aab1718c6de04b"
+      },
+      "render": "inspected",
+      "renderer": "Microsoft Word for Mac 16.115.3",
+      "page_count": 1,
+      "change": "Changed only register.column_weights from [1, 4, 1, 1, 3] to [6, 7, 3, 3, 3]."
+    }
+  ],
+  "findings": [
+    {
+      "id": "exception-key-fit",
+      "category": "layout",
+      "severity": "major",
+      "block": "register",
+      "page": 1,
+      "evidence": "Word breaks all three exception keys across five lines and wraps Actual. Only the handoff prose remains on page 2.",
+      "correction": "Redistribute the native table width, prioritizing the key while keeping a wide decision column.",
+      "method": "render",
+      "status": "resolved",
+      "observed": 0,
+      "resolved": 1,
+      "result": "All three keys and all column headers fit on one line. The decision, exact counts and handoff remain on the same page."
+    }
+  ]
+}

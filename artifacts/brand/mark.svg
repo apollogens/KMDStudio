@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="title">
+  <title id="title">KMDStudio design mark</title>
+  <rect width="48" height="48" fill="#D9EC95"/>
+  <g fill="#252341">
+    <polygon points="8,6 15,6 15,42 8,42"/>
+    <polygon points="18,21 32,6 42,6 24,25 18,25"/>
+    <polygon points="19,30 26,26 42,42 32,42"/>
+  </g>
+</svg>

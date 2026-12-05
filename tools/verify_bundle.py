@@ -4,8 +4,10 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -46,6 +48,74 @@ KNOWLEDGE_ARTIFACTS = Path("artifacts/v0.7.0rc1")
 KNOWLEDGE_MANIFEST = KNOWLEDGE / "assets/manifest.json"
 KNOWLEDGE_MANIFEST_HASH = "2a765a55978a9940ec41e1085a61ceadd187b3269ab5ba896d7fe862c07995fc"
 KNOWLEDGE_SOURCE_HASH = "944c5c47256b298e4f83960195117cc206dfb327e8617cd3d1d19f102db7f425"
+EXCELLENCE = BENCHMARKS / "document-excellence"
+EXCELLENCE_ARTIFACTS = ROOT / "artifacts/document-excellence"
+EXCELLENCE_ASSETS = {
+    "cooler-route": (CREATIVE_MANIFEST, CREATIVE_MANIFEST_HASH),
+    "edge-of-the-water": (KNOWLEDGE_MANIFEST, KNOWLEDGE_MANIFEST_HASH),
+    "python-classes": (EXCELLENCE / "assets/manifest.json",
+                       "5281569f49c0a3299e3d34f93ad97a806433a8b22e79e0085d530ee1c0fa2482"),
+    "reading-room-booking": None,
+}
+EXCELLENCE_SOURCES = {
+    "cooler-route": "9388fd7525753150c39d49b26f0890204195ec094f94534e3033cedd79c5ac0e",
+    "edge-of-the-water": "ef74c765983a7d146ef029665b011b6debf648e00a0953f481eaad58866dec1f",
+    "python-classes": "dd1c171ca0561c30e8f666f85652a66082200a68e55a52bf6452039d9bcb18a8",
+    "reading-room-booking": "12d7725864fa910028005af273c8503deba4ea25f7d195fb83886472dc6cf92f",
+}
+EDITORIAL = BENCHMARKS / "document-excellence-ii"
+EDITORIAL_ARTIFACTS = ROOT / "artifacts/document-excellence-ii"
+EDITORIAL_BASELINE_HASH = "49b1c57c3db961e1a8d68e768d061086f133a6a7044d252ce7fbd234153dac99"
+EDITORIAL_SOURCE_HASHES = {
+    "cooler-route": "dabf28587aacae3689e9dc4007034d7054bf32b37cafbf992a7b6836a973cd40",
+    "edge-of-the-water": "e12c6bdd189284d14c4ab08ce185dfd7fbc6589168c87b354852344dbeafe623",
+    "python-classes": "0b02d93df00ad2a2823bc9fd080ac3eb8ec8705ce833b1068aa61f9297843925",
+    "reading-room-booking": "6bbb4a0087f189ed73c21b152b14a8fd8028b3b943206e2c94898a3609273fac",
+    "radio-archive": "a8907a7ef59327fb45d0156df85fc1c536adf14b45c82c127b80c404bcf33e38",
+}
+EDITORIAL_EDITIONS = {
+    "isolation/edge-of-the-water": ("Cormorant Garamond", "Literata"),
+    "isolation/reading-room-booking": ("Manrope",),
+    "integrated/cooler-route": ("Manrope", "Manrope SemiBold", "Manrope ExtraBold", "Literata"),
+    "integrated/edge-of-the-water": ("Cormorant Garamond", "Literata"),
+    "integrated/python-classes": ("Alumni Sans", "Golos Text", "JetBrains Mono"),
+    "integrated/radio-archive": ("Unbounded", "Golos Text"),
+    "portable/cooler-route": (),
+    "specimens/editorial-roles": ("Manrope", "Manrope SemiBold", "Manrope ExtraBold", "Literata",
+                                  "JetBrains Mono"),
+}
+SHOWCASE = Path("examples/showcase")
+SHOWCASE_ARTIFACTS = ROOT / "artifacts/showcase"
+# Each pair pins the frozen source and the baseline's ordered native text, alt text and art.
+SHOWCASE_CONTENT = {
+    "a-doorway-in-the-rain": (
+        "bf94bba8c523cb6dd8b3b271804c543a9f552a49290641cd4459712b560bdace",
+        "95afba08f3aa041a730b1471abe45490d36ca8d6aaa278a216f2662b9d3d6ee9",
+    ),
+    "contour-reading": (
+        "15364350de72797674472638d0c65f956ec0baaf5439905bec10b162a8f91fff",
+        "df52b073dedc5942d85ccbe7c37405ae5c20c4fb92239a892cfdfd4497567854",
+    ),
+    "last-mile-handoff": (
+        "af483b8e4b751a13313913aff78b3dc222dde37b27e435ac3a20756650d92cfa",
+        "2cffec974ffc3fa95e14de9d343cb85c0a553fa333280a122c450edc72c3482d",
+    ),
+    "saturday-repair-table": (
+        "58faf5c175dee75132bb2a19276b13cca8e176cf1358650f0df69bf81e890683",
+        "08ea6cdd15c147162cf49efde080500515693811193f87f34aa381d10b98af6b",
+    ),
+}
+SHOWCASE_MANIFESTS = {
+    "a-doorway-in-the-rain": "332599cca82531c2a272329e818ebc46883c5e14778157a0c2e966dfbfad33d9",
+    "contour-reading": "e6e1882c1a8d28310d01efcbb99938cafa931e14e6bcb2b540c28bcf18ec1581",
+}
+SHOWCASE_EDITIONS = {
+    "a-doorway-in-the-rain": (6, ("Cormorant Garamond", "Golos Text", "Literata")),
+    "a-doorway-in-the-rain-portable": (6, ()),
+    "contour-reading": (6, ("Alumni Sans", "Golos Text")),
+    "last-mile-handoff": (4, ("Manrope", "Manrope SemiBold", "Manrope ExtraBold", "Literata")),
+    "saturday-repair-table": (2, ("Manrope",)),
+}
 PRESENTATIONS = BENCHMARKS / "presentations"
 PRESENTATION_NAMES = ("web-request", "edge-gallery", "edge-study", "refill-pilot")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -440,6 +510,195 @@ def source_signature(package):
     return text, alt, images
 
 
+def verify_showcase_receipt(directory, name, page_count):
+    """Compare retained Word evidence to its package and all expected PNG files."""
+    docx = directory / f"{name}.docx"
+    receipt = json.loads((directory / f"{name}-word.json").read_bytes())
+    require(receipt["docx"] == docx.name
+            and receipt["docx_sha256"] == hashlib.sha256(docx.read_bytes()).hexdigest(),
+            f"showcase DOCX receipt differs: {name}")
+    require(re.fullmatch(r"Microsoft Word for Mac [0-9.]+", receipt["renderer"])
+            and len(receipt["pages"]) == page_count, f"invalid Word receipt: {name}")
+    pages = directory / f"{name}-pages"
+    expected_names = {f"page-{n:02}.png" for n in range(1, page_count + 1)}
+    require({path.name for path in pages.iterdir()} == expected_names,
+            f"showcase page files differ: {name}")
+    for number, page in enumerate(receipt["pages"], 1):
+        picture = pages / f"page-{number:02}.png"
+        data = picture.read_bytes()
+        require(type(page["page"]) is int and page["page"] == number
+                and page["render"] == picture.relative_to(directory).as_posix()
+                and page["sha256"] == hashlib.sha256(data).hexdigest(),
+                f"showcase page receipt differs: {name} page {number}")
+        require(data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") and len(data) >= 33
+                and list(struct.unpack(">II", data[16:24])) == page["dimensions_px"] == [953, 1348],
+                f"showcase page dimensions differ: {name} page {number}")
+        faces = page["observed_text_by_face"]
+        require(isinstance(faces, dict) and faces
+                and all(face.strip() and isinstance(text, str) and text.strip()
+                        for face, text in faces.items()),
+                f"missing Word text-face observations: {name} page {number}")
+
+
+def verify_showcase(directory):
+    shutil.copytree(ROOT / SHOWCASE, directory / SHOWCASE)
+    output_dir = directory / "showcase"
+    output_dir.mkdir()
+    scripts = directory / "kmdstudio/scripts"
+    python = [sys.executable, "-E", "-s", "-S", "-B"]
+    for name, (page_count, fonts) in SHOWCASE_EDITIONS.items():
+        source = name.removesuffix("-portable")
+        source_hash, native_hash = SHOWCASE_CONTENT[source]
+        frozen = directory / SHOWCASE / f"{source}.source.md"
+        require(hashlib.sha256(frozen.read_bytes()).hexdigest() == source_hash,
+                f"showcase frozen source differs: {source}")
+        fixture = SHOWCASE / f"{source}.json"
+        manifest = SHOWCASE / "assets" / f"{source}.json"
+        manifest_hash = SHOWCASE_MANIFESTS.get(source, "")
+        manifest_args = ["--asset-manifest", manifest.as_posix(),
+                         "--asset-manifest-sha256", manifest_hash] if manifest_hash else []
+        font_args = [arg for font in fonts for arg in ("--available-font", font)]
+        output = output_dir / f"{name}.docx"
+        subprocess.run(
+            [*python, str(scripts / "generate.py"), "--root", str(directory),
+             "--spec", fixture.as_posix(), "--output", output.relative_to(directory).as_posix(),
+             *manifest_args, *font_args],
+            cwd=directory.parent, check=True, capture_output=True, timeout=30,
+        )
+        retained = SHOWCASE_ARTIFACTS / output.name
+        # Verify the retained ZIP with the independent verifier in the unpacked skill.
+        subprocess.run([*python, "-c", """
+import sys
+from pathlib import Path
+from guard import read_json, verified_assets
+from raster import verified_rasters
+from review_docx import check_docx
+from spec import validate_spec
+
+root, fixture, retained, manifest, digest, *fonts = sys.argv[1:]
+assets = verified_assets()
+if digest:
+    assets.update(verified_rasters(Path(root), manifest, digest))
+spec = read_json(Path(root) / fixture)
+validate_spec(spec, assets, fonts)
+check_docx(Path(retained).read_bytes(), assets, spec=spec, available_fonts=fonts)
+""", str(directory), fixture.as_posix(), str(retained), manifest.as_posix(), manifest_hash,
+                        *fonts], cwd=scripts, check=True, capture_output=True, timeout=30)
+        candidate = parts(output)
+        require(candidate == parts(retained), f"showcase retained OOXML differs: {name}")
+        native = json.dumps(source_signature(candidate), ensure_ascii=False, sort_keys=True,
+                            separators=(",", ":")).encode("utf-8")
+        require(hashlib.sha256(native).hexdigest() == native_hash,
+                f"showcase native text, descriptions or art changed: {name}")
+        verify_showcase_receipt(SHOWCASE_ARTIFACTS, name, page_count)
+        print(f"{name} package, frozen native content and retained Word receipt PASS")
+    print("Showcase verification used declared font names. Word rendering and visual review are separate.")
+
+
+def verify_document_excellence(directory):
+    generator = directory / "kmdstudio/scripts/generate.py"
+    output_dir = directory / "document-excellence"
+    output_dir.mkdir()
+    for name, asset_manifest in EXCELLENCE_ASSETS.items():
+        frozen_source = directory / EXCELLENCE / "baseline" / (name + ".json")
+        require(hashlib.sha256(frozen_source.read_bytes()).hexdigest() == EXCELLENCE_SOURCES[name],
+                f"frozen source differs: {name}")
+        fixture = EXCELLENCE / "candidate" / (name + ".json")
+        output = output_dir / (name + ".docx")
+        manifest_args = []
+        if asset_manifest:
+            manifest, digest = asset_manifest
+            manifest_args = ["--asset-manifest", manifest.as_posix(), "--asset-manifest-sha256", digest]
+        subprocess.run(
+            [sys.executable, "-E", "-s", "-S", "-B", str(generator), "--root", str(directory),
+             "--spec", fixture.as_posix(), "--output", output.relative_to(directory).as_posix(),
+             *manifest_args],
+            cwd=directory.parent, check=True, capture_output=True, timeout=30,
+        )
+        verify_output(output, fixture, json.loads((directory / fixture).read_bytes()), directory)
+        candidate = parts(output)
+        retained = parts(EXCELLENCE_ARTIFACTS / "candidate" / output.name)
+        baseline = parts(EXCELLENCE_ARTIFACTS / "baseline" / output.name)
+        require(candidate == retained, f"retained Document Excellence output differs: {name}")
+        require(source_signature(candidate) == source_signature(baseline),
+                f"ordered native content, descriptions or reviewed art differ: {name}")
+        print(f"{name} frozen content and portable Document Excellence generation PASS")
+
+
+def native_tables(package):
+    document = ET.fromstring(package["word/document.xml"])
+    return [
+        [[native_text(cell) for cell in row.findall(W + "tc")] for row in table.findall(W + "tr")]
+        for table in document.iter(W + "tbl")
+    ]
+
+
+def isolation_layout(brief):
+    brief = copy.deepcopy(brief)
+    design = brief["design"]["tokens"]
+    design.pop("typography")
+    design["spacing"].pop("paragraph_pt", None)
+    for block in brief["blocks"]:
+        block.pop("measure_percent", None)
+    return brief
+
+
+def verify_editorial_typography(directory):
+    python = [sys.executable, "-E", "-s", "-S", "-B"]
+    generator = directory / "kmdstudio/scripts/generate.py"
+    baseline_archive = EDITORIAL_ARTIFACTS / "kmdstudio-267f873.zip"
+    require(hashlib.sha256(baseline_archive.read_bytes()).hexdigest() == EDITORIAL_BASELINE_HASH,
+            "typography baseline skill archive changed")
+    frozen_directory = directory / "editorial-baseline"
+    with ZipFile(baseline_archive) as archive:
+        archive.extractall(frozen_directory)
+    frozen_briefs = {
+        name: (EDITORIAL / "baseline" if name == "radio-archive" else EXCELLENCE / "candidate")
+        / (name + ".json") for name in EDITORIAL_SOURCE_HASHES
+    }
+    for name, path in frozen_briefs.items():
+        require(hashlib.sha256((directory / path).read_bytes()).hexdigest()
+                == EDITORIAL_SOURCE_HASHES[name], f"frozen typography brief changed: {name}")
+    baseline = directory / "radio-archive-baseline.docx"
+    subprocess.run(
+        [*python, str(frozen_directory / "kmdstudio/scripts/generate.py"), "--root", str(directory),
+         "--spec", frozen_briefs["radio-archive"].as_posix(), "--output", baseline.name],
+        cwd=directory.parent, check=True, capture_output=True, timeout=30,
+    )
+    radio = parts(EDITORIAL_ARTIFACTS / "baseline/radio-archive.docx")
+    require(parts(baseline) == radio, "retained frozen archive migration output differs")
+    for edition, fonts in EDITORIAL_EDITIONS.items():
+        relative = Path(edition)
+        fixture = EDITORIAL / relative.with_suffix(".json")
+        output = directory / f"editorial-{relative.parent.name}-{relative.name}.docx"
+        brief = json.loads((directory / fixture).read_bytes())
+        args = []
+        if manifest := EXCELLENCE_ASSETS.get(relative.name):
+            args += ["--asset-manifest", manifest[0].as_posix(), "--asset-manifest-sha256", manifest[1]]
+        for family in fonts:
+            args.extend(("--available-font", family))
+        subprocess.run(
+            [*python, str(generator), "--root", str(directory),
+             "--spec", fixture.as_posix(), "--output", output.name, *args],
+            cwd=directory.parent, check=True, capture_output=True, timeout=30,
+        )
+        verify_output(output, fixture, brief, directory)
+        candidate = parts(output)
+        retained = parts(EDITORIAL_ARTIFACTS / relative.with_suffix(".docx"))
+        require(candidate == retained, f"retained editorial OOXML differs: {edition}")
+        if relative.name in frozen_briefs:
+            reference = radio if relative.name == "radio-archive" else parts(
+                EXCELLENCE_ARTIFACTS / "candidate" / (relative.name + ".docx"))
+            require(source_signature(reference) == source_signature(candidate)
+                    and native_tables(reference) == native_tables(candidate),
+                    f"frozen native text, table cells, alt text or art changed: {edition}")
+            if relative.parent.name == "isolation":
+                original = json.loads((directory / frozen_briefs[relative.name]).read_bytes())
+                require(isolation_layout(brief) == isolation_layout(original),
+                        f"layout or content changed in typography isolation: {edition}")
+        print(f"{edition} clean-package CLI, retained OOXML and source checks PASS")
+
+
 def verify_design_knowledge(directory):
     source_data = (directory / KNOWLEDGE / "source.md").read_bytes()
     require(hashlib.sha256(source_data).hexdigest() == KNOWLEDGE_SOURCE_HASH, "frozen source changed")
@@ -619,6 +878,9 @@ def main():
         verify_quality(directory, args.quality_output)
         verify_design_knowledge(directory)
         verify_presentations(directory, args.presentation_artifacts)
+        verify_document_excellence(directory)
+        verify_editorial_typography(directory)
+        verify_showcase(directory)
         print(f"{len(files)} canonical skill files, {archive.stat().st_size} archive bytes")
 
 

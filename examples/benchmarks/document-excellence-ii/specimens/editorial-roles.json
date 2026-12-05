@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": "Чтение и точность в документе",
+  "subtitle": "Типографический образец Word на двух языках",
+  "language": "ru-RU",
+  "purpose": "Inspect display, reading, numeric and source-code roles in the same native Word document.",
+  "audience": "Редакторы и авторы учебных документов",
+  "mode": "hybrid",
+  "formats": [
+    "docx"
+  ],
+  "design": {
+    "footer": "Типографический образец",
+    "tokens": {
+      "colors": {
+        "primary": "292B38",
+        "secondary": "3C4156",
+        "accent": "863F34",
+        "surface": "F2EDE2",
+        "muted": "505161",
+        "border": "CCC5BD",
+        "code_background": "F3F0EA"
+      },
+      "typography": {
+        "display_font": "Manrope",
+        "display_pt": 38,
+        "display_weight": "extrabold",
+        "display_line_percent": 105,
+        "display_tracking_twips": -8,
+        "heading_font": "Manrope",
+        "heading_pt": 29,
+        "heading_weight": "semibold",
+        "heading_line_percent": 114,
+        "subheading_font": "Manrope",
+        "subheading_pt": 17,
+        "body_font": "Literata",
+        "body_pt": 12,
+        "body_line_percent": 127,
+        "lead_font": "Literata",
+        "lead_pt": 15,
+        "lead_style": "italic",
+        "lead_line_percent": 125,
+        "metadata_font": "Manrope",
+        "metadata_pt": 10,
+        "metadata_tracking_twips": 13,
+        "caption_font": "Manrope",
+        "caption_pt": 11,
+        "caption_line_percent": 115,
+        "monospace_font": "JetBrains Mono",
+        "code_pt": 11,
+        "code_line_percent": 125
+      },
+      "spacing": {
+        "margin_mm": 22,
+        "paragraph_pt": 10,
+        "component_pt": 9,
+        "cell_pt": 7,
+        "code_bottom_padding_pt": 6
+      },
+      "composition": {
+        "cover": "plain",
+        "heading_rule": false
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "opening",
+      "kind": "cover",
+      "label": "ОБРАЗЕЦ ДЛЯ РЕДАКТОРА",
+      "flow": "continue",
+      "lead": "Различия в ширине букв, насыщенности и характере штриха помогают понять, где начинается новая мысль и к чему относится число."
+    },
+    {
+      "id": "reading",
+      "kind": "heading",
+      "level": 1,
+      "text": "Два языка в одной системе"
+    },
+    {
+      "id": "russian",
+      "kind": "paragraph",
+      "measure_percent": 90,
+      "text": "Утром хранитель открывает окно и сверяет журнал света. Ёмкость с образцами переносит на нижнюю полку, чтобы блики не мешали осмотру. На карточке он записывает время и положение каждого предмета, оставляя место для вечерней отметки. В журнале порядок строк совпадает с порядком осмотра, поэтому следующий сотрудник может повторить все шаги без объяснений."
+    },
+    {
+      "id": "english",
+      "kind": "paragraph",
+      "measure_percent": 90,
+      "text": "At the end of the afternoon, the keeper repeats the same inspection in reverse. The route matters because light from the narrow window reaches the east shelf first. A second reader can compare the notes without reconstructing the room from memory if the time, shelf and item identifier are written in the same order."
+    },
+    {
+      "id": "signs",
+      "kind": "heading",
+      "level": 2,
+      "text": "Знаки в обычной строке"
+    },
+    {
+      "id": "symbol-line",
+      "kind": "paragraph",
+      "text": "Ёлка, объём, съёмка. English Latin 0123456789. Записи № 08 и № 09. Допуск ≥ 4,50 ± 0,10 мм. Схема 2 × 3 → 6. Образцы валют ₽, €, $, £."
+    },
+    {
+      "id": "ledger-heading",
+      "kind": "heading",
+      "level": 1,
+      "text": "Числа и исходный код",
+      "new_page": true
+    },
+    {
+      "id": "ledger-lead",
+      "kind": "paragraph",
+      "role": "lead",
+      "measure_percent": 89,
+      "text": "Сохраняйте одинаковую точность в каждом столбце. В коде оставляйте ведущие пробелы и кавычки, чтобы пример можно было скопировать и запустить."
+    },
+    {
+      "id": "ledger",
+      "kind": "table",
+      "caption": "Таблица 1. Исходные показания без округления",
+      "headers": [
+        "Образец",
+        "Отметка",
+        "Ширина (мм)",
+        "Расход (₽)"
+      ],
+      "rows": [
+        [
+          "Ёмкость",
+          "09:30",
+          "4,50",
+          "125,50"
+        ],
+        [
+          "Стекло",
+          "10:15",
+          "18,25",
+          "248,00"
+        ],
+        [
+          "Плёнка",
+          "10:40",
+          "2,05",
+          "19,80"
+        ]
+      ],
+      "column_weights": [
+        6,
+        4,
+        5,
+        5
+      ],
+      "column_alignments": [
+        "left",
+        "left",
+        "right",
+        "right"
+      ],
+      "keep_rows": true
+    },
+    {
+      "id": "code-heading",
+      "kind": "heading",
+      "level": 2,
+      "text": "Вывести запись"
+    },
+    {
+      "id": "listing",
+      "kind": "code",
+      "language": "python",
+      "caption": "Листинг 1. Вывод идентификатора и значения",
+      "text": "samples = {\"Ёмкость\": \"4,50\", \"Стекло\": \"18,25\"}\nfor name, width in samples.items():\n    print(f\"{name}: {width} mm\")"
+    },
+    {
+      "id": "capture",
+      "kind": "paragraph",
+      "role": "note",
+      "measure_percent": 88,
+      "text": "Сравните символы 0 и O, 1 и l, скобки [] и {}, знак № и номер позиции. В листинге используйте моноширинное начертание с поддержкой кириллицы."
+    }
+  ],
+  "acceptance": {
+    "required_ids": [
+      "opening",
+      "reading",
+      "russian",
+      "english",
+      "symbol-line",
+      "ledger",
+      "listing"
+    ],
+    "criteria": [
+      "Keep the letters, numbers, symbols and code natively editable.",
+      "Verify two pages, numeric alignment, Cyrillic glyphs and real named weights in Word."
+    ]
+  }
+}

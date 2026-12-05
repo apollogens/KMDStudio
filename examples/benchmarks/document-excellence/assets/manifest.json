@@ -1,0 +1,9 @@
+{
+  "local-book-instances": {
+    "path": "examples/benchmarks/document-excellence/assets/book-instances.png",
+    "origin": "host-generated",
+    "credit": "Original OpenAI ImageGen illustration made for the KMDStudio Python lecture benchmark",
+    "source_sha256": "5520ce23ae81e57ff0c542881601b615beeb37882ddaf3f2267c927f93105d82",
+    "sha256": "938ef3014af7878c4fbe6693c4355a74db9d9cb21c7b919c934cf0543cd073a5"
+  }
+}

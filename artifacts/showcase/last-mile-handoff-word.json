@@ -1,0 +1,71 @@
+{
+  "renderer": "Microsoft Word for Mac 16.115.3",
+  "host": "macOS 26.6.1 (25G76), ARM64",
+  "method": "Read-only Word diagnostic export with existing tools/word_qa.zsh and PDFKit PNG at 1.6 times media box.",
+  "font_method": "Observed effective PostScript names from text spans of local Word diagnostic export with tools/word_qa_fonts.py.",
+  "docx": "last-mile-handoff.docx",
+  "docx_sha256": "4961bf882eaf2fe5cb84951a2b007c9542963819f5a3ecab94ecf68eaed8f909",
+  "pages": [
+    {
+      "page": 1,
+      "render": "last-mile-handoff-pages/page-01.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "e71ca20abf99a2d2cb4119be839eccdcdf9ed3d3ada5327db8fb0f90e0f451c1",
+      "observed_text_by_face": {
+        "Literata-Italic": "minutes. The team must decide whether to extend staffed receiving to the",
+        "Manrope-Bold": "OPERATIONS STUDY  /  SIMULATED AUDIT",
+        "Manrope-ExtraBold": "Dispatch handoffs",
+        "Manrope-Regular": "handoffs rose from 349 to 361 out of 400. Extend the late pilot for two weeks",
+        "Manrope-SemiBold": "Keep the late window"
+      }
+    },
+    {
+      "page": 2,
+      "render": "last-mile-handoff-pages/page-02.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "8cf35858d8acf3fe1771aa91ffb362347c2d344fcf72266feaff1d7629b076e7",
+      "observed_text_by_face": {
+        "Literata-Italic": "Every crew improved by at least 11 percentage points. Crew",
+        "Manrope-Bold": "Read the gain and the remaining misses",
+        "Manrope-Regular": "Arithmetic check: 95 + 94 + 98 + 87 = 374. The row labelled All crews combines the four groups and",
+        "Manrope-SemiBold": "Late window"
+      }
+    },
+    {
+      "page": 3,
+      "render": "last-mile-handoff-pages/page-03.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "b0fc7422dd8ab8b204e6eeb175d097cff691eb02d3ccbba7fa72f7d2c2bddbd0",
+      "observed_text_by_face": {
+        "Literata-Italic": "The simultaneous early shift improved by 3.0 points",
+        "Manrope-Bold": "Separate the shift pattern from the intervention",
+        "Manrope-Regular": "Arithmetic check: 91 + 88 + 96 + 86 = 361. Both pages use 100 as the full bar length, including when a",
+        "Manrope-SemiBold": "Early window"
+      }
+    },
+    {
+      "page": 4,
+      "render": "last-mile-handoff-pages/page-04.png",
+      "dimensions_px": [
+        953,
+        1348
+      ],
+      "sha256": "7596fbabf9161ac76731fd42f718dafac3818f308e81bcf8d25988a49ffd80f6",
+      "observed_text_by_face": {
+        "Literata-Italic": "Give the receiving supervisor the same outcome definition,",
+        "Manrope-Bold": "Measure and action",
+        "Manrope-Regular": "baseline count from the pilot count. The two shift totals retain all crews. The records model",
+        "Manrope-SemiBold": "cycle review"
+      }
+    }
+  ]
+}

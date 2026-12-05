@@ -33,7 +33,11 @@
             "type": "object",
             "required": ["from","through"],
             "additionalProperties": false,
-            "properties": {"from":{"$ref":"#/$defs/id"},"through":{"$ref":"#/$defs/id"}}
+            "properties": {
+              "from":{"$ref":"#/$defs/id"},
+              "through":{"$ref":"#/$defs/id"},
+              "heading_before_pt":{"type":"integer","minimum":0,"maximum":20}
+            }
           }
         }
       }
@@ -90,13 +94,14 @@
         "flow": {"enum":["continue"]},
         "illustration": {
           "type": "object",
-          "required": ["asset","alt","caption","width_mm"],
+          "required": ["asset","alt","caption"],
           "additionalProperties": false,
           "properties": {
             "asset": {"$ref":"#/$defs/asset"},
             "alt": {"$ref":"#/$defs/figureCaption"},
             "caption": {"$ref":"#/$defs/figureCaption"},
-            "width_mm": {"$ref":"#/$defs/figureWidth"}
+            "width_mm": {"$ref":"#/$defs/figureWidth"},
+            "height_mm": {"$ref":"#/$defs/figureHeight"}
           }
         }
       }
@@ -124,7 +129,8 @@
         "kind": {"const":"paragraph"},
         "text": {"type":"string","minLength":1,"maxLength":2200},
         "role": {"enum":["lead","note","emphasis"]},
-        "keep_lines": {"type":"boolean"}
+        "keep_lines": {"type":"boolean"},
+        "measure_percent": {"type":"integer","minimum":55,"maximum":95}
       }
     },
     "list": {
@@ -141,7 +147,8 @@
           "items": {"type":"string","minLength":1,"maxLength":500}
         },
         "ordered": {"type":"boolean"},
-        "checklist": {"type":"boolean"}
+        "checklist": {"type":"boolean"},
+        "space_before": {"type":"boolean"}
       }
     },
     "callout": {
@@ -199,7 +206,8 @@
           "type":"object","additionalProperties":false,"required":["column","through"],
           "properties": {
             "column":{"type":"integer","minimum":1,"maximum":5},
-            "through":{"type":"integer","minimum":2,"maximum":16}
+            "through":{"type":"integer","minimum":2,"maximum":16},
+            "maximum":{"type":"integer","minimum":1,"maximum":999999}
           }
         },
         "presentation": {"enum":["data","comparison"]},
@@ -214,6 +222,7 @@
         "id": {"$ref":"#/$defs/id"},
         "kind": {"const":"diagram"},
         "caption": {"type":"string","minLength":1,"maxLength":160},
+        "connector_alignment": {"enum":["left"]},
         "steps": {
           "type": "array",
           "minItems": 2,
@@ -232,7 +241,7 @@
     },
     "figure": {
       "type": "object",
-      "required": ["id","kind","asset","alt","caption","width_mm"],
+      "required": ["id","kind","asset","alt","caption"],
       "additionalProperties": false,
       "properties": {
         "id": {"$ref":"#/$defs/id"},
@@ -241,9 +250,11 @@
         "alt": {"$ref":"#/$defs/figureCaption"},
         "caption": {"$ref":"#/$defs/figureCaption"},
         "width_mm": {"$ref":"#/$defs/figureWidth"},
+        "height_mm": {"$ref":"#/$defs/figureHeight"},
         "align": {"enum":["left","center"]},
         "side_text": {"type":"string","minLength":1,"maxLength":480},
-        "image_percent": {"type":"integer","minimum":30,"maximum":65}
+        "image_percent": {"type":"integer","minimum":30,"maximum":65},
+        "image_side": {"enum":["left","right"]}
       }
     },
     "sidebar": {
@@ -276,7 +287,8 @@
         "kind": {"const":"highlight"},
         "value": {"type":"string","minLength":1,"maxLength":16},
         "label": {"type":"string","minLength":1,"maxLength":100},
-        "tone": {"enum":["ink","light","plain"]}
+        "tone": {"enum":["ink","light","plain"]},
+        "value_pt": {"type":"integer","minimum":14,"maximum":54}
       }
     },
     "exercise": {
@@ -294,7 +306,8 @@
           "maxItems": 8,
           "items": {"type":"string","minLength":1,"maxLength":500}
         },
-        "check": {"type":"string","minLength":1,"maxLength":500}
+        "check": {"type":"string","minLength":1,"maxLength":500},
+        "workspace_lines": {"type":"integer","minimum":2,"maximum":5}
       }
     },
     "legacyDesign": {
@@ -344,6 +357,7 @@
     "asset": {"type":"string","minLength":1,"maxLength":32,"pattern":"^[a-z][a-z0-9-]{0,31}$"},
     "figureCaption": {"type":"string","minLength":1,"maxLength":160},
     "figureWidth": {"type":"integer","minimum":10,"maximum":165},
+    "figureHeight": {"type":"integer","minimum":15,"maximum":155},
     "textFont": {
       "enum": [
         "Arial",
@@ -360,11 +374,15 @@
       ]
     },
     "monoFont": {"enum":["Consolas","Courier New","JetBrains Mono"]},
+    "headingFont": {
+      "enum":["Arial","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata","Alumni Sans","Cormorant Garamond","Unbounded"]
+    },
     "displayFont": {
-      "enum":["Arial","Arial Black","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata"]
+      "enum":["Arial","Arial Black","Calibri","Georgia","Aptos","Cambria","Manrope","Inter","Golos Text","Onest","IBM Plex Sans","Literata","Alumni Sans","Cormorant Garamond","Unbounded"]
     },
     "alignment": {"enum":["left","center","right"]},
     "weight": {"enum":["regular","bold"]},
+    "headingWeight": {"enum":["regular","bold","semibold","extrabold"]},
     "id": {"type":"string","minLength":1,"maxLength":32,"pattern":"^[a-z][a-z0-9-]{0,31}$"},
     "kdlDesign": {
       "type": "object",
@@ -418,8 +436,10 @@
               "additionalProperties": false,
               "properties": {
                 "display_font": {"$ref":"#/$defs/displayFont"},
-                "heading_font": {"$ref":"#/$defs/textFont"},
+                "heading_font": {"$ref":"#/$defs/headingFont"},
+                "subheading_font": {"$ref":"#/$defs/headingFont"},
                 "body_font": {"$ref":"#/$defs/textFont"},
+                "lead_font": {"$ref":"#/$defs/textFont"},
                 "caption_font": {"$ref":"#/$defs/textFont"},
                 "monospace_font": {"$ref":"#/$defs/monoFont"},
                 "metadata_font": {"$ref":"#/$defs/textFont"},
@@ -427,19 +447,23 @@
                 "heading_pt": {"type":"integer","minimum":21,"maximum":34},
                 "subheading_pt": {"type":"integer","minimum":14,"maximum":23},
                 "body_pt": {"type":"integer","minimum":10,"maximum":15},
+                "lead_pt": {"type":"integer","minimum":11,"maximum":22},
                 "caption_pt": {"type":"integer","minimum":9,"maximum":12},
                 "metadata_pt": {"type":"integer","minimum":9,"maximum":12},
                 "code_pt": {"type":"integer","minimum":9,"maximum":13},
-                "display_weight": {"$ref":"#/$defs/weight"},
-                "heading_weight": {"$ref":"#/$defs/weight"},
+                "display_weight": {"$ref":"#/$defs/headingWeight"},
+                "heading_weight": {"$ref":"#/$defs/headingWeight"},
                 "subheading_weight": {"$ref":"#/$defs/weight"},
                 "body_weight": {"$ref":"#/$defs/weight"},
+                "lead_weight": {"$ref":"#/$defs/weight"},
+                "lead_style": {"enum":["regular","italic"]},
                 "caption_weight": {"$ref":"#/$defs/weight"},
                 "metadata_weight": {"$ref":"#/$defs/weight"},
                 "code_weight": {"$ref":"#/$defs/weight"},
                 "display_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "heading_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "body_line_percent": {"type":"integer","minimum":100,"maximum":155},
+                "lead_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "code_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "caption_line_percent": {"type":"integer","minimum":100,"maximum":155},
                 "metadata_line_percent": {"type":"integer","minimum":100,"maximum":155},
@@ -458,7 +482,8 @@
                 "margin_mm": {"type":"integer","minimum":17,"maximum":30},
                 "paragraph_pt": {"type":"integer","minimum":4,"maximum":14},
                 "component_pt": {"type":"integer","minimum":6,"maximum":20},
-                "cell_pt": {"type":"integer","minimum":4,"maximum":9}
+                "cell_pt": {"type":"integer","minimum":4,"maximum":9},
+                "code_bottom_padding_pt": {"type":"integer","minimum":2,"maximum":8}
               }
             },
             "composition": {

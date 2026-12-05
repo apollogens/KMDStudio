@@ -1,0 +1,184 @@
+{
+  "manrope": {
+    "repository": "googlefonts/manrope",
+    "revision": "6f81ebecdf65e4463b798cc07b16a4f8d5216917",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4384,
+        "sha256": "e01b637272e0cbdfb240184dd98ea5cc671556d9894dae2668d92ab2c906787c"
+      },
+      {
+        "path": "fonts/ttf/manrope-regular.ttf",
+        "bytes": 143132,
+        "sha256": "2d9a9960fd191a7f1d9060768818074dd2b76ba84a64a35efd2c22bf39030903"
+      },
+      {
+        "path": "fonts/ttf/manrope-bold.ttf",
+        "bytes": 145888,
+        "sha256": "2da33eb378d59e6314ed7afdfa837cdcb60e41ac8b1f5d3c4909471b95fcf7d9"
+      },
+      {
+        "path": "fonts/ttf/manrope-semibold.ttf",
+        "bytes": 144976,
+        "sha256": "e80a2c37e47ec09bff5a9960257bf9001e87d5fb7bf35719ef4958763a0c70ac"
+      },
+      {
+        "path": "fonts/ttf/manrope-extrabold.ttf",
+        "bytes": 145156,
+        "sha256": "2522cd61b754100a42a53024148a134c63efc5d114447474a7f13519966cfad5"
+      }
+    ]
+  },
+  "golos-text": {
+    "repository": "googlefonts/golos-text",
+    "revision": "58e7cb1b36693c4d017c33c2c52dc60027449053",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4394,
+        "sha256": "ff532f9e8789f09a9fdffc3c0954eedfb0a48be77b2e2eb90f5f82e4f347f50c"
+      },
+      {
+        "path": "fonts/ttf/GolosText-Regular.ttf",
+        "bytes": 88736,
+        "sha256": "8e4432515b22cba0d50ed8c4778d2ecd92f849679afc320e2750dd18f0522fbd"
+      },
+      {
+        "path": "fonts/ttf/GolosText-Bold.ttf",
+        "bytes": 90736,
+        "sha256": "801bf2fa45eef3665bee25e602df0484ad6b7146c7652966c9281584867b1271"
+      }
+    ]
+  },
+  "literata": {
+    "repository": "googlefonts/literata",
+    "revision": "0c2761b727a1b3a7cffd313c37f0f5163dfc7a63",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4389,
+        "sha256": "8742963604cd89dc81437811a850018fc03b2bfad686d7422c8235967c87614e"
+      },
+      {
+        "path": "fonts/ttf/Literata-Regular.ttf",
+        "bytes": 319964,
+        "sha256": "0390890de9bb9d5862a6ba4125b82c61792ccc3d66b63e73eee75c1a16fcd208"
+      },
+      {
+        "path": "fonts/ttf/Literata-Bold.ttf",
+        "bytes": 331304,
+        "sha256": "b6af95b3b443cdbce964aa06741596987f2f5c3ede46a2bc846e5addd99d061f"
+      },
+      {
+        "path": "fonts/ttf/Literata-Italic.ttf",
+        "bytes": 304104,
+        "sha256": "198f70cc9a17bab578553fa274b81984d58c440efe26bc06f1d841c194b6691a"
+      },
+      {
+        "path": "fonts/ttf/Literata-BoldItalic.ttf",
+        "bytes": 318888,
+        "sha256": "1dade59381ad02f4679d7e993a7a406472e587ac332af7a6168d3ad9214a99dc"
+      }
+    ]
+  },
+  "jetbrains-mono": {
+    "repository": "JetBrains/JetBrainsMono",
+    "revision": "19371302b95d218af43299bce79ddbddd0bc364d",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4399,
+        "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697"
+      },
+      {
+        "path": "fonts/ttf/JetBrainsMono-Regular.ttf",
+        "bytes": 270224,
+        "sha256": "e6fd0d7e91550b3ed2b735d4312474362c4716edc4fc0577a0f61ed782d5aed1"
+      },
+      {
+        "path": "fonts/ttf/JetBrainsMono-Bold.ttf",
+        "bytes": 274096,
+        "sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada"
+      },
+      {
+        "path": "fonts/ttf/JetBrainsMono-Italic.ttf",
+        "bytes": 276084,
+        "sha256": "6dc8e1322d4b2013b64e277bf66abc6748207c46a590471d4296876c2c235d0c"
+      }
+    ]
+  },
+  "unbounded": {
+    "repository": "googlefonts/unbounded",
+    "revision": "f3ec43228a864a72487e41552e2140efab9884ea",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4392,
+        "sha256": "31e5d4e83955e7103c34570dd49b0570ef490800bd65b42923c0dd02445263b3"
+      },
+      {
+        "path": "fonts/ttf/Unbounded-Regular.ttf",
+        "bytes": 402536,
+        "sha256": "309441d765a17d0ccba065a471debe50ff25d8720f7c23c9ee82971d515397f2"
+      },
+      {
+        "path": "fonts/ttf/Unbounded-Bold.ttf",
+        "bytes": 507828,
+        "sha256": "fa17326b36fe7c3995933d66ff80e7d987772467228facdc88e4091d6ad2f74a"
+      }
+    ]
+  },
+  "cormorant-garamond": {
+    "repository": "CatharsisFonts/Cormorant",
+    "revision": "016784836d2ad47bc4c62b7f504a0a5875d85aeb",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4387,
+        "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+      },
+      {
+        "path": "fonts/ttf/CormorantGaramond-Regular.ttf",
+        "bytes": 1054756,
+        "sha256": "aba4d0a0205a57abc489db3c1c1531b4f4e59fbe5c596912be5a3b821a06efc0"
+      },
+      {
+        "path": "fonts/ttf/CormorantGaramond-Bold.ttf",
+        "bytes": 1042352,
+        "sha256": "0471497b202945520720a1a92cd149cd280edef8e00c0555c27ca324ebb046dc"
+      },
+      {
+        "path": "fonts/ttf/CormorantGaramond-Italic.ttf",
+        "bytes": 703284,
+        "sha256": "006291ded05a9e8a58436474d9bb74e7477f494a5dfc11435ae2a2d9d74d4ed9"
+      }
+    ]
+  },
+  "alumni-sans": {
+    "repository": "googlefonts/alumni",
+    "revision": "44a7998fa2bfa1b3e119983cdc565dd7f0f03bda",
+    "files": [
+      {
+        "path": "OFL.txt",
+        "bytes": 4483,
+        "sha256": "08e1c6fa00b198f9cf90fd8c7f540ce400892063234d5a3b38dcae9f659c977f"
+      },
+      {
+        "path": "fonts/ttf/AlumniSans-Regular.ttf",
+        "bytes": 119804,
+        "sha256": "8434a59b15e8535c0e2d3f31fefbce9f162dfd8d32686e29a182f7edddf1931f"
+      },
+      {
+        "path": "fonts/ttf/AlumniSans-Bold.ttf",
+        "bytes": 124108,
+        "sha256": "06d6e2194d9b52ba65f62fdf879e9a1056e307f0ffeefcf9b62fe5eb9a8e9d3e"
+      },
+      {
+        "path": "fonts/ttf/AlumniSans-Italic.ttf",
+        "bytes": 121988,
+        "sha256": "c2a74ec5e70c0ac7467ff9fa8d9beaceb477e4dea33649942043d7f87cfcf453"
+      }
+    ]
+  }
+}

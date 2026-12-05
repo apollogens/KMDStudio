@@ -11,7 +11,7 @@ from design import EDITORIAL_MODES
 from guard import check_png
 from ooxml import MAIN_RELS, ROOT_RELS, R, content_types, element, q, relationships, val, w
 from raster import RASTER_EDGE
-from spec import COLUMN_GAP_MM, column_ranges
+from spec import COLUMN_GAP_MM, column_ranges, figure_width
 
 SYNTAX_ROLES = {
     tokenize.STRING: "syntax_string", tokenize.NUMBER: "syntax_number",
@@ -22,10 +22,23 @@ CALLOUT_COLORS = {
     "takeaway": "primary",
 }
 PARAGRAPH_STYLES = {"lead": "Lead", "note": "Note", "emphasis": "Emphasis"}
+CODE_INSET_TWIPS = 240
 
 
 def twips(mm):
     return round(mm * 1440 / 25.4)
+
+
+def page_text_width(margin_mm):
+    return twips(210) - 2 * twips(margin_mm)
+
+
+def table_column_widths(block, width):
+    weights = block.get("column_weights", [1] * len(block["headers"]))
+    total = sum(weights)
+    widths = [width * weight // total for weight in weights]
+    widths[-1] += width - sum(widths)
+    return widths
 
 
 def run(paragraph, text, *, bold=False, color=None):
@@ -47,7 +60,7 @@ def run(paragraph, text, *, bold=False, color=None):
 
 
 def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
-              keep=False, keep_lines=False, align=None, before=None, rule=None):
+              keep=False, keep_lines=False, align=None, before=None, rule=None, right_indent=None):
     node = w("p", parent)
     props = w("pPr", node)
     val("pStyle", props, style)
@@ -65,6 +78,8 @@ def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
         w("bottom", w("pBdr", props), val="single", sz=12, space=5, color=rule)
     if before is not None:
         w("spacing", props, before=before * 20)
+    if right_indent is not None:
+        w("ind", props, right=right_indent)
     if align:
         val("jc", props, align)
     if text is not None:
@@ -72,18 +87,37 @@ def paragraph(parent, style="Normal", text=None, *, new_page=False, number=None,
     return node
 
 
-def highlighted(text):
+def highlighted(text, *, stable_fstrings=False):
     offsets = [0]
     for line in text.split("\n"):
         offsets.append(offsets[-1] + len(line) + 1)
     cursor = 0
+    # Keep a formatted literal as one span across the PEP 701 tokenization change.
+    fstring_start = None
+    fstring_depth = 0
     try:
         for token in tokenize.generate_tokens(io.StringIO(text).readline):
-            role = SYNTAX_ROLES.get(token.type)
-            if token.type == tokenize.NAME and keyword.iskeyword(token.string):
+            kind = tokenize.tok_name[token.type] if stable_fstrings else None
+            start = token.start
+            if kind == "FSTRING_START":
+                if fstring_depth == 0:
+                    fstring_start = start
+                fstring_depth += 1
+                continue
+            if fstring_depth:
+                if kind != "FSTRING_END":
+                    continue
+                fstring_depth -= 1
+                if fstring_depth:
+                    continue
+                start = fstring_start
+                role = "syntax_string"
+            elif token.type == tokenize.NAME and keyword.iskeyword(token.string):
                 role = "syntax_keyword"
+            else:
+                role = SYNTAX_ROLES.get(token.type)
             if role:
-                start = offsets[token.start[0] - 1] + token.start[1]
+                start = offsets[start[0] - 1] + start[1]
                 end = offsets[token.end[0] - 1] + token.end[1]
                 if cursor < start:
                     yield text[cursor:start], None
@@ -105,7 +139,7 @@ class WordLayout:
         self.type = design["typography"]
         self.spacing = design["spacing"]
         self.margin = twips(self.spacing["margin_mm"])
-        self.width = twips(210) - 2 * self.margin
+        self.width = page_text_width(self.spacing["margin_mm"])
         self.media = {}
         self.images = 0
         self.numberings = []
@@ -115,8 +149,9 @@ class WordLayout:
         self.body = w("body", self.document)
 
     def style(self, root, identity, label, *, size, font, color, before=0, after=0,
-              bold=False, keep=False, fill=None, outline=None, line=None,
-              inset=None, rule=None, tracking=None, align=None, panel_padding=False):
+              bold=False, italic=False, keep=False, fill=None, outline=None, line=None,
+              inset=None, rule=None, tracking=None, align=None, panel_padding=False,
+              bottom_padding=None, practice_rules=False):
         style = w("style", root, type="paragraph", styleId=identity,
                   **({"default": 1} if identity == "Normal" else {}))
         val("name", style, label)
@@ -129,7 +164,7 @@ class WordLayout:
             w("keepNext", props)
             w("keepLines", props)
         w("widowControl", props)
-        if rule is not None or fill:
+        if rule is not None or fill or practice_rules:
             borders = w("pBdr", props)
             if rule is not None:
                 edge, color_role = rule
@@ -138,8 +173,13 @@ class WordLayout:
             elif panel_padding:
                 for edge in ("top", "left", "bottom", "right"):
                     w(edge, borders, val="single", sz=4, space=6, color=fill)
-            else:
+            elif fill:
                 w("left", borders, val="single", sz=4, space=9, color=fill)
+            if bottom_padding is not None:
+                w("bottom", borders, val="single", sz=4, space=bottom_padding, color=fill)
+            if practice_rules:
+                for edge in ("bottom", "between"):
+                    w(edge, borders, val="single", sz=4, space=2, color=self.colors["border"])
         if fill:
             w("shd", props, val="clear", color="auto", fill=fill)
         w("spacing", props, before=round(before * 20), after=round(after * 20),
@@ -154,6 +194,8 @@ class WordLayout:
         w("rFonts", text_style, ascii=font, hAnsi=font, eastAsia=font, cs=font)
         if bold:
             w("b", text_style)
+        if italic:
+            w("i", text_style)
         val("color", text_style, color)
         if tracking is not None:
             val("spacing", text_style, tracking)
@@ -170,13 +212,13 @@ class WordLayout:
         tint = self.colors["surface"]
 
         def role(identity, label, family, color, **formatting):
-            font = {"display": "heading", "subheading": "body", "code": "monospace"}.get(
-                family, family,
-            )
+            font = {"display": "heading", "subheading": "body", "lead": "body",
+                    "code": "monospace"}.get(family, family)
             settings = {
-                "size": self.type[family + "_pt"],
+                "size": self.type.get(family + "_pt", self.type["body_pt"]),
                 "font": self.type.get(family + "_font", self.type[font + "_font"]),
-                "color": self.colors[color], "bold": self.type[family + "_weight"] == "bold",
+                "color": self.colors[color],
+                "bold": self.type.get(family + "_weight", self.type["body_weight"]) == "bold",
                 "tracking": self.type.get(family + "_tracking_twips"),
                 "align": self.type.get(family + "_align"),
             }
@@ -201,14 +243,15 @@ class WordLayout:
              keep=True, line=self.type["display_line_percent"], **panel)
         role("CoverSubtitle", "Cover subtitle", "subheading", cover_text, bold=False,
              after=gap, keep=True, line=140, **panel)
-        role("CoverLead", "Cover introduction", "body", "text", before=gap * 2,
-             after=gap, size=self.type["body_pt"] + 2)
+        lead = {"size": self.type.get("lead_pt", self.type["body_pt"] + 2),
+                "line": self.type.get("lead_line_percent"),
+                "italic": self.type.get("lead_style") == "italic"}
+        role("CoverLead", "Cover introduction", "lead", "text", before=gap * 2, after=gap, **lead)
         role("CoverMark", "Cover illustration", "caption", "accent", after=gap, keep=True)
 
         role("Caption", "Caption", "caption", "muted", after=para,
              line=self.type.get("caption_line_percent"))
-        role("Lead", "Lead paragraph", "body", "secondary", after=gap,
-             size=self.type["body_pt"] + 2)
+        role("Lead", "Lead paragraph", "lead", "secondary", after=gap, **lead)
         role("Note", "Note", "caption", "muted", after=para)
         role("Emphasis", "Emphasis paragraph", "body", "primary", bold=True, after=para)
         role("ListParagraph", "List Paragraph", "body", "text", after=para // 2 + 1)
@@ -220,7 +263,9 @@ class WordLayout:
                  bold=True, keep=True, **panel)
             role(style + "Text", label + " text", "body", "text", after=gap, **panel)
         role("Code", "Code", "code", "code_text", before=2, after=gap,
-             fill=self.colors["code_background"], line=self.type["code_line_percent"], inset=240)
+             fill=self.colors["code_background"], line=self.type["code_line_percent"],
+             inset=CODE_INSET_TWIPS,
+             bottom_padding=self.spacing.get("code_bottom_padding_pt"))
         role("TableText", "Table text", "body", "text", after=0)
         role("TableHeader", "Table header", "body", "primary", bold=True, after=0)
         rule = ("left", "border")
@@ -254,14 +299,27 @@ class WordLayout:
                      line=self.type["display_line_percent"])
                 role("HighlightPlainLabel", "Unshaded highlight label", "metadata", "muted",
                      after=gap, line=self.type.get("metadata_line_percent"))
+            custom_sizes = {(block.get("tone", "light"), block["value_pt"])
+                            for block in self.spec["blocks"] if "value_pt" in block}
+            for tone, size in sorted(custom_sizes):
+                color = "on_primary" if tone == "ink" else "primary"
+                panel = ({} if tone == "plain" else
+                         ink_panel | {"fill": self.colors["primary" if tone == "ink" else "surface"]})
+                role(f"Highlight{tone.title()}Value{size}", f"{tone.title()} highlight value {size}",
+                     "display", color, size=size, keep=True, line=self.type["display_line_percent"],
+                     before=gap // 2 if tone == "plain" else gap, after=0, **panel)
+            if any("workspace_lines" in block for block in self.spec["blocks"]):
+                role("PracticeLine", "Practice line", "body", "text", before=3, after=3,
+                     line=145, practice_rules=True)
         return root
 
-    def add_list(self, items, kind):
+    def add_list(self, items, kind, *, before=None):
         number = len(self.numberings) + 1
         self.numberings.append(kind)
         first = None
         for text in items:
-            current = paragraph(self.body, "ListParagraph", text, number=number)
+            current = paragraph(self.body, "ListParagraph", text, number=number,
+                                before=before if first is None else None)
             if first is None:
                 first = current
         return first
@@ -288,12 +346,14 @@ class WordLayout:
                 val("startOverride", w("lvlOverride", number, ilvl=0), 1)
         return root
 
-    def picture(self, parent, asset, description, mm):
+    def picture(self, parent, asset, description, mm, height_mm=None):
         if asset not in self.media:
             self.media[asset] = len(self.media) + 1
         self.images += 1
         width, height = check_png(self.assets[asset], max_edge=RASTER_EDGE)
         cx, cy = mm * 36000, round(mm * 36000 * height / width)
+        if height_mm is not None:
+            cy = height_mm * 36000
         inline = element("wp:inline", w("drawing", w("r", parent)),
                          distT=0, distB=0, distL=0, distR=0)
         element("wp:extent", inline, cx=cx, cy=cy)
@@ -309,6 +369,10 @@ class WordLayout:
         element("pic:cNvPicPr", props)
         fill = element("pic:blipFill", picture)
         element("a:blip", fill, r_embed=f"rIdImage{self.media[asset]}")
+        if height_mm is not None:
+            horizontal = max(0, round(50000 * (width * cy - height * cx) / (width * cy)))
+            vertical = max(0, round(50000 * (height * cx - width * cy) / (height * cx)))
+            element("a:srcRect", fill, l=horizontal, t=vertical, r=horizontal, b=vertical)
         element("a:fillRect", element("a:stretch", fill))
         shape = element("pic:spPr", picture)
         transform = element("a:xfrm", shape)
@@ -332,15 +396,13 @@ class WordLayout:
         for edge in ("top", "left", "bottom", "right"):
             w(edge, margins, w=self.spacing["cell_pt"] * 20, type="dxa")
         grid = w("tblGrid", table)
-        weights = block.get("column_weights", [1] * len(block["headers"]))
-        widths = [self.width * weight // sum(weights) for weight in weights]
-        widths[-1] += self.width - sum(widths)
+        widths = table_column_widths(block, self.width)
         for width in widths:
             w("gridCol", grid, w=width)
         bars = block.get("bars")
         if bars:
             series = [int(row[bars["column"] - 1]) for row in block["rows"][:bars["through"]]]
-            maximum = max(series)
+            maximum = bars.get("maximum", max(series))
         for index, row in enumerate([block["headers"], *block["rows"]]):
             line = w("tr", table)
             row_props = w("trPr", line)
@@ -412,18 +474,22 @@ class WordLayout:
         paragraph(right, "Normal", block["text"])
         return first
 
-    def add_figure(self, figure):
+    def add_figure(self, figure, *, cover=False):
         parent = self.body
-        text = None
-        if "side_text" in figure:
-            left, right = self.paired_cells(figure.get("image_percent", 40))
-            text = paragraph(left, "Normal", figure["side_text"])
-            parent = right
+        paired = "side_text" in figure
+        image_left = figure.get("image_side") == "left"
+        if paired:
+            share = figure.get("image_percent", 40)
+            left, right = self.paired_cells(100 - share if image_left else share)
+            parent, text_cell = (left, right) if image_left else (right, left)
+            text = paragraph(text_cell, "Normal", figure["side_text"])
         alignment = figure.get("align", "center")
         plot = paragraph(parent, "Normal", keep=True, align=alignment)
-        self.picture(plot, figure["asset"], figure["alt"], figure["width_mm"])
+        source_width, source_height = check_png(self.assets[figure["asset"]], max_edge=RASTER_EDGE)
+        width = figure_width(figure, self.design, source_width, source_height, cover=cover)
+        self.picture(plot, figure["asset"], figure["alt"], width, figure.get("height_mm"))
         paragraph(parent, "Caption", figure["caption"], align=alignment)
-        return plot if text is None else text
+        return text if paired and not image_left else plot
 
     def page_section(self, parent, *, columns=1, continuous=False):
         section = w("sectPr", parent)
@@ -443,7 +509,8 @@ class WordLayout:
         w("spacing", props, before=0, after=0, line=20, lineRule="exact")
         self.page_section(props, columns=columns, continuous=True)
 
-    def add_block(self, block, *, after_table=False):
+    def add_block(self, block, *, previous_kind=None, heading_before=None):
+        after_table = previous_kind == "table"
         match block["kind"]:
             case "cover":
                 flowing = block.get("flow") == "continue"
@@ -453,12 +520,12 @@ class WordLayout:
                     self.picture(image, block["icon"], "", 27)
                 image_first = block.get("image_position") == "before-title"
                 if image_first:
-                    self.add_figure(block["illustration"])
+                    self.add_figure(block["illustration"], cover=True)
                 self.title(cover=True)
                 paragraph(self.body, "CoverLead", block["lead"],
                           before=self.spacing["component_pt"] if flowing else None)
                 if "illustration" in block and not image_first:
-                    self.add_figure(block["illustration"])
+                    self.add_figure(block["illustration"], cover=True)
                 if "caption" in block:
                     paragraph(self.body, "Caption", block["caption"])
                 if len(self.spec["blocks"]) > 1 and not flowing:
@@ -468,7 +535,7 @@ class WordLayout:
                 chapter = block.get("chapter", False)
                 new_page = block.get("new_page", False)
                 ruled = chapter or (block["level"] == 1 and self.design["composition"]["heading_rule"])
-                before = self.spacing["component_pt"] * 2 if chapter else None
+                before = self.spacing["component_pt"] * 2 if chapter else heading_before
                 panel = block.get("treatment") == "panel"
                 return paragraph(
                     self.body, "PanelHeading" if panel else f"Heading{block['level']}", block["text"],
@@ -478,11 +545,14 @@ class WordLayout:
             case "paragraph":
                 before = self.spacing["component_pt"] if after_table else None
                 style = PARAGRAPH_STYLES.get(block.get("role"), "Normal")
+                measure = block.get("measure_percent")
+                indent = None if measure is None else self.width * (100 - measure) // 100
                 return paragraph(self.body, style, block["text"], before=before,
-                                 keep_lines=block.get("keep_lines", False))
+                                 keep_lines=block.get("keep_lines", False), right_indent=indent)
             case "list":
                 kind = 2 if block.get("checklist") else int(block["ordered"])
-                return self.add_list(block["items"], kind)
+                before = self.spacing["component_pt"] if block.get("space_before") else None
+                return self.add_list(block["items"], kind, before=before)
             case "callout":
                 style = "Callout" + block.get("tone", "definition").title()
                 title = paragraph(self.body, style + "Title", block["title"])
@@ -493,20 +563,22 @@ class WordLayout:
                     first = paragraph(self.body, "Caption", block["caption"], keep=True)
                 code = paragraph(self.body, "Code")
                 if block["language"] == "python":
-                    for text, role in highlighted(block["text"]):
+                    for text, role in highlighted(block["text"], stable_fstrings=self.editorial):
                         run(code, text, color=self.colors[role] if role else None)
                 else:
                     run(code, block["text"])
                 return first if "caption" in block else code
             case "table":
-                before = self.spacing["component_pt"] if self.editorial and after_table else None
+                separate = after_table or previous_kind == "diagram"
+                before = self.spacing["component_pt"] if self.editorial and separate else None
                 return self.add_table(block, before=before)
             case "diagram":
                 before = self.spacing["component_pt"] if self.editorial and after_table else None
                 caption = paragraph(self.body, "Caption", block["caption"], keep=True, before=before)
                 for index, step in enumerate(block["steps"]):
                     if index:
-                        paragraph(self.body, "DiagramArrow", "↓", align="center")
+                        paragraph(self.body, "DiagramArrow", "↓",
+                                  align=block.get("connector_alignment", "center"))
                     paragraph(self.body, "DiagramTitle", step["label"])
                     paragraph(self.body, "DiagramText", step["detail"])
                 return caption
@@ -516,7 +588,8 @@ class WordLayout:
                 return self.add_sidebar(block)
             case "highlight":
                 style = "Highlight" + block.get("tone", "light").title()
-                value = paragraph(self.body, style, block["value"])
+                value_style = style + f"Value{block['value_pt']}" if "value_pt" in block else style
+                value = paragraph(self.body, value_style, block["value"])
                 paragraph(self.body, style + "Label", block["label"])
                 return value
             case "exercise":
@@ -525,6 +598,8 @@ class WordLayout:
                 self.add_list(block["steps"], 1)
                 if "check" in block:
                     paragraph(self.body, "CalloutSuccessText", block["check"])
+                for index in range(block.get("workspace_lines", 0)):
+                    paragraph(self.body, "PracticeLine", keep=index < block["workspace_lines"] - 1)
                 return title
         raise ValueError("block has no layout component")
 
@@ -539,13 +614,17 @@ class WordLayout:
         ranges = column_ranges(self.spec)
         column_starts = {start for start, _ in ranges}
         column_ends = {end + 1 for _, end in ranges}
+        column_spacing = {region["from"]: region["heading_before_pt"]
+                          for region in self.spec.get("layout", {}).get("columns", [])
+                          if "heading_before_pt" in region}
         columns = 1
         previous_kind = None
         for index, block in enumerate(self.spec["blocks"], 1):
             if index - 1 in column_starts or index - 1 in column_ends:
                 self.section_break(columns)
                 columns = 3 - columns
-            first = self.add_block(block, after_table=previous_kind == "table")
+            first = self.add_block(block, previous_kind=previous_kind,
+                                   heading_before=column_spacing.get(block["id"]))
             start = w("bookmarkStart", id=index, name="kmd_" + block["id"].replace("-", "_"))
             first.insert(1, start)
             w("bookmarkEnd", first, id=index)

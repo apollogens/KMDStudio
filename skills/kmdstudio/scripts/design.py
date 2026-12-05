@@ -20,13 +20,21 @@ DEFAULT_TYPE = {
 EDITORIAL_TYPE = {
     "display_font", "metadata_font", "metadata_pt", "metadata_weight", "caption_line_percent",
     "metadata_line_percent", "display_tracking_twips", "heading_tracking_twips",
-    "metadata_tracking_twips", "display_align", "metadata_align",
+    "metadata_tracking_twips", "display_align", "metadata_align", "subheading_font",
+    "lead_font", "lead_pt", "lead_weight", "lead_line_percent", "lead_style",
 }
+EDITORIAL_SPACING = {"code_bottom_padding_pt"}
 EDITORIAL_MODES = {"creative", "hybrid"}
 FONT_FALLBACKS = {
     "Manrope": "Arial", "Inter": "Arial", "Golos Text": "Arial", "Onest": "Arial",
     "IBM Plex Sans": "Arial", "Literata": "Georgia", "JetBrains Mono": "Consolas",
 }
+DOCX_FONT_FALLBACKS = FONT_FALLBACKS | {
+    "Manrope": "Aptos", "Golos Text": "Calibri", "Onest": "Aptos",
+    "Unbounded": "Verdana", "Cormorant Garamond": "Georgia", "Alumni Sans": "Arial Narrow",
+}
+MANROPE_WEIGHTS = {"semibold": "Manrope SemiBold", "extrabold": "Manrope ExtraBold"}
+DOCX_AVAILABLE_FONTS = DOCX_FONT_FALLBACKS.keys() | set(MANROPE_WEIGHTS.values())
 DENSITIES = {
     "compact": {"margin_mm": 22, "paragraph_pt": 6, "component_pt": 8, "cell_pt": 5},
     "balanced": {"margin_mm": 22, "paragraph_pt": 8, "component_pt": 12, "cell_pt": 6},
@@ -100,13 +108,29 @@ def check_contrast(colors):
             raise ValueError(f"color {fg} on {bg} requires 4.5:1 contrast (got {ratio:.2f}:1)")
 
 
-def font_substitutions(design, available_fonts):
+def font_substitutions(design, available_fonts, *, document=False):
     typography = design.get("tokens", {}).get("typography", {})
-    return {font: FONT_FALLBACKS[font] for key, font in typography.items()
-            if key.endswith("_font") and font in FONT_FALLBACKS and font not in available_fonts}
+    fallbacks = DOCX_FONT_FALLBACKS if document else FONT_FALLBACKS
+    return {font: fallbacks[font] for key, font in typography.items()
+            if key.endswith("_font") and font in fallbacks and font not in available_fonts}
 
 
-def resolve_design(design, mode="structured", available_fonts=()):
+def resolve_named_weights(typography, available_fonts):
+    for role in ("display", "heading"):
+        font = role + "_font"
+        weight = role + "_weight"
+        name = MANROPE_WEIGHTS.get(typography[weight])
+        if name is None:
+            continue
+        if typography[font] != "Manrope":
+            raise ValueError(f"{weight} {typography[weight]} requires Manrope")
+        if "Manrope" not in available_fonts or name not in available_fonts:
+            raise ValueError(f"{weight} requires verified Manrope and {name} availability")
+        typography[font] = name
+        typography[weight] = "regular"
+
+
+def resolve_design(design, mode="structured", available_fonts=(), *, document=False):
     editorial = mode in EDITORIAL_MODES
     if "palette" in design:
         if editorial:
@@ -146,6 +170,7 @@ def resolve_design(design, mode="structured", available_fonts=()):
     colors = {role: value.upper() for role, value in colors.items()}
     check_contrast(colors)
     typography = DEFAULT_TYPE | profile["typography"] | tokens.get("typography", {})
+    spacing = DENSITIES[density] | tokens.get("spacing", {})
     if editorial:
         typography.setdefault("display_font", typography["heading_font"])
         typography.setdefault("metadata_font", typography["caption_font"])
@@ -153,10 +178,20 @@ def resolve_design(design, mode="structured", available_fonts=()):
         typography.setdefault("metadata_weight", "bold")
         if typography["display_font"] == "Arial Black" and typography["display_weight"] != "regular":
             raise ValueError("Arial Black requires regular to select its native heavy face")
-        substitutions = font_substitutions(design, available_fonts)
+        lead_pt = typography.get("lead_pt")
+        if lead_pt is not None and not typography["body_pt"] < lead_pt < typography["heading_pt"]:
+            raise ValueError("lead_pt must be between the body and heading sizes")
+        if typography.get("lead_style") == "italic" and (
+                typography.get("lead_font", typography["body_font"]) not in {"Literata", "Georgia"}):
+            raise ValueError("italic lead_style requires Literata or Georgia")
+        resolve_named_weights(typography, available_fonts)
+        substitutions = font_substitutions(design, available_fonts, document=document)
         typography = {key: substitutions.get(value, value) if key.endswith("_font") else value
                       for key, value in typography.items()}
-    elif EDITORIAL_TYPE & typography.keys() or typography["display_pt"] > 49:
+    elif (EDITORIAL_TYPE & typography.keys() or EDITORIAL_SPACING & spacing.keys()
+          or typography["display_pt"] > 49
+          or any(typography[role] in MANROPE_WEIGHTS for role in ("display_weight", "heading_weight"))
+          or typography["heading_font"] in DOCX_FONT_FALLBACKS.keys() - FONT_FALLBACKS.keys()):
         raise ValueError("editorial typography requires creative or hybrid mode")
     roles = ("display_pt", "heading_pt", "subheading_pt", "body_pt", "caption_pt")
     sizes = [typography[role] for role in roles]
@@ -165,6 +200,6 @@ def resolve_design(design, mode="structured", available_fonts=()):
     return {
         "colors": colors,
         "typography": typography,
-        "spacing": DENSITIES[density] | tokens.get("spacing", {}),
+        "spacing": spacing,
         "composition": profile["composition"] | tokens.get("composition", {}),
     }

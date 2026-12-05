@@ -81,6 +81,95 @@ class CompositionTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 check_docx(damaged, self.assets, spec=self.spec)
 
+    def test_column_opening_heading_gap_is_opt_in_and_verified(self):
+        spec = copy.deepcopy(self.spec)
+        region = spec["layout"]["columns"][0]
+        region["heading_before_pt"] = 3
+        design = validate_spec(spec, self.assets)
+        data = WordLayout(spec, self.assets, design).build()
+        doc = check_docx(data, self.assets, spec=spec)
+        heading = next(node for node in doc.iter(q("w:p")) if any(
+            name.get(q("w:name")) == "kmd_address_title" for name in node.findall(q("w:bookmarkStart"))))
+        gap = heading.find(f"{q('w:pPr')}/{q('w:spacing')}")
+        self.assertEqual(gap.attrib, {q("w:before"): "60"})
+        gap.set(q("w:before"), "80")
+        with self.assertRaisesRegex(ValueError, "opening heading spacing"):
+            check_docx(rewrite_package(data, {"word/document.xml": ET.tostring(doc)}),
+                       self.assets, spec=spec)
+        for invalid in (-1, 21, True):
+            region["heading_before_pt"] = invalid
+            with self.assertRaisesRegex(ValueError, "heading_before_pt"):
+                validate_spec(spec, self.assets)
+
+    def test_captioned_editorial_table_is_separated_from_diagram(self):
+        fonts = ("Manrope", "Manrope ExtraBold", "Manrope SemiBold", "Literata")
+        spec, data = build_document(ROOT / "examples/showcase/last-mile-handoff.json",
+                                    available_fonts=fonts)
+        assets = verified_assets()
+        doc = check_docx(data, assets, spec=spec, available_fonts=fonts)
+        caption = next(node for node in doc.iter(q("w:p")) if any(
+            name.get(q("w:name")) == "kmd_review_rules" for name in node.findall(q("w:bookmarkStart"))))
+        props = caption.find(q("w:pPr"))
+        gap = props.find(q("w:spacing"))
+        self.assertEqual(gap.attrib, {q("w:before"): "300"})
+        props.remove(gap)
+        with self.assertRaisesRegex(ValueError, "table caption spacing"):
+            check_docx(rewrite_package(data, {"word/document.xml": ET.tostring(doc)}),
+                       assets, spec=spec, available_fonts=fonts)
+
+    def test_editorial_list_can_start_a_separate_group(self):
+        spec = {
+            "version": 1, "title": "Route review", "language": "en-US",
+            "purpose": "Review the next steps", "audience": "Mobility team",
+            "mode": "creative", "design": {"profile": "technical-modern"},
+            "formats": ["docx"], "acceptance": {
+                "required_ids": ["evidence", "actions"], "criteria": ["Keep the next actions editable."],
+            },
+            "blocks": [
+                {"id": "evidence", "kind": "table", "headers": ["Route", "Sites"],
+                 "rows": [["East", "6"], ["West", "4"]]},
+                {"id": "actions", "kind": "list", "ordered": False,
+                 "items": ["Review the nearby crossings.", "Confirm the stop locations."]},
+            ],
+        }
+        assets = verified_assets()
+        part = "word/document.xml"
+        baseline = WordLayout(spec, assets, validate_spec(spec, assets)).build()
+        actions = spec["blocks"][1]
+        actions["space_before"] = False
+        self.assertEqual(WordLayout(spec, assets, validate_spec(spec, assets)).build(), baseline)
+        actions["space_before"] = True
+        data = WordLayout(spec, assets, validate_spec(spec, assets)).build()
+        doc = check_docx(data, assets, spec=spec)
+        baseline_parts = read_archive(baseline)
+        self.assertEqual(text_paragraphs(doc), text_paragraphs(parse_xml(baseline_parts[part])))
+        self.assertEqual({name for name, value in read_archive(data).items()
+                          if value != baseline_parts[name]}, {part})
+        path = f"{q('w:pPr')}/{q('w:spacing')}"
+        first, second = [node for node in doc.iter(q("w:p")) if node.find(
+            f"{q('w:pPr')}/{q('w:numPr')}") is not None]
+        gap = first.find(path)
+        self.assertEqual(gap.attrib, {q("w:before"): "240"})
+        self.assertIsNone(second.find(path))
+        gap.set(q("w:before"), "420")
+        with self.assertRaisesRegex(ValueError, "invalid list spacing"):
+            check_docx(rewrite_package(data, {part: ET.tostring(doc)}), assets)
+        gap.set(q("w:before"), "240")
+        first.find(q("w:pPr")).remove(gap)
+        with self.assertRaisesRegex(ValueError, "list spacing"):
+            check_docx(rewrite_package(data, {part: ET.tostring(doc)}), assets, spec=spec)
+        first.find(q("w:pPr")).append(gap)
+        second.find(q("w:pPr")).append(copy.deepcopy(gap))
+        with self.assertRaisesRegex(ValueError, "list spacing"):
+            check_docx(rewrite_package(data, {part: ET.tostring(doc)}), assets, spec=spec)
+        actions["space_before"] = 1
+        with self.assertRaisesRegex(ValueError, "space_before.*boolean"):
+            validate_spec(spec, assets)
+        actions["space_before"] = True
+        spec["mode"] = "structured"
+        with self.assertRaisesRegex(ValueError, "requires creative or hybrid"):
+            validate_spec(spec, assets)
+
     def test_numbering_instances_restart_in_word(self):
         part = "word/numbering.xml"
         numbering = parse_xml(self.parts[part])

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "title": "Community garden orientation",
+  "language": "en-GB",
+  "purpose": "Help new volunteers prepare for their first garden session.",
+  "audience": "New community garden volunteers",
+  "design": {
+    "profile": "technical-modern"
+  },
+  "formats": ["docx"],
+  "acceptance": {
+    "required_ids": ["first-session"],
+    "criteria": ["The first-session instructions remain editable in Word."]
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "id": "before-you-arrive",
+      "level": 1,
+      "text": "Before you arrive"
+    },
+    {
+      "kind": "paragraph",
+      "id": "first-session",
+      "text": "Meet at the main gate at 10:00 on Saturday. Bring closed shoes and a water bottle. The coordinator will provide gloves and show you where to sign in."
+    }
+  ]
+}

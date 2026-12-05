@@ -56,6 +56,42 @@ class DataBarTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bar proportions"):
             check_docx(rewrite_package(self.content, {part: ET.tostring(doc)}), self.assets, spec=self.spec)
 
+    def test_explicit_bar_maximum_preserves_shared_scale(self):
+        table = self.spec["blocks"][2]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "shared-scale.json"
+            table["bars"]["maximum"] = 10
+            path.write_text(json.dumps(self.spec), encoding="utf-8")
+            spec, data = build_document(path)
+            document = check_docx(data, self.assets, spec=spec)
+            row = list(document.iter(q("w:tbl")))[1].findall(q("w:tr"))[1]
+            cell = row.findall(q("w:tc"))[-1]
+            width = int(cell[0][0].get(q("w:w"))) - 160
+            inset = int(next(cell[2].iter(q("w:ind"))).get(q("w:right")))
+            self.assertEqual(width - inset, width * 8 // 10)
+            with self.assertRaisesRegex(ValueError, "bar proportions"):
+                check_docx(self.content, self.assets, spec=spec)
+
+            table["bars"]["maximum"] = 7
+            with self.assertRaisesRegex(ValueError, "scale maximum"):
+                validate_spec(self.spec, self.assets)
+            for value in (0, 1000000, True):
+                table["bars"]["maximum"] = value
+                with self.assertRaisesRegex(ValueError, "maximum"):
+                    validate_spec(self.spec, self.assets)
+
+            table["bars"]["maximum"] = 100
+            for row in table["rows"][:table["bars"]["through"]]:
+                row[2] = "0"
+            path.write_text(json.dumps(self.spec), encoding="utf-8")
+            spec, data = build_document(path)
+            document = check_docx(data, self.assets, spec=spec)
+            for cell in list(document.iter(q("w:tbl")))[1].iter(q("w:tc")):
+                self.assertEqual(len(cell), 2)
+            del table["bars"]["maximum"]
+            with self.assertRaisesRegex(ValueError, "positive value"):
+                validate_spec(self.spec, self.assets)
+
     def test_running_cover_and_original_art(self):
         manifest = BENCHMARKS / "creative/assets/manifest.json"
         assets = verified_rasters(ROOT, manifest.relative_to(ROOT).as_posix(), sha256(manifest.read_bytes()))

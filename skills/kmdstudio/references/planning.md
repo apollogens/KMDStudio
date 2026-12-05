@@ -6,7 +6,7 @@ Record one line per proposed region using `start ID, end ID, reading goal, layou
 | --- | --- |
 | Introduce a chapter or explain a sequence | Use a full-width chapter heading, short lead, and body or a native diagram. Inspect the next paragraph and arrow labels. |
 | Scan two compact explanations under a shared lead | Mark an inclusive range of prose blocks with `layout.columns`. Estimate the column measure as half the text area minus half an 8 mm gap. Try a shorter measure only when headings and ordinary prose can wrap cleanly. Inspect how the app balances the columns and closes the section. |
-| Read a short explanation beside supporting art | Use one `figure` with `side_text`. A bounded 60:40 Word row keeps the text first, then the inline image and caption. Keep the prose to one short paragraph. Use separate prose and figure blocks when either needs more room. |
+| Read a short explanation beside supporting art | Use one `figure` with `side_text`. The default Word row puts text first and gives the image and caption 40% of the width. Check the reading order if you change the image side. Use separate prose and figure blocks when either needs more room. |
 | Study details in an illustration | Use a full-width flow figure with explicit width, caption and alt text. The cover may use a landscape `illustration` after its short introduction. Check the renderer's actual fit. |
 | Compare data, work an exercise, or copy a listing | Use full-width tables with real headers, exercise steps, and captioned code. Keep prompts near instructions and inspect code wrapping and page transitions. |
 

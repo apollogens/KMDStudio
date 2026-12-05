@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "title": "Dispatch handoffs",
+  "subtitle": "A two-shift receiving study",
+  "language": "en-US",
+  "purpose": "Decide whether to continue a staffed receiving window using a transparent synthetic comparison.",
+  "audience": "Operations supervisors and a pilot review committee",
+  "mode": "hybrid",
+  "word_compatibility": "modern",
+  "design": {
+    "profile": "technical-modern",
+    "tokens": {
+      "colors": {
+        "primary": "291D3D",
+        "secondary": "47385A",
+        "accent": "71399C",
+        "surface": "EFE9F6",
+        "background": "FFFFFF",
+        "text": "251B34",
+        "muted": "554863",
+        "border": "C4B6D1",
+        "on_primary": "FFFFFF"
+      },
+      "typography": {
+        "display_font": "Manrope",
+        "heading_font": "Manrope",
+        "heading_weight": "semibold",
+        "display_weight": "extrabold",
+        "body_font": "Manrope",
+        "lead_font": "Literata",
+        "caption_font": "Manrope",
+        "metadata_font": "Manrope",
+        "display_pt": 43,
+        "heading_pt": 31,
+        "subheading_pt": 17,
+        "body_pt": 11,
+        "lead_pt": 14,
+        "lead_style": "italic",
+        "lead_weight": "regular",
+        "lead_line_percent": 122,
+        "body_line_percent": 124,
+        "metadata_tracking_twips": 16
+      },
+      "spacing": {
+        "margin_mm": 23,
+        "paragraph_pt": 9,
+        "component_pt": 15,
+        "cell_pt": 8
+      },
+      "composition": {
+        "cover": "plain",
+        "heading_rule": false
+      }
+    },
+    "footer": "Operations study  /  Synthetic dataset"
+  },
+  "formats": [
+    "docx"
+  ],
+  "acceptance": {
+    "required_ids": [
+      "cover",
+      "difference",
+      "decision",
+      "decision-copy",
+      "scope",
+      "scope-copy",
+      "late",
+      "late-lead",
+      "late-grid",
+      "late-reading",
+      "late-reading-copy",
+      "late-action",
+      "late-arithmetic",
+      "early",
+      "early-lead",
+      "early-grid",
+      "interpret",
+      "interpret-copy",
+      "early-followup",
+      "early-arithmetic",
+      "protocol",
+      "protocol-lead",
+      "workflow",
+      "review-rules",
+      "method",
+      "method-copy"
+    ],
+    "criteria": [
+      "Reconcile four crew rates, distinguish the two shifts and retrieve the next-cycle action.",
+      "Both chart domains are 0 to 100 and summary rows carry exact counts without bars."
+    ]
+  },
+  "blocks": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "label": "OPERATIONS STUDY  /  SIMULATED AUDIT",
+      "flow": "continue",
+      "lead": "A simulated four-week study of shipments handed over within 60 minutes. The team must decide whether to extend staffed receiving to the early shift."
+    },
+    {
+      "id": "difference",
+      "kind": "highlight",
+      "value": "+15.0 pp",
+      "label": "Late-shift improvement in on-time handoffs",
+      "tone": "ink",
+      "value_pt": 41
+    },
+    {
+      "id": "decision",
+      "kind": "heading",
+      "text": "Keep the late window",
+      "level": 1
+    },
+    {
+      "id": "decision-copy",
+      "kind": "paragraph",
+      "text": "Late-shift handoffs on time rose from 314 to 374 out of 400. Early-shift handoffs rose from 349 to 361 out of 400. Extend the late pilot for two weeks and collect the same timestamps before deciding whether to expand.",
+      "measure_percent": 86
+    },
+    {
+      "id": "scope",
+      "kind": "heading",
+      "text": "What this study measured",
+      "level": 2
+    },
+    {
+      "id": "scope-copy",
+      "kind": "paragraph",
+      "text": "Each period spans two weeks and each shift includes four dispatch crews. Each crew row covers 100 shipments, so the count and percentage are numerically equal. The scenario and results are synthetic.",
+      "measure_percent": 86
+    },
+    {
+      "id": "late",
+      "kind": "heading",
+      "text": "Late window",
+      "level": 1,
+      "new_page": true
+    },
+    {
+      "id": "late-lead",
+      "kind": "paragraph",
+      "text": "Every crew improved by at least 11 percentage points. Crew West rose 18 points and still had the lowest pilot rate.",
+      "role": "lead",
+      "measure_percent": 82
+    },
+    {
+      "id": "late-grid",
+      "kind": "table",
+      "headers": [
+        "Crew",
+        "Baseline",
+        "Pilot",
+        "Change"
+      ],
+      "rows": [
+        [
+          "North",
+          "82",
+          "95",
+          "+13 pp"
+        ],
+        [
+          "East",
+          "76",
+          "94",
+          "+18 pp"
+        ],
+        [
+          "South",
+          "87",
+          "98",
+          "+11 pp"
+        ],
+        [
+          "West",
+          "69",
+          "87",
+          "+18 pp"
+        ],
+        [
+          "All crews",
+          "314 / 400",
+          "374 / 400",
+          "+15.0 pp"
+        ]
+      ],
+      "caption": "On-time shipments per 100 eligible shipments · Pilot bars run from 0 to 100.",
+      "column_weights": [
+        3,
+        3,
+        5,
+        3
+      ],
+      "column_alignments": [
+        "left",
+        "right",
+        "right",
+        "right"
+      ],
+      "bars": {
+        "column": 3,
+        "through": 4
+      }
+    },
+    {
+      "id": "late-reading",
+      "kind": "heading",
+      "text": "Read the gain and the remaining misses",
+      "level": 2
+    },
+    {
+      "id": "late-reading-copy",
+      "kind": "paragraph",
+      "text": "The pilot ended with 26 late handoffs. West accounted for 13, or half of the total. Before extending the staffing pattern to another shift, sample West’s 13 exceptions and identify how many followed late departures versus delayed receiving scans."
+    },
+    {
+      "id": "late-action",
+      "kind": "callout",
+      "title": "Next cycle",
+      "text": "Retain the staffed desk for late dispatch. Record the departure and receiving timestamps for any late case, along with a reason where the dispatcher can confirm it.",
+      "tone": "info"
+    },
+    {
+      "id": "late-arithmetic",
+      "kind": "paragraph",
+      "text": "Arithmetic check: 95 + 94 + 98 + 87 = 374. The row labelled All crews combines the four groups and uses a denominator of 400.",
+      "role": "note"
+    },
+    {
+      "id": "early",
+      "kind": "heading",
+      "text": "Early window",
+      "level": 1,
+      "new_page": true
+    },
+    {
+      "id": "early-lead",
+      "kind": "paragraph",
+      "text": "The simultaneous early shift improved by 3.0 points without the staffed window. It provides context for changes that affected both shifts.",
+      "role": "lead",
+      "measure_percent": 82
+    },
+    {
+      "id": "early-grid",
+      "kind": "table",
+      "headers": [
+        "Crew",
+        "Baseline",
+        "Pilot",
+        "Change"
+      ],
+      "rows": [
+        [
+          "North",
+          "89",
+          "91",
+          "+2 pp"
+        ],
+        [
+          "East",
+          "85",
+          "88",
+          "+3 pp"
+        ],
+        [
+          "South",
+          "93",
+          "96",
+          "+3 pp"
+        ],
+        [
+          "West",
+          "82",
+          "86",
+          "+4 pp"
+        ],
+        [
+          "All crews",
+          "349 / 400",
+          "361 / 400",
+          "+3.0 pp"
+        ]
+      ],
+      "caption": "On-time shipments per 100 eligible shipments · Pilot bars use the same 0–100 scale.",
+      "column_weights": [
+        3,
+        3,
+        5,
+        3
+      ],
+      "column_alignments": [
+        "left",
+        "right",
+        "right",
+        "right"
+      ],
+      "bars": {
+        "column": 3,
+        "through": 4
+      }
+    },
+    {
+      "id": "interpret",
+      "kind": "heading",
+      "text": "Separate the shift pattern from the intervention",
+      "level": 2
+    },
+    {
+      "id": "interpret-copy",
+      "kind": "paragraph",
+      "text": "The late shift rose 15 points while the early shift rose 3. The descriptive difference in changes is 12 points. The late shift started at a lower rate, and assignments and shipment mix were uncontrolled. Other operating changes could account for some of the difference."
+    },
+    {
+      "id": "early-followup",
+      "kind": "paragraph",
+      "text": "Continue to collect early-shift timestamps so a shared disruption, such as a late vehicle or a scanner outage, remains visible in both series."
+    },
+    {
+      "id": "early-arithmetic",
+      "kind": "paragraph",
+      "text": "Arithmetic check: 91 + 88 + 96 + 86 = 361. Both pages use 100 as the full bar length, including when a crew’s observed maximum is below 100.",
+      "role": "note"
+    },
+    {
+      "id": "protocol",
+      "kind": "heading",
+      "text": "Next-cycle review",
+      "level": 1,
+      "new_page": true
+    },
+    {
+      "id": "protocol-lead",
+      "kind": "paragraph",
+      "text": "Give the receiving supervisor the same outcome definition, separate the timestamp errors and schedule a decision at the end of the next cycle.",
+      "role": "lead",
+      "measure_percent": 82
+    },
+    {
+      "id": "workflow",
+      "kind": "diagram",
+      "caption": "Capture a handoff and classify it",
+      "connector_alignment": "left",
+      "steps": [
+        {
+          "label": "At departure",
+          "detail": "Record the eligible shipment ID, crew, shift and dispatch time."
+        },
+        {
+          "label": "At receiving",
+          "detail": "Record the first accepted receiving scan. Preserve missing scans as exceptions."
+        },
+        {
+          "label": "At shift close",
+          "detail": "Mark on time at 60 minutes or less. Log a reason for confirmed misses."
+        }
+      ]
+    },
+    {
+      "id": "review-rules",
+      "kind": "table",
+      "headers": [
+        "Review question",
+        "Measure and action"
+      ],
+      "rows": [
+        [
+          "Is the late result sustained?",
+          "Compare the late overall rate with the pilot’s 93.5% and review differences by crew."
+        ],
+        [
+          "Is there a persistent crew gap?",
+          "Look at West’s rate and number of misses first, then read the recorded exception reasons."
+        ],
+        [
+          "Can the staffing pattern expand?",
+          "If the late result holds, review receiving capacity and shipment mix before extending to early dispatch."
+        ]
+      ],
+      "caption": "Questions for the receiving supervisor at the end of the next cycle",
+      "column_weights": [
+        4,
+        7
+      ],
+      "keep_rows": true
+    },
+    {
+      "id": "method",
+      "kind": "heading",
+      "text": "Method and scope",
+      "level": 2
+    },
+    {
+      "id": "method-copy",
+      "kind": "paragraph",
+      "text": "Each crew row starts with 100 eligible shipments. The difference column subtracts the baseline count from the pilot count. The two shift totals retain all crews. The records model a decision exercise and contain no observed company data."
+    }
+  ]
+}
