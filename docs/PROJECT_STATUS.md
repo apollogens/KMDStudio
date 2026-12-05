@@ -1,6 +1,6 @@
 # KMDStudio project status
 
-4 December 2026, Europe/Moscow
+5 December 2026, Europe/Moscow
 
 KMDStudio 0.7.0rc1 is a development candidate for structured, creative and hybrid editable A4 documents. Fifteen on-demand design decisions and five composition studies guide the host from a reader's task to native Word controls. Five authored documents demonstrate the workflow, including two editions of one source. The seven established structured briefs match both archived comparison versions byte for byte. [Candidate verification](VERIFICATION-v0.7.0rc1.md)
 
@@ -14,7 +14,9 @@ Document Excellence IV adds synchronized English and Russian portfolio pages,
 an asset-free CLI quick start, a stricter pilot protocol and opt-in list
 spacing reproduced in Word on a frozen report. Standalone qualification is
 blocked and model outcomes remain unmeasured.
-[Current verification and release checklist](DOCUMENT_EXCELLENCE_IV.md)
+[IV verification and release checklist](DOCUMENT_EXCELLENCE_IV.md)
+
+Document Excellence V adds read-only DOCX design preflight, shorter entry-point routing and a focused correction workflow. A single native table width change resolved a two-page Word defect without changing source. Four frozen challenge briefs produced the same 19 pages under both milestones. The portable evaluation candidate, spec, acceptance gates and matched evidence are frozen. Live autonomous acceptance remains open. [V evidence](../specs/001-autonomous-design/evidence.md) · [Word comparison](../artifacts/document-excellence-v/README.md)
 
 ## Milestones
 
@@ -54,7 +56,8 @@ Statuses apply to the observed candidate scope. PASS records a verified path. PA
 | VIS-01 Visual verification | PARTIAL | The four original showcases met the independent model review rubric. The audit corrected four pages across both Doorway editions, Contour and Dispatch. Owner and recipient acceptance remain open. [Showcase review](VERIFICATION-DOCUMENT-EXCELLENCE-III.md) |
 | QA-01 Correction traceability | PASS | Three new bounded correction records retain the initial and final versions, locations and native fidelity. The four earlier records still pass. |
 | ACC-01 Accessibility | PARTIAL | Word Accessibility Assistant completed the mode 15 lesson check and reported no issues. PPTX validates title placeholders, asset descriptions, and table headers structurally. PowerPoint Checker and screen-reader testing remain open. |
-| EVA-01 Agent evaluation | NOT RUN | The IV natural pilot uses ordinary, frozen II and candidate arms. The explicit pilot uses the two skill variants. Host qualification remains blocked. [Pilot](../evals/README.md#document-excellence-iv-pilot) |
+| QA-02 Read-only DOCX preflight | PASS | Canonical validity, effective geometry, likely wraps, and renderer questions are reported before generation. [Word evidence](../artifacts/document-excellence-v/README.md) |
+| EVA-01 Agent evaluation | NOT RUN | The V natural pilot uses ordinary, IV and V, with frozen II optional. The explicit pilot uses IV and V. Host qualification remains blocked. [Pilot](../evals/README.md#document-excellence-v-pilot) |
 | PLT-01 Platform compatibility | PARTIAL | Word and Writer examined on Windows. PowerPoint 16.115.2 and CPython 3.11.18 verified on Apple Silicon. The workflow includes a native macOS core job and preserves the Windows and Ubuntu matrix. |
 | PKG-01 Portable skill | PASS | Fresh extraction under site-disabled Python reproduces Word and PowerPoint benchmarks. |
 | CI-01 Hosted verification | TRACKED | Four preserved Windows and Ubuntu matrix jobs and a macOS ARM64 core job exercise clean packaging and benchmark reproduction. See [PR checks](https://github.com/apollogens/KMDStudio/pull/2/checks). |

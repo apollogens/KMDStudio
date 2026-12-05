@@ -84,6 +84,10 @@ AI coding agents assist with implementation, research, testing, documentation, a
 
 ## Engineering
 
+### Spec-driven development
+
+For bounded product changes, the project fixes requirements and acceptance criteria before implementation, checks task coverage, then verifies each requirement against regressions, Word pages or trial evidence. The repository adapts GitHub Spec Kit’s methodology using Markdown and its existing test tools. [Project constitution](specs/constitution.md) · [V specification](specs/001-autonomous-design/spec.md) · [Traceability](specs/001-autonomous-design/evidence.md)
+
 ### Document generation and OOXML
 
 The standard-library Python core builds WordprocessingML and serializes it into a deterministic `.docx` package. Brief blocks map to native Word headings, paragraphs, lists, tables, and code listings. Code keeps exact text, including indentation. Tables remain editable, and raster figures carry editable captions and alternate descriptions. [Word authoring workflow](skills/kmdstudio/references/workflow.md)
@@ -98,7 +102,7 @@ KDL provides six profiles and semantic tokens for typographic roles, color, spac
 
 ### Validation and security
 
-JSON Schema documents the bounded brief. A standard-library validator enforces the supported structural subset and cross-field rules. The brief references assets by ID. The operator supplies a reviewed illustration manifest and its digest, and the engine checks the asset bytes before packaging. A separate verifier reads the serialized package and checks ZIP parts, XML, relationships, and supported content fidelity. The CLI publishes a new file in the approved workspace only after verification and rejects overwrites. Regression tests exercise these boundaries. [Document schema](skills/kmdstudio/schemas/document.schema.json) · [Security policy](SECURITY.md) · [Threat model](docs/threatmodel.md)
+JSON Schema documents the bounded brief. A standard-library validator enforces the supported structural subset and cross-field rules. The brief references assets by ID. The operator supplies a reviewed illustration manifest and its digest, and the engine checks the asset bytes before packaging. A separate verifier reads the serialized package and checks ZIP parts, XML, relationships, and supported content fidelity. The CLI publishes a new file in the approved workspace only after verification and rejects overwrites. Regression tests exercise these boundaries. Optional read-only DOCX preflight uses the same validated inputs to report narrow table columns, potential table and code wrapping, and font uncertainty before writing a file. [Document schema](skills/kmdstudio/schemas/document.schema.json) · [Security policy](SECURITY.md) · [Threat model](docs/threatmodel.md)
 
 ### Testing and engineering quality
 
@@ -216,7 +220,7 @@ python3 -E -s -B -m unittest discover -s tests -v
 python3 -E -s -S -B tools/verify_bundle.py --presentation-artifacts artifacts/presentation
 ```
 
-The bundle check exercises generation from an isolated skill extraction, compares eleven frozen DOCX/PPTX regressions, and checks the five retained showcase editions and their Word receipts. Document Excellence IV passed 82 local tests and the clean-bundle check. The independently audited baseline `042c814` passed 78 local tests and five hosted jobs. [Document Excellence IV](docs/DOCUMENT_EXCELLENCE_IV.md) · [Prior verification](docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md) · [Baseline CI run](https://github.com/apollogens/KMDStudio/actions/runs/46777801974)
+The bundle check exercises generation from an isolated skill extraction, compares eleven frozen DOCX/PPTX regressions, and checks the five retained showcase editions and their Word receipts. Document Excellence V passed 90 local tests and the clean-bundle check, including all eleven frozen regressions. The independently audited baseline `042c814` passed 78 local tests and five hosted jobs. [V evidence](specs/001-autonomous-design/evidence.md) · [Document Excellence IV](docs/DOCUMENT_EXCELLENCE_IV.md) · [Prior verification](docs/VERIFICATION-DOCUMENT-EXCELLENCE-III.md) · [Baseline CI run](https://github.com/apollogens/KMDStudio/actions/runs/46777801974)
 
 | Gate | Recorded scope |
 | --- | --- |
@@ -230,4 +234,4 @@ The bundle check exercises generation from an isolated skill extraction, compare
 
 ## License and distribution
 
-KMDStudio is a publicly visible development preview. The package version is `0.7.0rc1`. Document Excellence IV is a development milestone. The owner has yet to select a redistribution license for the project. Third-party components and assets follow their own terms. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Owner release checklist](docs/DOCUMENT_EXCELLENCE_IV.md)
+KMDStudio is a publicly visible development preview. The package version is `0.7.0rc1`. Document Excellence V is a development milestone. The owner has yet to select a redistribution license for the project. Third-party components and assets follow their own terms. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Owner release checklist](docs/DOCUMENT_EXCELLENCE_IV.md)

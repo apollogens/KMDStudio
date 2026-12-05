@@ -11,7 +11,7 @@ KMDStudio has a dependency-free editable DOCX core, six KDL profiles, structured
 [Document Excellence IV](DOCUMENT_EXCELLENCE_IV.md) improves first-run onboarding
 and portfolio documentation, hardens the pilot evidence checks, and verifies a
 local Word spacing improvement on the same source. The standalone model
-comparison is the next autonomous acceptance decision.
+comparison is the next autonomous acceptance decision. [Document Excellence V](../specs/001-autonomous-design/evidence.md) establishes the SDD gates, adds read-only Word preflight and verifies a same-source table correction. The frozen V pilot is ready for standalone host qualification.
 
 1. Qualify an isolated standalone Codex host, then run the prepared matched-arm pilot for a smaller model. Follow with the separately held owner task and repeated runs.
 2. Collect owner acceptance and verify the flagship documents on a separate recipient setup, including actual reflow, substitutions, editing, saving, reopening and assistive navigation.
